@@ -1,0 +1,93 @@
+<!-- backlog-format: 4 -->
+# super-element backlog
+
+Open work for super-element. Closed work is in [super-element-archive.md](super-element-archive.md). Facts git can't show are in [super-element-notes.md](super-element-notes.md). The rules for this file are at the [bottom](#how-this-file-works).
+
+## Links
+
+- Repo: https://github.com/kphutt/super-element
+- Board: this file
+- Design: [ADR 0001](docs/decisions/0001-markdown-first-digitization.md) and the [digitization brainstorm](docs/design/thesis-digitization/brainstorm.md)
+- Ask for work: [open an issue](https://github.com/kphutt/super-element/issues/new/choose)
+
+## Overview
+
+**Goal:** the whole 1978 thesis exists as Markdown whose text, equations, tables and diagrams match the scan, with a check that proves it.
+
+**Background:** a printed page number and a PDF index differ by an offset that rises at each unnumbered chapter divider (see `docs/page-map.md`). The scan has no text layer, so every word comes from reading page images. A model is a structured finite-element diagram kept as JSON, and `verified: false` means it has not yet passed the check.
+
+Next ID: SE-40
+
+## Features
+
+| Feature | Outcome | Done when | Rows |
+|---|---|---|---|
+| Faithful digitization | A reader gets the whole thesis as Markdown whose text, equations, tables and diagrams match the scan | `python tools/validate.py --complete` exits 0 with the scan in place, and `thesis/` holds every chapter file listed in `ROADMAP.md`, `00-front-matter.md` included | SE-15, SE-26, SE-27, SE-29, SE-32, SE-33, SE-34, SE-36, SE-37, SE-38, SE-39, SE-4, SE-6, SE-10, SE-24 |
+| Publish readiness | The maintainer can make the repository public without legal doubt | A public repository exists with a license decision for the tooling and for the thesis-derived content in `docs/decisions/`, the README stating it, and its CI run green on the first commit | SE-18, SE-19, SE-20, SE-21, SE-35 |
+| Explainer stays current | A visitor to the explainer page sees the latest milestone | The two commands in the notes file's "How to check the explainer page" bullet pass against https://explainables.kphutt.com/super-element/: the first prints `found` for the status phrase recorded there, and the second prints nothing | SE-22 |
+
+## In progress
+
+| # | Item | Who | Description | Next step | Done when |
+|---|---|---|---|---|---|
+| | Nothing in progress | | | | |
+
+## Blocked
+
+| # | Item | Who | Description | Next step | Done when | Since |
+|---|---|---|---|---|---|---|
+| | Nothing blocked | | | Waiting on: ... | | YYYY-MM-DD |
+
+## Ready to build
+
+| # | Item | Who | Description | Next step | Done when |
+|---|---|---|---|---|---|
+| SE-4 | Convert the chapters into `thesis/NN-*.md` | agent | Convert each chapter in `ROADMAP.md` into its own Markdown file, one chapter per PR, keeping prose, LaTeX equations, figure and table crops, and the FORTRAN verbatim. See [ADR 0001](docs/decisions/0001-markdown-first-digitization.md) for the content rules. | Split this row into one row per chapter, first the front matter, with a row to transcribe the table of contents, list of tables and list of figures that `00-front-matter.md` still lacks. Every chapter PR runs `python tools/validate.py` and quotes its output, per `AGENTS.md`. Each chapter row names the vision prompt `docs/design/thesis-digitization/ocr-ab/vision-prompt.md` and the rule for an unreadable glyph (keep the LaTeX reading, add a PNG crop and a note), and says to transcribe as printed, never correcting maths or typos. | `thesis/` holds one file per chapter, `00-front-matter.md` included with its table of contents, list of tables and list of figures transcribed, and `python tools/validate.py` prints `clean` on each |
+| SE-27 | Pin the matching-glyph edge in the prose check | agent | In `tools/validate_prose.py`, a "(1)"-style marker beside an equation with a matching tag can be absorbed as a script, and the `CONNECTING` list is longer than it needs to be. Both were deferred from the prose check's review. | Add a self-test case for the marker edge, then trim `CONNECTING` or tie it to `SCRIPT_MAX`, and run `python tools/validate_prose.py --self-test` | The self-test has a case for the marker edge, it fails when the guard is removed, and `python tools/validate_prose.py --self-test` exits 0 |
+| SE-26 | Catch wrong joins of line-end hyphens | agent | A hyphen at a line end may be dropped for free, so "large-" / "panel" joined as "largepanel" passes the prose check (limit X2 in `docs/design/thesis-digitization/validation.md`). Real compounds need the hyphen kept. | Decide how to tell a broken word from a real compound, plant the X2 case and make the check fail on it | `python tools/validate_prose.py fixtures` has the planted "largepanel" join among its plants, flags it, and exits 0; with the new check removed it exits 1 |
+| SE-34 | Close the raw-HTML guard edge cases | agent | The raw-HTML guard lets an escaped backtick or dollar sign open a span, and a close tag at a line start with no `>` slips past it. Both let unchecked HTML into a chapter file. | Make an escaped backtick or dollar sign not open a span, and make a block close tag at a line start with no `>` fail (for example `</div foo>`, or `</div` and a newline); add these exact cases to the self-test | The self-test has these cases, they fail when the guard is removed, and the self-test exits 0 |
+| SE-33 | Check that the generated model files regenerate from their JSON | agent | The `elements/*.svg` and `*.preview.png` files are generated from their JSON by `tools/digitize.py`, and nothing checks that they still match. | Add a check that regenerates them to a scratch folder and compares | The check exits non-zero on a hand-edited generated file and 0 on the committed ones |
+| SE-36 | Report a swapped numbered page once | agent | When two numbered pages are swapped, the prose check reports the swap twice, once for each page. One finding per swap is easier to act on. | Merge the two reports into one when the pair is a swap, and add a self-test case | `python tools/validate.py` reports a planted swap of two numbered pages once, and the new self-test case fails when the merge is removed |
+| SE-38 | Apply the settler restriction to the equation and table ledgers | agent | The prose check restricts which readings may settle a disagreement (the `by` field), but the equation and table ledgers do not. The same restriction should hold there. | Apply the `by` restriction in `tools/validate_equations.py` and `tools/validate_tables.py`, and add a self-test case for each | Each self-test has a case for a ledger entry settled by a disallowed `by`, and it fails when the restriction is removed |
+| SE-39 | Correct the plant count in validation.md | agent | `docs/design/thesis-digitization/validation.md` says all 5 plants for SE-30, but there are 6. A wrong count misleads a later reader. | Count the planted errors in the SE-30 proof and fix the number | The SE-30 decision line and its proof section in `validation.md` give the same count as `python tools/validate_prose.py fixtures` |
+| SE-29 | State the Python 3.12 minimum | agent | NumPy 2.5.x needs Python 3.12 or newer, and the pre-commit self-test hooks fail to build on 3.11. `AGENTS.md` and the README do not say so. | Add "Python 3.12 or newer" to `AGENTS.md` and the README, where the tooling setup is described | `AGENTS.md` and the README each state Python 3.12 or newer as the minimum |
+| SE-35 | Run the settings-script self-test in the pre-commit gate | agent | `scripts/apply_repo_settings.py` has a self-test that no hook runs. A broken settings script would be found only when it is run on the new repository. | Add a local hook for the settings script's self-test to `.pre-commit-config.yaml` | `pre-commit run --all-files` runs the settings script's self-test and fails when it is broken |
+
+## Needs definition
+
+| # | Item | Who | Description | Next step | Done when |
+|---|---|---|---|---|---|
+| SE-20 | Write the author's full biography and publications | maintainer | The author's full biography and publications list, in `docs/author-publications.md` and the README "About the author" section, from published sources and with the author's review. They give readers context for the thesis. | Needs definition: the maintainer is finishing the text with the author | Open: `docs/author-publications.md` and the README "About the author" section exist and the author has reviewed them |
+| SE-15 | Recover printed p. 232 from another copy | maintainer | Printed p. 232 and references [65] to [73] are missing from the scan, and the university's PDF is the same file. Another copy, such as the library's print copy or microfiche (Library and Archives Canada thesis NK43218), may hold the page. | Needs definition: which copy to ask for, and who requests it | Open: p. 232 is stored with a page-map update, or the notes file says no copy holds it |
+| SE-6 | Transcribe FORTRAN Appendix D verbatim | agent | Keep `SUBROUTINE PANEL` exactly as printed, in a fenced block. The original text stays as-is. | The page map puts the listing at indices 295 to 312 (sideways scan; see `docs/page-map.md`). Decide how to compare the transcription with the scan | Open: the listing in a fenced block matches the scan line for line by the validation check |
+| SE-24 | Decide whether a PyMuPDF 2.x upgrade is worth it | maintainer | PyMuPDF 2.1 gave identical output for every tool here, but it adds new dependencies that the hash-pinned requirements file does not list. Staying on 1.28.x costs nothing until then. | Needs definition: whether a 2.x upgrade is worth regenerating the lockfile with the larger dependency set | Open: the decision and its reason are in the notes file |
+| SE-10 | Test the FORTRAN under a modern compiler | agent | Find out whether `SUBROUTINE PANEL` builds and runs under a modern Fortran compiler. The verbatim original is kept whatever the result. | Needs definition: which compiler and which input case to run, once SE-6 has landed | Open: the compiler result, pass or the error list, is in the notes file |
+| SE-18 | Republish into a new public repository | maintainer | Rename this repository, create the public one with fresh history, run the settings script, and verify CI and the review trigger. It is one-way, so it needs the maintainer's explicit go. | Needs definition: the maintainer's go. Then, in order: merge this last backlog sync; rename this repository; create `kphutt/super-element` as a public repository holding one commit of the cleaned tree, titled `chore(backlog): sync to root`; run `python scripts/apply_repo_settings.py kphutt/super-element --dry-run`, then without `--dry-run`; check that the first `.github/workflows/verify.yml` run is green and that a test PR gets a review (SE-19 sets the reviewer) | Open: the public repository exists, its root commit is titled `chore(backlog): sync to root`, its CI run is green and a test PR gets a review |
+| SE-19 | Update the public reviewer configuration for this repository | maintainer | The pre-merge reviewer's configuration for this repository is owned outside it and must point at the public repository. | Needs definition: what the configuration holds, once SE-18 has a repository name | Open: a PR on the public repository gets a review |
+| SE-21 | Open the unchecked author-page links by hand | maintainer | Some links in `docs/author-publications.md` could not be checked automatically. A person must open each one. | Needs definition: the list at the end of `docs/author-publications.md`, which exists once SE-20 has merged | Open: every link on that list opens the page it names |
+| SE-22 | Update the explainer page as milestones land | maintainer | The explainer page should track the project, one release at a time, each with the maintainer's approval to publish. | Needs definition: which milestone triggers the next release. At each sync, the backlog step checks the explainables repository's merged PRs since the last sync, and if an explainer release merged, updates the status phrase in the notes file to a phrase from the new "Where it stands" text and runs both commands in the notes file's "How to check the explainer page" bullet | Open: the page shows the latest milestone and a link check finds no broken link |
+| SE-32 | Decide how to mark up the list of tables | agent | The front matter's list of tables has lines of "TABLE n.n" that the check would read as captions with no table. They must be marked up so the check accepts them. | Needs definition: how the list of tables is marked up, for example as plain list items outside the caption rule | Open: `python tools/validate.py` prints `clean` on the front matter with its list of tables transcribed |
+| SE-37 | Decide where model-drawing links go on table pages | agent | The conversion sample puts the model previews under TABLE 4.4, so a page with a table can also link a model drawing. The prose check needs a rule for such links before Chapter IV is converted. | Needs definition: whether model-drawing links on a table page are left out of the prose comparison like figure links, or marked another way | Open: `python tools/validate.py` prints `clean` on a table page with a model-drawing link |
+
+## How this file works
+
+<!-- backlog-rules v2. -->
+
+- One writer. Only the maintainer's backlog-sync PRs (titled `chore(backlog):`) edit this file, the archive and the notes. The backlog step runs from `main` after merges, as its own small PR, one at a time. Feature PRs, contributor PRs included, never edit these three files.
+- Closing. A PR names the item it finishes with a `Closes: SE-12` line in its body, or `Closes: none`. After merge, the backlog step moves the row to the archive with the PR and commit (or, for rows closed before the republish, the file evidence) and, once a release contains it, the version.
+- IDs. Every item has a permanent ID that is never reused. The `SE-` prefix keeps GitHub from reading it as an issue or PR number. Only the backlog step assigns IDs, from the `Next ID` line near the top of this file, and raises it in the same commit.
+- Order. A row's position is its order. The next item is the top row of In progress, or else the top row of Ready to build. A Features table ranks Ready to build (see Features).
+- Sections are status. In progress: one of our own open PRs, draft allowed, carries the item's `Closes:` line. Blocked: waiting on something named in Next step, since the date in Since. A row that reads "blocked, then only if X" is a decision, not a wait: it goes in Needs definition with Who set to the person who decides. Ready to build: defined, with a Done when. Needs definition: not yet ready to build. On hold: parked by the maintainer (see On hold).
+- Decision rows. A design question is a Needs definition row with Who `maintainer`. Its Next step starts `Missing: ` and names the choice still to make. Its Done when is "a merged change to <doc> § <section>", naming the doc and the section that will hold the answer.
+- Features. An optional `## Features` section holds one table that says which open rows serve which feature: a short name, the outcome in one sentence that says who notices it, a runnable Done when, and the row IDs in the Rows cell, the only place that link is written. Every open row, Needs definition, On hold and Research included, is listed under exactly one feature. A Rows cell lists only open rows, never archived ones. The maintainer reviews features and sets their order.
+- Features for review. A sync PR that adds, changes, reorders or finishes a feature, or moves a row out of On hold, starts its body with a short list of each, saying what changed and why. A feature is archived only after the maintainer confirms, so that PR is held until they answer. A PR that changes only rows needs no list.
+- Feature order. The top feature comes first, and Ready to build rows follow it, except where a Blocks or Blocked by link says otherwise.
+- Finishing a feature. Once the maintainer confirms its Done when held, the same PR adds one line under `## Features done` in the notes file (the date, the feature name, the IDs of the rows it shipped (from the archive), and the PR or check that showed the Done when held) and removes the feature's row from the table.
+- On hold. An optional `## On hold` section, after Needs definition, parks work until the maintainer says go. It is not Blocked: nobody else is being waited on. Columns are the Blocked ones, Who is always `maintainer`, and Since is the date it was parked. Next step starts `Ready: ` and the first concrete step (Done when is then a runnable check. `Open:` marks a Done when that is still a question, so a `Ready:` row never starts it) or `Needs definition: ` and what is missing. Agents never pick an On hold row. Only the maintainer moves one out, in a `chore(backlog):` PR listed under Features for review, or stated in the PR body for a row in no feature, in a backlog with no Features table. A row in In progress or Ready to build never says `Blocked by` an On hold row. A feature whose open rows are all On hold stays in the Features table, last.
+- Work with no PR, such as a settings change, stays in Ready to build until the backlog step archives it. A settings row closes only after the setting is read back.
+- Who. Whoever must act now. `agent`: any agent may pick it up. `maintainer`: it needs the maintainer, for example a secret, an account setting or a call on taste. A row set to `maintainer` only for a policy decision goes back to `agent` once that decision is written down, for example in AGENTS.md.
+- Row bar. A Description is at most two sentences: what the item is and why it matters. Detail goes in the linked issue or decision record, or in the notes file when the row has neither. A Next step names the condition to check, not a snapshot of today: "update the branch if it conflicts with main", not "it is behind main".
+- Public. This file is public. It never holds an unfixed security issue, a private link, personal data or a local path. People appear only by @handle.
+- Seeding. A backlog PR from `main` may add or re-plan many rows at once. It follows every other rule here.
+- Asking for work. Open a GitHub issue. Accepted issues become rows that cite the issue number. The board holds planned work: ours, plus accepted issues.
+- Outside pull requests. An outside PR never edits a row while it is open. At merge, the maintainer's squash message adds `Closes: SE-12`, and the next backlog step archives the row with the PR and credits the @handle. Before starting a row, check for an open PR that links its issue, and review that PR instead. Open PRs are reviewed before the board's next item.

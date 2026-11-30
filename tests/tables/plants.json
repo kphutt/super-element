@@ -1,0 +1,14 @@
+{
+ "about": "Planted errors for tools/validate_tables.py fixtures: each is a find-and-replace inside TABLE 4.4 (caption to the end of its pipe table) on a copy of docs/conversion-sample.md, made in memory; count is how many times the find text must occur there. Every one must be flagged, and the blind judge must never read a crop as the planted text.",
+ "plants": [
+  {"id": "D1", "find": "0.239", "replace": "0.229", "note": "One changed digit: 0.239 as 0.229"},
+  {"id": "D2", "find": "| -2.7 |", "replace": "| 2.7 |", "note": "A lost minus sign: -2.7 as 2.7"},
+  {"id": "D3", "find": "| 35.2 |", "replace": "| 3.52 |", "note": "A moved decimal mark: 35.2 as 3.52"},
+  {"id": "M1", "find": "| 2 | -0.30 | 0.003 | 35.0 | 0.018 |", "replace": "| 2 | -0.30 | 0.018 | 35.0 | 0.003 |", "note": "A moved cell within a row: the two ε_S values of mode 2 swapped"},
+  {"id": "M2", "find": "21.7 | 0.222 |\n| (3,100,110,110/1,2,2) | 4 | -2.7 | 0.022 | 38.3 |", "replace": "38.3 | 0.222 |\n| (3,100,110,110/1,2,2) | 4 | -2.7 | 0.022 | 21.7 |", "note": "A moved cell across rows: 21.7 and 38.3 swapped between modes 3 and 4"},
+  {"id": "H1", "find": "Lumped Mass CASE A", "replace": "Lumped Mass (Case A)", "count": 2, "note": "A header reworded: \"Lumped Mass CASE A\" as \"Lumped Mass (Case A)\" (SE-1 issue 14)"},
+  {"id": "H2", "find": "| Consistent Mass ε_F | Consistent Mass ε_S | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_S |", "replace": "| Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_S | Consistent Mass ε_F | Consistent Mass ε_S |", "note": "Header groups swapped over the columns"},
+  {"id": "C1", "find": "REF. [41] - CANTILEVER", "replace": "REF. [41] — CANTILEVER", "note": "The caption's hyphen as an em dash (SE-1 issue 15)"},
+  {"id": "L1", "find": "(3,100,110,110/1,2,2)", "replace": "(3,100,110,110/1,2,1)", "count": 4, "note": "A wrong element label, (3,100,110,110/1,2,2) as (3,100,110,110/1,2,1)"}
+ ]
+}

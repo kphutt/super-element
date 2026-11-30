@@ -1,0 +1,1676 @@
+"""
+validate_prose.py - phase 2 of the validation system (SE-5): check a chapter's prose against
+an independent second reading of the scan, and settle what they disagree on.
+
+    python tools/validate_prose.py check FILE --section "Chapter II"   # exit 1 on any FAIL
+    python tools/validate_prose.py check FILE --pages 11-33            # the same, by page
+    python tools/validate_prose.py read --section "Chapter II"         # the RapidOCR reading
+    python tools/validate_prose.py crops FILE --section ... OUTDIR      # crops for the judge
+    python tools/validate_prose.py judge-merge RESULTS.json --model M   # store judge readings
+    python tools/validate_prose.py settle FILE --section ...            # judge -> ledger
+    python tools/validate_prose.py fixtures                             # the acceptance test
+    python tools/validate_prose.py --self-test                          # needs no scan
+
+`--reference` in place of FILE and --section uses the five hand-checked reference pages
+(docs/design/thesis-digitization/ocr-ab/reference/) as the master, with the fixture files in
+tests/prose/. The design is docs/design/thesis-digitization/validation.md.
+
+How a chapter file is read. Each printed page starts with a marker on its own, exactly
+`<!-- page 38 -->` (or `<!-- page xiv -->` in the front matter), in rising order. A page with no
+printed number (the cover and the dividers, by `kind` in source/page-map.json) is marked by its
+PDF index, `<!-- page idx 20 -->`, and checked like any other page; it holds only its heading.
+Text before the first marker, a repeated page, a page out of the page map's order, a malformed
+marker, a page the section has but the file lacks and a page the file has but the section lacks
+all fail.
+
+How a page is compared. Both texts are reduced to the characters they print with the rules of
+tools/ocr_ab.py (LaTeX counts as its glyphs, whitespace never counts). Displayed equations
+($$...$$) are left out: phase 3 reads them a second time on their own. Inline math, words and
+punctuation all count. Tables and figures are left out of both sides too (mask_page()): a
+table's caption line and pipe-table lines, and an image link, from the master; from the
+reading, every word whose box lies wholly inside that crop's region on the page, pinned by
+tools/measure.py's CROPS. A figure's caption stays prose on both sides. A table or figure whose
+crop is unknown or on another page fails (`region`). The master is aligned with the RapidOCR reading by edit distance; a
+hyphen that ends a reading line inside a word may be dropped for free, since the master joins
+a broken word. Every run of disagreeing characters is widened to the whole words of the
+reading around it, and each such window is one FAIL line, unless the ledger settles it:
+
+    FAIL thesis/02-x.md p. 38 line 4 [prose changed] master "number of" vs second reading "numbet of"
+
+Types: `changed` (both sides have text, it differs), `missing` (the reading has text the
+master lacks), `extra` (the master has text the reading lacks), `line` (a reading line of
+LINE_MIN or more characters is mostly missing from the master: a skipped line), `count` (the
+page's character counts differ by more than COUNT_BAND, with each settled window counted as
+the master has it), `kept` (a typo the ledger keeps on purpose is no longer in the master),
+and `page`/`marker`/`reading`/`ledger`/`region` for the fail-closed structure checks.
+
+The ledger (one JSON file per chapter) holds `settled` entries, each pinning the master text,
+the reading's text and MASTER_CONTEXT characters of master context on each side, so a later
+edit reopens it; and `kept` entries, each pinning a printed typo the master keeps, which must
+stay. Only a settlement where the scan supports the master is valid: a disagreement the scan
+decides against the master is a master error, fixed in the master, never filed.
+
+The blind judge. `crops` cuts each open disagreement's words out of the 300 DPI page and names
+the file by a hash of its page and box, so the file name says nothing about either reading. A
+fresh vision context reads only those crops with docs/design/thesis-digitization/judge-prompt.md.
+`settle` writes a ledger entry when the judge's reading equals the master's exactly, and lists
+everything else (the judge siding with the second reading, or a three-way split) for a person.
+
+`check`, `settle` and the self-test need only the standard library; `read` needs PyMuPDF and
+RapidOCR, and `crops` PyMuPDF and Pillow (tools/requirements-ocr-ab.txt, wheels only).
+"""
+import argparse
+import ast
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parent.parent
+PDF = ROOT / "source" / "Peter-Thesis.pdf"
+PAGE_MAP = ROOT / "source" / "page-map.json"
+DESIGN = ROOT / "docs" / "design" / "thesis-digitization"
+REFERENCE = DESIGN / "ocr-ab" / "reference"
+JUDGE_PROMPT = DESIGN / "judge-prompt.md"
+FIXTURES = ROOT / "tests" / "prose"
+THESIS = ROOT / "thesis"
+MEASURE = ROOT / "tools" / "measure.py"
+REGION_FIXTURES = FIXTURES / "regions"
+
+DPI = 300
+MIN_SCORE = 0.5        # RapidOCR boxes below this confidence are dropped, as in tools/ocr_ab.py
+LINE_MIN = 20          # a reading line this long must align (catches a skipped line)
+LINE_MATCHED = 0.5     # ... "align" means at least this share of its characters match
+COUNT_BAND = 0.10      # the page's prose character counts may differ by this share at most
+SCRIPT_MAX = 3         # a line this short, on an equation, may be one of its scripts (below)
+CONNECTING = {"and", "or", "where", "with", "for", "in", "of", "to", "is", "as", "by", "if",
+              "on", "at", "so", "but", "nor", "then", "thus", "ie", "eg"}
+MASTER_CONTEXT = 8     # master characters each side that a ledger entry pins
+CROP_ZOOM = 2          # judge crops are the 300 DPI pixels, enlarged this many times
+CROP_PAD = (0.3, 0.45)  # padding around a crop, in character widths and line heights
+
+# A printed page number, a lower-case roman numeral, or for a page with no printed number (the
+# cover and the dividers, by their `kind` in source/page-map.json) its PDF index: `idx 20`.
+MARKER = re.compile(r"<!-- page ([1-9][0-9]*|[ivxlc]+|idx (?:0|[1-9][0-9]*)) -->")
+# The kinds of page in the page map. A chapter file marks every page of its section, whatever
+# its kind; a kind not listed here fails the coverage check (tools/validate.py) instead.
+KINDS = {"numbered", "rotated_listing", "cover", "divider"}
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+# A table's caption paragraph and its pipe-table lines (tools/validate_tables.py checks both),
+# and an image link, whose alt text may hold one level of brackets ("Ref. [41]").
+TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+([0-9]+\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+PIPE_LINE = re.compile(r"(?m)^[ \t]*\|.*$")
+IMAGE = re.compile(r"!\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)\s]+)[^)]*\)")
+
+_spec = importlib.util.spec_from_file_location("ocr_ab", ROOT / "tools" / "ocr_ab.py")
+ocr_ab = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ocr_ab)
+
+
+class Fail(dict):
+    """One mismatch: a dict with page, type, and what each side shows."""
+
+
+# ----------------------------------------------------------------------------
+# Page markers
+# ----------------------------------------------------------------------------
+def page_label(page):
+    """A page map entry's label: its printed number, or `idx N` for a page with none."""
+    return page["printed"] if page["printed"] else f"idx {page['index']}"
+
+
+def unnumbered(label):
+    return label.startswith("idx ")
+
+
+def page_order(label):
+    """Sort key for a printed page label: roman numerals before arabic ones. An unnumbered
+    page has no place among the printed numbers; its order comes from the page map."""
+    if unnumbered(label):
+        return (2, int(label[4:]))
+    if label.isdigit():
+        return (1, int(label))
+    vals = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
+    total = 0
+    for a, b in zip(label, label[1:] + " "):
+        total += -vals[a] if vals.get(b, 0) > vals[a] else vals[a]
+    return (0, total)
+
+
+def parse_pages(text):
+    """Split a chapter file at its page markers.
+
+    Returns ({label: (start, end)}, [Fail]): each page's text runs from the end of its marker
+    to the next marker. Anything that looks like a page marker but is not exactly one fails.
+    """
+    fails, pages, order = [], {}, []
+    for m in COMMENT.finditer(text):
+        looks_like = re.match(r"<!--\s*page\b", m.group(0), re.I)
+        if looks_like and not MARKER.fullmatch(m.group(0)):  # guard: marker-malformed
+            fails.append(Fail(page="-", type="marker", line=_line(text, m.start()),
+                              detail=f"malformed page marker {m.group(0)!r}"))
+    if "<!--" in COMMENT.sub("", text):  # guard: comment-unclosed
+        fails.append(Fail(page="-", type="marker", line=_line(text, text.index("<!--")),
+                          detail="an HTML comment is never closed"))
+    marks = list(MARKER.finditer(COMMENT.sub(lambda m: m.group(0) if MARKER.fullmatch(
+        m.group(0)) else " " * len(m.group(0)), text)))
+    if not marks:
+        fails.append(Fail(page="-", type="marker", line=1, detail="no page markers at all"))
+        return pages, fails
+    head = text[:marks[0].start()]
+    if ocr_glyphs(head):  # guard: before-marker
+        fails.append(Fail(page="-", type="marker", line=1,
+                          detail="text before the first page marker"))
+    for k, m in enumerate(marks):
+        label = m.group(1)
+        end = marks[k + 1].start() if k + 1 < len(marks) else len(text)
+        if label in pages:  # guard: page-duplicate
+            fails.append(Fail(page=label, type="page", line=_line(text, m.start()),
+                              detail="this page has a second marker"))
+            continue
+        # Printed numbers must rise. An unnumbered page is left out of this order (its place is
+        # checked against the page map in check_text(), which knows the section).
+        if order and page_order(label) <= page_order(order[-1]):  # guard: page-order
+            fails.append(Fail(page=label, type="page", line=_line(text, m.start()),
+                              detail=f"marker out of order, after p. {order[-1]}"))
+        pages[label] = (m.end(), end)
+        if not unnumbered(label):
+            order.append(label)
+    return pages, fails
+
+
+def _line(text, offset):
+    return text.count("\n", 0, offset) + 1
+
+
+# ----------------------------------------------------------------------------
+# Tables and figures: left out of both sides, by the crop's own box on the page
+# ----------------------------------------------------------------------------
+_REGIONS = {}
+
+
+def crop_regions(path=MEASURE):
+    """{"crops": {name: (pdf index, x0, y0, x1, y1)}, "models": {model id: crop name}}.
+
+    Read from tools/measure.py's CROPS and SKETCHES literals, which pin each ground-truth crop
+    to its page region at 300 DPI, so this check needs no NumPy. The models map lets an image
+    link to a model's generated drawing find the crop its sketch sits in."""
+    key = Path(path).resolve()
+    if key not in _REGIONS:
+        found = {}
+        for node in ast.parse(Path(path).read_text(encoding="utf-8")).body:
+            if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id in ("CROPS", "SKETCHES")):
+                found[node.targets[0].id] = ast.literal_eval(node.value)
+        _REGIONS[key] = {
+            "crops": {n: (i, x, y, x + w, y + h) for n, (i, x, y, w, h) in found["CROPS"].items()},
+            "models": {m: spec["crop"] for m, spec in found["SKETCHES"].items()}}
+    return _REGIONS[key]
+
+
+def region_name(target, regions):
+    """The crop an image link shows: figures/<crop>.png, or a model's generated drawing in
+    elements/ (its sketch's crop). None when the link names no crop."""
+    p = PurePosixPath(target)
+    if p.parent.name == "figures" and p.suffix == ".png":
+        return p.stem
+    m = re.fullmatch(r"(.+?)(\.preview\.png|\.svg)", p.name)
+    if p.parent.name == "elements" and m:
+        return regions["models"].get(m.group(1))
+    return None
+
+
+def _inside(box, region):
+    return (region[1] <= box[0] and region[2] <= box[1] and box[2] <= region[3]
+            and box[3] <= region[4])
+
+
+def mask_page(page_text, reading, regions=None):
+    """(page text, reading, [problem]) with every table and figure left out of both sides.
+
+    The master: a table's caption line and its pipe-table lines (tools/validate_tables.py
+    checks both against the crop), and an image link (it prints nothing), blanked with offsets
+    kept. The reading: every word whose box lies wholly inside the crop's region on the page,
+    from tools/measure.py's CROPS, so a word of prose next to a table, even one RapidOCR set on
+    the table's line, is still compared. A figure's caption is prose, since no other check
+    reads it yet: in a figure's region, the reading line that starts "FIG" and every word below
+    its top stay. A table or figure with no crop region, or whose crop is on another page,
+    is a problem and nothing of it is left out, so the page fails rather than passes. So is an
+    image link to a table's crop (a table is left out only by its caption and pipe table), and
+    a table crop on this scan page that no TABLE caption with its pipe table here claims.
+    """
+    pipes = list(PIPE_LINE.finditer(page_text))
+    images = list(IMAGE.finditer(page_text))
+    regions = crop_regions() if regions is None else regions
+    blank, problems, tables, figures = list(page_text), [], [], []
+
+    def cut(a, b):
+        blank[a:b] = [c if c == "\n" else " " for c in page_text[a:b]]
+
+    def region(name, what):
+        crop = regions["crops"].get(name) if name else None
+        if crop is None:  # guard: region-missing
+            problems.append((what, f"{what} has no crop region in tools/measure.py CROPS, so "
+                                   "the prose check cannot leave it out of the reading"))
+            return None
+        if crop[0] != reading["pdf_index"]:  # guard: region-page
+            problems.append((what, f"{what}: its crop {name} is on PDF page {crop[0]}, not this "
+                                   f"page ({reading['pdf_index']})"))
+            return None
+        return crop
+    blocks = []
+    for m in pipes:
+        if blocks and not page_text[blocks[-1][1]:m.start()].strip():
+            blocks[-1][1] = m.end()
+        else:
+            blocks.append([m.start(), m.end()])
+    caps = list(TABLE_CAPTION.finditer(page_text))
+    for a, b in blocks:
+        # Its caption is the last one above it with no other table in between, as
+        # tools/validate_tables.py's find_table() pairs them.
+        prior = [c for c in caps if c.end() <= a
+                 and not any(c.end() <= a2 < a for a2, _ in blocks)]
+        cap = prior[-1] if prior else None
+        if cap is None:  # guard: table-caption
+            problems.append(("a pipe table", "a pipe table with no TABLE caption above it has "
+                                             "no crop region, so the prose check cannot leave "
+                                             "it out of the reading"))
+            continue
+        number = cap.group(2)
+        crop = region("table-" + number.replace(".", "-"), f"TABLE {number}")
+        if crop is None:
+            continue
+        cut(cap.start(), cap.end())  # guard: table-master
+        cut(a, b)
+        tables.append(crop)
+    for m in images:
+        if any(a <= m.start() < b for a, b in blocks):
+            continue  # inside a pipe table: left out with it, or failed with it
+        name = region_name(m.group(1), regions)
+        if name and name.startswith("table-"):  # guard: image-table
+            problems.append((m.group(1), f"image {m.group(1)!r} shows the table crop {name}: a "
+                                         "table is left out only by its TABLE caption and pipe "
+                                         "table, never by an image link"))
+            continue
+        crop = region(name, f"image {m.group(1)!r}")
+        if crop is None:
+            continue
+        cut(m.start(), m.end())  # guard: image-master
+        figures.append(crop)
+    # Every table crop on this scan page must be claimed by its TABLE caption and pipe table
+    # here, or a table dropped from the master would go unchecked: tools/validate_tables.py
+    # runs only for a caption it finds.
+    for name, crop in sorted(regions["crops"].items()):
+        if (name.startswith("table-") and crop[0] == reading["pdf_index"]
+                and crop not in tables):  # guard: table-unclaimed
+            number = name[len("table-"):].replace("-", ".")
+            problems.append((name, f"the scan page holds the crop {name}, but no TABLE {number} "
+                                   "caption with its pipe table on this page claims it"))
+    tops = []
+    for crop in figures:
+        heads = [min(sg["box"][1] for sg in line) for line in reading["lines"]
+                 if line and line[0]["words"] and _inside(line[0]["words"][0][1], crop)
+                 and line[0]["words"][0][0].upper().startswith("FIG")]
+        tops.append((crop, min(heads) if heads else float("inf")))
+
+    def drop(box):
+        if any(_inside(box, crop) for crop in tables):  # guard: table-reading
+            return True
+        return any(_inside(box, crop) and (box[1] + box[3]) / 2 < top  # guard: figure-caption
+                   for crop, top in tops)
+    lines, changed = [], False
+    for line in reading["lines"]:
+        segs = []
+        for sg in line:
+            kept = [w for w in sg["words"] if not drop(w[1])]
+            if len(kept) == len(sg["words"]):
+                segs.append(sg)
+                continue
+            changed = True
+            if kept:
+                segs.append({**sg, "text": " ".join(w[0] for w in kept), "words": kept,
+                             "box": [min(w[1][0] for w in kept), min(w[1][1] for w in kept),
+                                     max(w[1][2] for w in kept), max(w[1][3] for w in kept)]})
+        if segs:
+            lines.append(segs)
+    return "".join(blank), ({**reading, "lines": lines} if changed else reading), problems
+
+
+# ----------------------------------------------------------------------------
+# Glyphs: the characters each text prints, with where they came from
+# ----------------------------------------------------------------------------
+def _norm(chunk):
+    """The normalisation of tools/ocr_ab.py glyphs(): NFKC, the minus sign, then NFD."""
+    chunk = unicodedata.normalize("NFKC", chunk).replace("−", "-")
+    return [c for c in unicodedata.normalize("NFD", chunk) if not c.isspace()]
+
+
+def ocr_glyphs(text):
+    """Glyph characters of a Markdown fragment, the way tools/ocr_ab.py counts them."""
+    return [g[0] for g in master_glyphs(text)]
+
+
+def master_glyphs(text):
+    """[(char, kind, start, end)] for a Markdown master, with source offsets.
+
+    The same characters and kinds as tools/ocr_ab.py glyphs() (the self-test holds it to
+    that), plus HTML comments dropped. kind is word, punct, inline or display.
+    """
+    blank = list(text)
+    pats = (COMMENT, re.compile(r"(?m)^[ \t]*#+[ \t]*"), re.compile(r"(?m)^[ \t]*>[ \t]?"))
+    for pat in pats:
+        for m in pat.finditer(text):
+            blank[m.start():m.end()] = " " * (m.end() - m.start())
+    s = "".join(blank)
+    out = []
+    for m in re.finditer(r"\$\$(.+?)\$\$|\$(.+?)\$|([^$]+)", s, re.S):
+        display, inline, prose = m.groups()
+        if prose is None:
+            kind = "display" if display is not None else "inline"
+            for c in _norm(ocr_ab.latex_glyphs(display if display is not None else inline)):
+                out.append((c, kind, m.start(), m.end()))
+            continue
+        i, base = 0, m.start(3)
+        while i < len(prose):
+            if prose.startswith("**", i):
+                i += 2
+                continue
+            if prose[i] != "\\":
+                for c in _norm(prose[i]):
+                    out.append((c, "word" if c.isalnum() else "punct", base + i, base + i + 1))
+            i += 1
+    return out
+
+
+def reading_glyphs(reading):
+    """[(char, line, word, soft)] for a RapidOCR reading. soft marks a line-end hyphen."""
+    out = []
+    lines = reading["lines"]
+    for li, line in enumerate(lines):
+        words = [w for seg in line for w in seg["words"]]
+        for wi, (text, _box) in enumerate(words):
+            gl = _norm(text)
+            for k, c in enumerate(gl):
+                soft = (c == "-" and k == len(gl) - 1 and wi == len(words) - 1
+                        and len(gl) > 1 and _next_starts_lower(lines, li))
+                out.append((c, li, (li, wi), soft))
+    return out
+
+
+def _next_starts_lower(lines, li):
+    for line in lines[li + 1:li + 2]:
+        for seg in line:
+            for text, _ in seg["words"]:
+                return text[:1].islower()
+    return False
+
+
+# ----------------------------------------------------------------------------
+# Alignment
+# ----------------------------------------------------------------------------
+def align(master, reading):
+    """Edit-distance alignment of two glyph lists, master [(c, ...)] and reading [(c, ..., soft)].
+
+    A soft reading hyphen left unmatched costs nothing. Returns ops (op, i, j): op is "=",
+    "sub", "del" (a master glyph with no reading glyph) or "ins" (a reading glyph with no
+    master glyph); i and j are indices, or None.
+    """
+    n, m = len(master), len(reading)
+    mc = [g[0] for g in master]
+    rc = [g[0] for g in reading]
+    ic = [0 if g[3] else 1 for g in reading]
+    prev = [0] * (m + 1)
+    for j in range(1, m + 1):
+        prev[j] = prev[j - 1] + ic[j - 1]
+    rows = [prev]
+    for i in range(1, n + 1):
+        cur = [i] + [0] * m
+        c = mc[i - 1]
+        for j in range(1, m + 1):
+            a = prev[j - 1] + (c != rc[j - 1])
+            b = prev[j] + 1
+            d = cur[j - 1] + ic[j - 1]
+            cur[j] = a if a <= b and a <= d else (b if b <= d else d)
+        rows.append(cur)
+        prev = cur
+    ops, i, j = [], n, m
+    while i or j:
+        if i and j and rows[i][j] == rows[i - 1][j - 1] + (mc[i - 1] != rc[j - 1]):
+            ops.append(("=" if mc[i - 1] == rc[j - 1] else "sub", i - 1, j - 1))
+            i, j = i - 1, j - 1
+        elif i and rows[i][j] == rows[i - 1][j] + 1:
+            ops.append(("del", i - 1, None))
+            i -= 1
+        else:
+            ops.append(("ins", None, j - 1))
+            j -= 1
+    return ops[::-1]
+
+
+def soft_equal(a, b_lines):
+    """True when glyph string a equals the lines b_lines read together, where a hyphen that
+    ends a line inside a word may or may not be there."""
+    pieces = ["".join(ocr_glyphs(x)) for x in b_lines]
+    variants = {""}
+    for k, p in enumerate(pieces):
+        nxt = pieces[k + 1] if k + 1 < len(pieces) else ""
+        opts = {p}
+        if k + 1 < len(pieces) and len(p) > 1 and p.endswith("-") and nxt[:1].islower():
+            opts.add(p[:-1])
+        variants = {v + o for v in variants for o in opts}
+    return a in variants
+
+
+# ----------------------------------------------------------------------------
+# Comparing one page
+# ----------------------------------------------------------------------------
+def compare_page(page_text, offset, reading):
+    """Every disagreement window on one page, before the ledger.
+
+    Returns (windows, counts). Each window is a dict with type, master and reading glyph
+    strings, master context, master source range, and the reading words it covers.
+    """
+    mg, rg, ops, display_line = page_alignment(page_text, offset, reading)
+
+    def kind(k, op, i, j):
+        if i is not None:
+            return "display" if mg[i][1] == "display" else "prose"
+        return "display" if rg[j][1] in display_line else "prose"
+
+    # Runs of disagreeing ops, never mixing displayed maths and prose.
+    runs, cur = [], None
+    for k, (op, i, j) in enumerate(ops):
+        bad = op in ("sub", "del") or (op == "ins" and not rg[j][3])
+        kd = kind(k, op, i, j) if bad else None
+        if bad and kd == "prose":
+            if cur and cur[1] == k - 1:
+                cur[1] = k
+            else:
+                cur = [k, k]
+                runs.append(cur)
+        else:
+            cur = None
+    # Widen each run to whole reading words and whole master words (an inline formula is one
+    # word), repeating until neither grows, then merge windows that touch.
+    def bounds(key):
+        out = {}
+        for k, op in enumerate(ops):
+            t = key(op)
+            if t is not None:
+                lo, hi = out.get(t, (k, k))
+                out[t] = (min(lo, k), max(hi, k))
+        return out
+    tokens = master_tokens(page_text)
+    word_ops = bounds(lambda op: rg[op[2]][2] if op[2] is not None else None)
+    tok_ops = bounds(lambda op: tokens[op[1]] if op[1] is not None else None)
+    spans = []
+    for a, b in runs:
+        lo, hi = a, b
+        if not any(ops[k][2] is not None for k in range(a, b + 1)):
+            # No reading text in the run: take the reading words on each side.
+            lo = next((k for k in range(a - 1, -1, -1) if ops[k][2] is not None), a)
+            hi = next((k for k in range(b + 1, len(ops)) if ops[k][2] is not None), b)
+        while True:
+            sel = ops[lo:hi + 1]
+            spans_of = ([word_ops[rg[j][2]] for _, _, j in sel if j is not None]
+                        + [tok_ops[tokens[i]] for _, i, _ in sel if i is not None])
+            nlo = min([lo] + [x for x, _ in spans_of])
+            nhi = max([hi] + [y for _, y in spans_of])
+            if (nlo, nhi) == (lo, hi):
+                break
+            lo, hi = nlo, nhi
+        if spans and lo <= spans[-1][1] + 1:
+            spans[-1][1] = max(spans[-1][1], hi)
+        else:
+            spans.append([lo, hi])
+    reading_lines = {}
+    for c, li, w, soft in rg:
+        reading_lines[li] = reading_lines.get(li, 0) + 1
+    matched = {}
+    for op, i, j in ops:
+        if j is not None and op == "=":
+            matched[rg[j][1]] = matched.get(rg[j][1], 0) + 1
+    windows = []
+    for lo, hi in spans:
+        sel = ops[lo:hi + 1]
+        mi = [i for _, i, _ in sel if i is not None]
+        rj = [j for _, _, j in sel if j is not None]
+        master = "".join(mg[i][0] for i in mi)
+        reading_s = "".join(rg[j][0] for j in rj)
+        first = mi[0] if mi else _master_at(ops, lo)
+        last = mi[-1] if mi else first - 1
+        before = "".join(g[0] for g in mg[max(0, first - MASTER_CONTEXT):first])
+        after = "".join(g[0] for g in mg[last + 1:last + 1 + MASTER_CONTEXT])
+        if mi:
+            src = (mg[mi[0]][2], mg[mi[-1]][3])
+        else:
+            at = mg[first][2] if first < len(mg) else (mg[-1][3] if mg else offset)
+            src = (at, at)
+        words = []
+        for j in rj:
+            if not words or words[-1] != rg[j][2]:
+                words.append(rg[j][2])
+        lines = sorted({w[0] for w in words})
+        skipped = [li for li in lines if reading_lines[li] >= LINE_MIN
+                   and matched.get(li, 0) < LINE_MATCHED * reading_lines[li]
+                   and li not in display_line]
+        if skipped:  # guard: line
+            typ = "line"
+        else:
+            bad = {op for op, i, j in sel
+                   if op in ("sub", "del") or (op == "ins" and not rg[j][3])}
+            typ = {frozenset({"del"}): "extra", frozenset({"ins"}): "missing"}.get(
+                frozenset(bad), "changed")
+        windows.append({"type": typ, "master": master, "reading": reading_s,
+                        "before": before, "after": after, "src": src, "words": words})
+    prose_master = sum(1 for g in mg if g[1] != "display")
+    prose_reading = sum(1 for g in rg if g[1] not in display_line)
+    return windows, (prose_master, prose_reading)
+
+
+def page_alignment(page_text, offset, reading):
+    """(master glyphs, reading glyphs, ops, display lines) for one page.
+
+    A reading line is a display line when most of its glyphs align with displayed maths, or
+    when absorb_scripts() takes it as one of an equation's scripts. tools/validate_equations.py
+    uses the same alignment to find where each formula is on the page.
+    """
+    mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text)]
+    rg = reading_glyphs(reading)
+    ops = align(mg, rg)
+    on_display = {}
+    for op, i, j in ops:
+        if j is not None:
+            li = rg[j][1]
+            tot, disp = on_display.get(li, (0, 0))
+            on_display[li] = (tot + 1, disp + (i is not None and mg[i][1] == "display"))
+    display_line = {li for li, (tot, disp) in on_display.items() if disp * 2 > tot}
+    absorb_scripts(reading, rg, display_line)
+    return mg, rg, ops, display_line
+
+
+def absorb_scripts(reading, rg, display_line):
+    """Add to display_line each reading line that is a script of a displayed equation.
+
+    RapidOCR sometimes sets a superscript or subscript (the 1 of a raised -1) on a line of its
+    own. Such a line belongs to the equation, not the prose, but only when all of these hold,
+    so a dropped prose line or connecting word next to an equation is still checked:
+    at most SCRIPT_MAX characters, not a connecting word, within the horizontal span of an
+    equation line, and within half a line height of it. Only lines that align with displayed
+    maths count as equation lines here, so an absorbed line never pulls in another.
+    """
+    boxes = [(min(sg["box"][0] for sg in line), min(sg["box"][1] for sg in line),
+              max(sg["box"][2] for sg in line), max(sg["box"][3] for sg in line))
+             for line in reading["lines"]]
+    if not boxes:
+        return
+    half = sorted(b[3] - b[1] for b in boxes)[len(boxes) // 2] / 2
+    size = {}
+    for c, li, w, soft in rg:
+        size[li] = size.get(li, 0) + 1
+    core = set(display_line)
+    for li, (x0, y0, x1, y1) in enumerate(boxes):
+        if li in core:
+            continue
+        if size.get(li, 0) > SCRIPT_MAX:  # guard: script-short
+            continue
+        letters = re.sub(r"[^a-z]", "", " ".join(sg["text"] for sg in reading["lines"][li]).lower())
+        if letters in CONNECTING:  # guard: script-word
+            continue
+        for d in sorted(display_line):
+            if d not in core:  # guard: script-no-cascade
+                continue
+            dx0, dy0, dx1, dy1 = boxes[d]
+            if not (y0 - half < dy1 and dy0 < y1 + half):
+                continue
+            if x0 < dx0 or x1 > dx1:  # guard: script-inside
+                continue
+            display_line.add(li)
+            break
+
+
+def master_tokens(text):
+    """For each master glyph, the word it belongs to: a run of non-space source text, or a
+    whole $...$ formula."""
+    out = []
+    for c, kind, a, b in master_glyphs(text):
+        if kind in ("inline", "display"):
+            out.append(("math", a))
+        else:
+            lo = a
+            while lo > 0 and not text[lo - 1].isspace():
+                lo -= 1
+            out.append(("word", lo))
+    return out
+
+
+def _master_at(ops, k):
+    """Index of the first master glyph at or after op k (for a window with no master side)."""
+    for op, i, j in ops[k:]:
+        if i is not None:
+            return i
+    for op, i, j in reversed(ops[:k]):
+        if i is not None:
+            return i + 1
+    return 0
+
+
+# ----------------------------------------------------------------------------
+# The ledger
+# ----------------------------------------------------------------------------
+SETTLED_KEYS = {"page", "master", "reading", "before", "after", "scan", "by", "evidence",
+                "reason"}
+KEPT_KEYS = {"page", "before", "master", "after", "reason"}
+# Who settled a disagreement: the blind judge reading the crop exactly as the master has it; a
+# person; or an agent that read the crops after the judge split, which is not a person.
+SETTLERS = {"blind judge", "person", "agent"}
+
+
+def load_ledger(path):
+    """(ledger, [Fail]). A missing file is an empty ledger; a malformed one fails closed."""
+    if not path.exists():
+        return {"settled": [], "kept": []}, []
+    fails = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as err:
+        return {"settled": [], "kept": []}, [Fail(page="-", type="ledger", detail=str(err))]
+    for n, e in enumerate(data.get("settled", [])):
+        if set(e) != SETTLED_KEYS or e.get("scan") != "master":  # guard: ledger-invalid
+            fails.append(Fail(page=e.get("page", "-"), type="ledger",
+                              detail=f"settled entry {n} is malformed or does not side with "
+                                     "the master (fix the master instead)"))
+        elif not isinstance(e["by"], str) or e["by"] not in SETTLERS:  # guard: ledger-by
+            fails.append(Fail(page=e.get("page", "-"), type="ledger",
+                              detail=f"settled entry {n} is by {e['by']!r}, not one of "
+                                     f"{', '.join(sorted(SETTLERS))}"))
+    for n, e in enumerate(data.get("kept", [])):
+        if set(e) != KEPT_KEYS or not e.get("master"):  # guard: kept-invalid
+            fails.append(Fail(page=e.get("page", "-"), type="ledger",
+                              detail=f"kept entry {n} is malformed"))
+    if set(data) - {"about", "settled", "kept"}:
+        fails.append(Fail(page="-", type="ledger", detail="unknown top-level keys"))
+    data.setdefault("settled", [])
+    data.setdefault("kept", [])
+    return data, fails
+
+
+def pin(page, w):
+    return (page, w["master"], w["reading"], w["before"], w["after"])
+
+
+# ----------------------------------------------------------------------------
+# The whole check
+# ----------------------------------------------------------------------------
+_PAGE_CACHE = {}
+
+
+def check_text(text, expected, readings, ledger, regions=None):
+    """Check one master text. Returns a result dict: fails, open windows, settled, notes.
+
+    regions: crop_regions(), where each table and figure sits on its page; None reads them
+    from tools/measure.py when a page has a table or an image link."""
+    fails, notes = [], []
+    pages, f = parse_pages(text)
+    fails += f
+    for label in expected:
+        if label not in pages:  # guard: page-missing
+            fails.append(Fail(page=label, type="page", line=1,
+                              detail="the section has this page; the file has no marker for it"))
+    for label in pages:
+        if label not in expected:  # guard: page-extra
+            fails.append(Fail(page=label, type="page", line=1,
+                              detail="a marker for a page outside this section"))
+    # The marked pages must come in the section's order, the page map's, which is the only
+    # order an unnumbered page has.
+    seen = [label for label in pages if label in expected]
+    for prev, label in zip(seen, seen[1:]):
+        if expected.index(label) < expected.index(prev):  # guard: page-map-order
+            fails.append(Fail(page=label, type="page", line=_line(text, pages[label][0]),
+                              detail=f"marker out of the page map's order, after p. {prev}"))
+    pins = {}
+    for e in ledger["settled"]:
+        pins.setdefault((e["page"], e["master"], e["reading"], e["before"], e["after"]), e)
+    used = set()
+    windows = []
+    for label, (a, b) in pages.items():
+        reading = readings.get(label)
+        if reading is None:  # guard: no-reading
+            fails.append(Fail(page=label, type="reading", line=_line(text, a),
+                              detail="no second reading for this page"))
+            continue
+        page_text, reading, problems = mask_page(text[a:b], reading, regions)
+        for what, detail in problems:
+            fails.append(Fail(page=label, type="region", line=_line(text, a), detail=detail))
+        key = (page_text, json.dumps(reading, sort_keys=True))
+        if key not in _PAGE_CACHE:
+            ws, counts = compare_page(page_text, 0, reading)
+            _PAGE_CACHE[key] = (ws, counts)
+        ws, counts = _PAGE_CACHE[key]
+        shift = 0
+        for w in ws:
+            w = {**w, "page": label, "src": (w["src"][0] + a, w["src"][1] + a),
+                 "reading_obj": reading}
+            w["line"] = _line(text, w["src"][0])
+            w["master_src"] = " ".join(text[w["src"][0]:w["src"][1]].split())
+            w["reading_src"] = _words_text(reading, w["words"])
+            p = pin(label, w)
+            if p in pins:  # guard: settled
+                used.add(p)
+                w["settled"] = pins[p]
+                shift += len(w["reading"]) - len(w["master"])
+            windows.append(w)
+        # The counts, with each settled window read as the master has it: the ledger says the
+        # scan supports the master there, so a settled speck does not count as printed text.
+        pm, pr = counts
+        pr -= shift  # guard: count-settled
+        if pr and abs(pm - pr) > COUNT_BAND * pr:  # guard: count
+            fails.append(Fail(page=label, type="count", line=_line(text, a),
+                              detail=f"{pm} prose characters in the master, {pr} in the reading"))
+        page_glyphs = "".join(g[0] for g in master_glyphs(page_text))
+        for e in ledger["kept"]:
+            pinned = e["before"] + e["master"] + e["after"]
+            if e["page"] == label and pinned not in page_glyphs:  # guard: kept
+                fails.append(Fail(page=label, type="kept", line=_line(text, a),
+                                  master="", reading=e["master"],
+                                  detail=f"the kept typo {e['master']!r} is no longer in the "
+                                         f"master ({e['reason']})"))
+    for e in ledger["settled"]:
+        p = (e["page"], e["master"], e["reading"], e["before"], e["after"])
+        if p not in used:
+            notes.append(f"stale ledger entry p. {e['page']}: master {e['master']!r} vs "
+                         f"reading {e['reading']!r} matches no disagreement")
+    for w in windows:
+        if "settled" not in w:
+            fails.append(Fail(page=w["page"], type=w["type"], line=w["line"],
+                              master=w["master_src"], reading=w["reading_src"], window=w))
+    return {"fails": fails, "windows": windows, "notes": notes, "pages": pages}
+
+
+def _words_text(reading, words):
+    out, last_line = [], None
+    for li, wi in words:
+        flat = [w for seg in reading["lines"][li] for w in seg["words"]]
+        if last_line is not None and li != last_line:
+            out.append("/")
+        out.append(flat[wi][0])
+        last_line = li
+    return " ".join(out)
+
+
+def format_fail(label, f):
+    if f["type"] in ("marker", "page", "reading", "count", "ledger", "region"):
+        return f"FAIL {label} p. {f['page']} line {f.get('line', '-')} [{f['type']}] {f['detail']}"
+    if f["type"] == "kept":
+        return (f"FAIL {label} p. {f['page']} [prose kept] master no longer has "
+                f"{f['reading']!r}: {f['detail']}")
+    return (f"FAIL {label} p. {f['page']} line {f['line']} [prose {f['type']}] "
+            f"master \"{f['master']}\" vs second reading \"{f['reading']}\"")
+
+
+def report(label, result, verbose=False):
+    for f in result["fails"]:
+        print(format_fail(label, f))
+    for n in result["notes"]:
+        print(f"NOTE {n}")
+    if verbose:
+        for w in result["windows"]:
+            if "settled" in w:
+                s = w["settled"]
+                print(f"ok   {label} p. {w['page']} line {w['line']} master \"{w['master_src']}\" "
+                      f"vs second reading \"{w['reading_src']}\": settled by {s['by']}")
+    settled = sum(1 for w in result["windows"] if "settled" in w)
+    print(f"{label}: {len(result['pages'])} pages, {len(result['windows'])} disagreements, "
+          f"{settled} settled in the ledger, {len(result['fails'])} FAIL")
+    return 1 if result["fails"] else 0  # guard: exit
+
+
+# ----------------------------------------------------------------------------
+# Inputs: masters, page sets, readings
+# ----------------------------------------------------------------------------
+def page_map():
+    return json.loads(PAGE_MAP.read_text(encoding="utf-8"))
+
+
+def section_pages(name):
+    """Every page of a section, in page map order: printed numbers, and `idx N` for the
+    cover and dividers, which a chapter file marks too."""
+    pages = [p for p in page_map()["pages"] if p["section"] == name]
+    if not pages:
+        sys.exit(f"error: no pages in a section named {name!r}")
+    return [page_label(p) for p in pages]
+
+
+def parse_page_list(spec):
+    out = []
+    for part in spec.split(","):
+        if "-" in part:
+            a, b = part.split("-")
+            out += [str(k) for k in range(int(a), int(b) + 1)]
+        else:
+            out.append(part.strip())
+    return out
+
+
+def stem(label):
+    if unnumbered(label):
+        return f"idx{int(label[4:]):03d}"
+    return f"p{int(label):03d}" if label.isdigit() else f"p{label}"
+
+
+def load_readings(folder, labels):
+    out = {}
+    for label in labels:
+        p = folder / f"{stem(label)}.json"
+        if p.exists():
+            out[label] = json.loads(p.read_text(encoding="utf-8"))
+    return out
+
+
+REFERENCE_PAGES = ["2", "8", "10", "28", "38"]
+
+
+def reference_master(folder=REFERENCE, labels=REFERENCE_PAGES):
+    """The five reference pages as one chapter file, each after its page marker."""
+    return "".join(f"<!-- page {p} -->\n\n"
+                   + (folder / f"{stem(p)}.md").read_text(encoding="utf-8").rstrip("\n")
+                   + "\n\n" for p in labels)
+
+
+# Two real pages that hold a table or a figure (SE-30): printed p. 68 (FIG. 3.4) and p. 97
+# (TABLE 4.4), each transcribed as printed, with their RapidOCR readings, judge readings,
+# ledger and planted errors in tests/prose/regions/.
+REGION_PAGES = ["68", "97"]
+
+
+def region_master():
+    return reference_master(REGION_FIXTURES, REGION_PAGES)
+
+
+def resolve(args):
+    """(label, text, expected pages, readings dir, ledger path, judge path) for a command."""
+    if args.reference:
+        return ("reference pages", reference_master(), REFERENCE_PAGES, FIXTURES / "rapidocr",
+                FIXTURES / "ledger.json", FIXTURES / "judge.json")
+    if not args.file:
+        sys.exit("error: name a chapter file, or use --reference")
+    path = Path(args.file).resolve()
+    if args.pages:
+        expected = parse_page_list(args.pages)
+    elif args.section:
+        expected = section_pages(args.section)
+    else:
+        sys.exit("error: say which pages the file must hold, with --section or --pages")
+    label = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+    readings = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
+    ledger = Path(args.ledger) if args.ledger else THESIS / "ledger" / f"{path.stem}.json"
+    judge = Path(args.judge) if args.judge else THESIS / "readings" / "judge.json"
+    return label, path.read_text(encoding="utf-8"), expected, readings, ledger, judge
+
+
+# ----------------------------------------------------------------------------
+# read: the RapidOCR second reading, committed as JSON with its boxes
+# ----------------------------------------------------------------------------
+def _box(quad):
+    xs = [p[0] for p in quad]
+    ys = [p[1] for p in quad]
+    return [int(round(min(xs))), int(round(min(ys))), int(round(max(xs))), int(round(max(ys)))]
+
+
+def read_page(engine, png_path, height):
+    """RapidOCR on one page image: lines of segments, each with its word boxes."""
+    result = engine(str(png_path), return_word_box=True)
+    segs, dropped = [], []
+    for quad, text, score, words in zip(result.boxes, result.txts, result.scores,
+                                        result.word_results):
+        seg = {"text": text.strip(), "score": round(float(score), 4), "box": _box(quad),
+               "words": [[w[0], _box(w[2])] for w in words if w[0].strip()]}
+        if score < MIN_SCORE or not seg["text"]:
+            dropped.append({**seg, "why": "below MIN_SCORE"})
+            continue
+        if "".join(w for w, _ in seg["words"]) != seg["text"].replace(" ", ""):
+            # No usable word boxes: one word per space-separated token, boxes shared out
+            # by character count (the typewriter is monospaced).
+            seg["words"] = _split_words(seg["text"], seg["box"])
+        segs.append(seg)
+    segs.sort(key=lambda s: (s["box"][1] + s["box"][3]) / 2)
+    lines = []
+    if segs:
+        h = sorted(s["box"][3] - s["box"][1] for s in segs)[len(segs) // 2]
+        cur = [segs[0]]
+        for s in segs[1:]:
+            mid = (s["box"][1] + s["box"][3]) / 2
+            prev = (cur[-1]["box"][1] + cur[-1]["box"][3]) / 2
+            if mid - prev > 0.5 * h:
+                lines.append(cur)
+                cur = [s]
+            else:
+                cur.append(s)
+        lines.append(cur)
+    kept = []
+    for line in lines:
+        line.sort(key=lambda s: s["box"][0])
+        text = " ".join(s["text"] for s in line)
+        if line[0]["box"][1] < 0.1 * height and re.fullmatch(r"[\d\s]+", text):
+            dropped += [{**s, "why": "page number"} for s in line]
+            continue
+        kept.append(line)
+    return kept, dropped
+
+
+def _split_words(text, box):
+    x0, y0, x1, y1 = box
+    step = (x1 - x0) / max(1, len(text))
+    out, k = [], 0
+    for m in re.finditer(r"\S+", text):
+        out.append([m.group(0), [int(x0 + m.start() * step), y0, int(x0 + m.end() * step), y1]])
+        k += 1
+    return out
+
+
+def cmd_read(args):
+    import pymupdf
+    from importlib.metadata import version
+    from rapidocr import RapidOCR
+    if args.reference:
+        labels, dest = REFERENCE_PAGES, FIXTURES / "rapidocr"
+    else:
+        labels = parse_page_list(args.pages) if args.pages else section_pages(args.section)
+        dest = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
+    index = {page_label(p): p["index"] for p in page_map()["pages"]}
+    engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
+    doc = pymupdf.open(PDF)
+    dest.mkdir(parents=True, exist_ok=True)
+    tmp = dest / "_page.png"
+    try:
+        for label in labels:
+            pix = doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
+            pix.save(tmp)
+            lines, dropped = read_page(engine, tmp, pix.height)
+            out = {"page": label, "pdf_index": index[label], "dpi": DPI,
+                   "size": [pix.width, pix.height],
+                   "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
+                             f"{version('onnxruntime')}, use_cls off, min_score {MIN_SCORE}",
+                   "lines": lines, "dropped": dropped}
+            (dest / f"{stem(label)}.json").write_text(
+                json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                newline="\n")
+            print(f"p. {label}: {len(lines)} lines, {len(dropped)} boxes dropped")
+    finally:
+        tmp.unlink(missing_ok=True)
+    return 0
+
+
+# ----------------------------------------------------------------------------
+# crops, judge-merge, settle: the blind third reading
+# ----------------------------------------------------------------------------
+def crop_pieces(window):
+    """The crop of a window: one [x0, y0, x1, y1] box per reading line it touches."""
+    reading = window["reading_obj"]
+    by_line = {}
+    for li, wi in window["words"]:
+        flat = [w for seg in reading["lines"][li] for w in seg["words"]]
+        by_line.setdefault(li, []).append(flat[wi][1])
+    pieces = []
+    for li in sorted(by_line):
+        bs = by_line[li]
+        pieces.append([min(b[0] for b in bs), min(b[1] for b in bs),
+                       max(b[2] for b in bs), max(b[3] for b in bs)])
+    return pieces
+
+
+def crop_id(window):
+    pieces = crop_pieces(window)
+    if not pieces:
+        return None
+    key = json.dumps([window["reading_obj"]["pdf_index"], DPI, CROP_ZOOM, CROP_PAD, pieces])
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def render_crop(doc, window):
+    import pymupdf
+    from PIL import Image
+    reading = window["reading_obj"]
+    pix = doc[reading["pdf_index"]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
+    page = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    chars = [b for line in reading["lines"] for seg in line for _, b in seg["words"]]
+    heights = sorted(b[3] - b[1] for b in chars)
+    line_h = heights[len(heights) // 2]
+    char_w = 30  # a pica typewriter at 300 DPI: 10 characters to the inch
+    parts = []
+    for x0, y0, x1, y1 in crop_pieces(window):
+        px, py = int(CROP_PAD[0] * char_w), int(CROP_PAD[1] * line_h)
+        box = (max(0, x0 - px), max(0, y0 - py), min(page.width, x1 + px),
+               min(page.height, y1 + py))
+        part = page.crop(box)
+        parts.append(part.resize((part.width * CROP_ZOOM, part.height * CROP_ZOOM),
+                                 Image.LANCZOS))
+    gap = 24
+    out = Image.new("L", (max(p.width for p in parts),
+                          sum(p.height for p in parts) + gap * (len(parts) - 1)), 255)
+    y = 0
+    for p in parts:
+        out.paste(p, (0, y))
+        y += p.height + gap
+    return out
+
+
+def cmd_crops(args, plants=False):
+    import pymupdf
+    label, text, expected, rdir, lpath, jpath = resolve(args)
+    readings = load_readings(rdir, expected)
+    ledger, _ = load_ledger(lpath)
+    if args.all:
+        ledger = {"settled": [], "kept": ledger["kept"]}
+    masters = [text]
+    if args.reference and args.plants:
+        masters += [planted for _, planted, _ in apply_plants(text)]
+    judge = load_judge(jpath)
+    out = Path(args.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    doc = pymupdf.open(PDF)
+    ids = {}
+    for master in masters:
+        for w in check_text(master, expected, readings, ledger)["windows"]:
+            if "settled" in w:
+                continue
+            cid = crop_id(w)
+            if cid and cid not in ids and (args.all or cid not in judge["readings"]):
+                ids[cid] = w
+    for cid, w in ids.items():
+        render_crop(doc, w).save(out / f"{cid}.png")
+    print(f"wrote {len(ids)} crops to {out}")
+    return 0
+
+
+def load_judge(path):
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"prompt": JUDGE_PROMPT.relative_to(ROOT).as_posix(), "readings": {}}
+
+
+def cmd_judge_merge(args):
+    *_, jpath = resolve(args)
+    judge = load_judge(jpath)
+    new = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    sha = hashlib.sha256(JUDGE_PROMPT.read_bytes()).hexdigest()
+    for cid, lines in new.items():
+        if isinstance(lines, str):
+            lines = [lines]
+        judge["readings"][cid] = {"lines": lines, "model": args.model, "prompt_sha256": sha}
+    judge["readings"] = dict(sorted(judge["readings"].items()))
+    jpath.parent.mkdir(parents=True, exist_ok=True)
+    jpath.write_text(json.dumps(judge, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                     newline="\n")
+    print(f"{len(new)} judge readings merged into {jpath.relative_to(ROOT).as_posix()}")
+    return 0
+
+
+def verdict(window, judge):
+    """What the blind judge says about one window: master, reading, split, or None."""
+    cid = crop_id(window)
+    r = judge["readings"].get(cid) if cid else None
+    if r is None:
+        return None, None
+    lines = r["lines"]
+    if soft_equal(window["master"], lines):  # guard: judge-master
+        return "master", lines
+    if soft_equal(window["reading"], lines):
+        return "reading", lines
+    return "split", lines
+
+
+def cmd_settle(args):
+    label, text, expected, rdir, lpath, jpath = resolve(args)
+    readings = load_readings(rdir, expected)
+    ledger, bad = load_ledger(lpath)
+    if bad:
+        for f in bad:
+            print(format_fail(label, f))
+        return 1
+    judge = load_judge(jpath)
+    result = check_text(text, expected, readings, ledger)
+    added, person = 0, []
+    for w in result["windows"]:
+        if "settled" in w:
+            continue
+        v, lines = verdict(w, judge)
+        if v == "master":
+            ledger["settled"].append({
+                "page": w["page"], "master": w["master"], "reading": w["reading"],
+                "before": w["before"], "after": w["after"], "scan": "master",
+                "by": "blind judge", "evidence": f"crop {crop_id(w)} read {' / '.join(lines)!r}",
+                "reason": "the judge read the crop exactly as the master has it"})
+            added += 1
+        else:
+            person.append((w, v, lines))
+    lpath.parent.mkdir(parents=True, exist_ok=True)
+    lpath.write_text(json.dumps(ledger, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                     newline="\n")
+    print(f"{added} disagreements settled by the blind judge and written to the ledger")
+    for w, v, lines in person:
+        why = {"reading": "the judge sides with the second reading",
+               "split": "the judge agrees with neither",
+               None: "no judge reading for this crop yet"}[v]
+        print(f"PERSON {label} p. {w['page']} line {w['line']} master \"{w['master_src']}\" vs "
+              f"second reading \"{w['reading_src']}\""
+              + (f", judge read {' / '.join(lines)!r}" if lines else "") + f": {why} "
+              f"(crop {crop_id(w)})")
+    print(f"{len(person)} for a person")
+    return 1 if person else 0
+
+
+# ----------------------------------------------------------------------------
+# fixtures: the acceptance test on the five reference pages
+# ----------------------------------------------------------------------------
+def apply_plants(text, path=FIXTURES / "plants.json"):
+    """[(plant, planted text, (start, end) of the change in the planted text)]."""
+    plants = json.loads(path.read_text(encoding="utf-8"))["plants"]
+    pages, _ = parse_pages(text)
+    out = []
+    for p in plants:
+        a, b = pages[p["page"]]
+        body = text[a:b]
+        if body.count(p["find"]) != 1:
+            sys.exit(f"error: plant {p['id']}: {p['find']!r} is not exactly once on p. {p['page']}")
+        at = a + body.index(p["find"])
+        planted = text[:at] + p["replace"] + text[at + len(p["find"]):]
+        out.append((p, planted, (at, at + len(p["replace"]))))
+    return out
+
+
+def _touches(text, src, a, b):
+    """Does a window's master range [src) meet the change [a, b), across whitespace?"""
+    lo, hi = src
+    while lo > 0 and text[lo - 1].isspace():
+        lo -= 1
+    while hi < len(text) and text[hi].isspace():
+        hi += 1
+    return lo <= b and a <= hi
+
+
+def cmd_fixtures(args):
+    text = reference_master()
+    readings = load_readings(FIXTURES / "rapidocr", REFERENCE_PAGES)
+    ledger, bad = load_ledger(FIXTURES / "ledger.json")
+    judge = load_judge(FIXTURES / "judge.json")
+    status = 0
+    if bad:
+        for f in bad:
+            print(format_fail("reference pages", f))
+        return 1
+    clean = check_text(text, REFERENCE_PAGES, readings, ledger)
+    print("## The verified fixture: the five reference pages")
+    if report("reference pages", clean) or clean["notes"]:
+        status = 1
+    # How the judge did on the real disagreements, before any ledger entry.
+    raw = check_text(text, REFERENCE_PAGES, readings, {"settled": [], "kept": []})
+    tally = {}
+    for w in raw["windows"]:
+        v, _ = verdict(w, judge)
+        tally.setdefault(w["page"], {"master": 0, "reading": 0, "split": 0, None: 0})[v] += 1
+    print("\n## The blind judge on the real disagreements (the reference is the truth)")
+    print("| Page | Disagreements | Judge agrees with the reference | Sides with RapidOCR "
+          "| Split | No judge reading |")
+    print("|---|---|---|---|---|---|")
+    total = {"master": 0, "reading": 0, "split": 0, None: 0}
+    for page in REFERENCE_PAGES:
+        t = tally.get(page, {"master": 0, "reading": 0, "split": 0, None: 0})
+        for k in total:
+            total[k] += t[k]
+        print(f"| p. {page} | {sum(t.values())} | {t['master']} | {t['reading']} | "
+              f"{t['split']} | {t[None]} |")
+    print(f"| **All** | {sum(total.values())} | {total['master']} | {total['reading']} | "
+          f"{total['split']} | {total[None]} |")
+    if total["reading"] or total[None]:
+        status = 1
+    print("\n## Planted errors")
+    print("| Plant | Page | What was planted | Flagged | FAIL line | Judge read | Verdict |")
+    print("|---|---|---|---|---|---|---|")
+    clean_pages, _ = parse_pages(text)
+    for plant, planted, (a, b) in apply_plants(text):
+        res = check_text(planted, REFERENCE_PAGES, readings, ledger)
+        hits = [f for f in res["fails"] if "window" in f and _touches(planted, f["window"]["src"], a, b)]
+        kept = [f for f in res["fails"] if f["type"] == "kept" and f["page"] == plant["page"]]
+        flagged = bool(hits or kept)
+        line, read, verdict_s = "-", "-", "-"
+        if hits:
+            line = format_fail("reference pages", hits[0])
+            v, lines = verdict(hits[0]["window"], judge)
+            read = " / ".join(lines) if lines else "(none)"
+            verdict_s = {"master": "CONFIRMED the planted error", "reading": "sides with the scan",
+                         "split": "split: to a person", None: "no judge reading"}[v]
+            if v == "master" or v is None:
+                status = 1
+        elif kept:
+            line = format_fail("reference pages", kept[0])
+            verdict_s = "not asked: the kept-typo guard needs no reading"
+        if plant["expect"] == "flag" and not flagged:
+            status = 1
+        tag = "yes" if flagged else "NO"
+        if plant["expect"] == "limit":
+            tag += " (known limit)"
+        print(f"| {plant['id']} | {plant['page']} | {plant['note']} | {tag} | `{line}` | "
+              f"{read} | {verdict_s} |")
+    print("\n## Pages with a table or a figure (SE-30)")
+    status |= region_fixtures()
+    print("\n## Unnumbered divider pages (SE-31)")
+    status |= divider_fixtures()
+    print("\nfixtures " + ("passed" if status == 0 else "FAILED"))
+    return status
+
+
+def region_fixtures():
+    """pp. 68 and 97 must pass with their ledger, and every planted error must fail."""
+    text = region_master()
+    readings = load_readings(REGION_FIXTURES / "rapidocr", REGION_PAGES)
+    ledger, bad = load_ledger(REGION_FIXTURES / "ledger.json")
+    status = 1 if bad else 0
+    clean = check_text(text, REGION_PAGES, readings, ledger)
+    if report("table and figure pages", clean) or clean["notes"]:
+        status = 1
+    print("| Plant | Page | What was planted | Flagged | First FAIL line |")
+    print("|---|---|---|---|---|")
+    for plant, planted, _ in apply_plants(text, REGION_FIXTURES / "plants.json"):
+        res = check_text(planted, REGION_PAGES, readings, ledger)
+        if not res["fails"]:
+            status = 1
+        shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
+        line = format_fail("table and figure pages", shown[0]) if shown else "-"
+        print(f"| {plant['id']} | {plant['page']} | {plant['note']} | "
+              f"{'yes' if res['fails'] else 'NO'} | `{line}` |")
+    return status
+
+
+# Two real divider pages with no printed number (SE-31): the acknowledgements divider (PDF
+# index 3) and Chapter I's (PDF index 20), transcribed as printed, with their RapidOCR
+# readings, judge readings, ledger and planted errors in tests/prose/dividers/.
+DIVIDER_FIXTURES = FIXTURES / "dividers"
+DIVIDER_PAGES = ["idx 3", "idx 20"]
+
+
+def divider_master():
+    return "".join(f"<!-- page {p} -->\n\n"
+                   + (DIVIDER_FIXTURES / f"{stem(p)}.md").read_text(encoding="utf-8").rstrip("\n")
+                   + "\n\n" for p in DIVIDER_PAGES)
+
+
+def divider_fixtures():
+    """The two divider pages must pass with their ledger, and every planted error must fail."""
+    text = divider_master()
+    readings = load_readings(DIVIDER_FIXTURES / "rapidocr", DIVIDER_PAGES)
+    ledger, bad = load_ledger(DIVIDER_FIXTURES / "ledger.json")
+    status = 1 if bad else 0
+    clean = check_text(text, DIVIDER_PAGES, readings, ledger)
+    if report("divider pages", clean) or clean["notes"]:
+        status = 1
+    print("| Plant | Page | What was planted | Flagged | First FAIL line |")
+    print("|---|---|---|---|---|")
+    for plant, planted, _ in apply_plants(text, DIVIDER_FIXTURES / "plants.json"):
+        res = check_text(planted, DIVIDER_PAGES, readings, ledger)
+        if not res["fails"]:
+            status = 1
+        shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
+        line = format_fail("divider pages", shown[0]) if shown else "-"
+        print(f"| {plant['id']} | {plant['page']} | {plant['note']} | "
+              f"{'yes' if res['fails'] else 'NO'} | `{line}` |")
+    return status
+
+
+# ----------------------------------------------------------------------------
+# Self-test: every guard on synthetic inputs, no scan and no committed reading needed
+# ----------------------------------------------------------------------------
+def synthetic_reading(lines, pdf_index=0):
+    """A reading whose words sit on a monospaced grid, one line per string."""
+    out = []
+    for li, line in enumerate(lines):
+        words, y = [], 100 + 60 * li
+        for m in re.finditer(r"\S+", line):
+            words.append([m.group(0), [30 * m.start(), y, 30 * m.end(), y + 40]])
+        out.append([{"text": line, "score": 1.0, "box": [0, y, 30 * len(line), y + 40],
+                     "words": words}])
+    return {"page": "1", "pdf_index": pdf_index, "dpi": DPI, "size": [2550, 3300],
+            "engine": "synthetic", "lines": out, "dropped": []}
+
+
+SETTLED_OK = {"page": "1", "master": "a", "reading": "b", "before": "", "after": "",
+              "scan": "master", "by": "blind judge", "evidence": "x", "reason": "x"}
+
+
+def self_check():
+    """Each fail-closed case must trip its own guard (its FAIL type), and nothing else.
+
+    Deleting a `# guard:` line, or making its condition never true, makes a case here fail.
+    """
+    import contextlib
+    import io
+    lines1 = ["The purpose of this study is the develop-", "ment of a versatile procedure",
+              "for rectangular structural patterns which", "includes a generation of mass."]
+    lines2 = ["Thus a more economical analysis can be", "performed for [K22] here."]
+    master1 = ("The purpose of this study is the development of a versatile procedure "
+               "for rectangular structural patterns which includes a generation of mass.")
+    master2 = ("Thus a more economical analysis can be\n\n$$[K] = [T]^T \\tag{2.1}$$\n\n"
+               "performed for $[K_{22}]$ here.")
+    r2_lines = lines2[:1] + ["[K]=[T]T (2.1)"] + lines2[1:]
+    readings = {"1": synthetic_reading(lines1), "2": synthetic_reading(r2_lines)}
+    # A superscript RapidOCR set on a line of its own, just above the equation: it belongs to
+    # the displayed equation, so the clean case must not flag it (display-neighbour).
+    sup = [60, 142, 90, 158]
+    readings["2"]["lines"].insert(1, [{"text": "1", "score": 1.0, "box": sup,
+                                       "words": [["1", sup]]}])
+    empty = {"settled": [], "kept": []}
+    base = f"<!-- page 1 -->\n\n{master1}\n\n<!-- page 2 -->\n\n{master2}\n"
+    clean = check_text(base, ["1", "2"], readings, empty)
+    if clean["fails"] or clean["windows"]:
+        sys.exit(f"self-check: the clean synthetic case failed: {clean['fails']}")
+    # The glyph rule is the scorer's: on the reference pages it must give the same glyphs.
+    for p in REFERENCE_PAGES:
+        md = (REFERENCE / f"{stem(p)}.md").read_text(encoding="utf-8")
+        if [(c, k) for c, k, *_ in master_glyphs(md)] != ocr_ab.glyphs(md):
+            sys.exit(f"self-check: glyphs differ from tools/ocr_ab.py on reference p. {p}")
+    # A positive case for the display rule: a wrong equation is phase 3's, not this check's.
+    eq = check_text(base.replace("[T]^T", "[T]^{-1}"), ["1", "2"], readings, empty)
+    if eq["fails"]:
+        sys.exit(f"self-check: a displayed-equation difference failed the prose check: "
+                 f"{eq['fails']}")
+
+    def sub(old, new, text=base):
+        if text.count(old) != 1:
+            sys.exit(f"self-check: bad case text {old!r}")
+        return text.replace(old, new)
+    kept_entry = {"page": "1", "before": "", "master": "versatile", "after": "", "reason": "t"}
+    cases = [  # (case, the FAIL type it must produce, master text, expected pages, ledger)
+        ("changed", "changed", sub("versatile", "versatlle"), None, None),
+        ("extra", "extra", sub("of mass.", "of the mass."), None, None),
+        ("missing", "missing", sub("economical analysis", "analysis"), None, None),
+        ("line", "line", sub("for rectangular structural patterns which ", ""), None, None),
+        ("inline", "changed", sub("$[K_{22}]$", "$[K_{12}]$"), None, None),
+        ("marker-malformed", "marker", sub("<!-- page 2 -->", "<!-- page 2 -->\n<!--page 3-->"),
+         None, None),
+        ("before-marker", "marker", "Stray.\n" + base, None, None),
+        ("page-duplicate", "page", base + "<!-- page 2 -->\n", None, None),
+        ("page-order", "page", f"<!-- page 2 -->\n\n{master2}\n\n<!-- page 1 -->\n\n{master1}\n",
+         None, None),
+        ("page-missing", "page", base, ["1", "2", "3"], None),
+        ("page-extra", "page", base, ["1"], None),
+        ("no-reading", "reading", base + "<!-- page 3 -->\n", ["1", "2", "3"], None),
+        ("count", "count", sub("of mass.", "of mass. " + "Extra words here. " * 2), None, None),
+        ("kept", "kept", sub("versatile", "versatile"), None,
+         {"settled": [], "kept": [{**kept_entry, "master": "versatlle"}]}),
+        ("ledger-invalid", "ledger", base, None, "invalid"),
+        ("kept-invalid", "ledger", base, None, "kept-invalid"),
+        ("ledger-by", "ledger", base, None, "by-unknown"),
+        ("ledger-by-type", "ledger", base, None, "by-list"),
+        ("comment-unclosed", "marker", base + "<!-- a note\n", None, None),
+        # Unnumbered pages (SE-31): a divider marked by its PDF index, in page map order.
+        ("unnumbered-malformed", "marker", "<!-- page idx 09 -->\n\nCHAPTER I\n\n" + base,
+         None, None),
+        ("unnumbered-missing", "page", base, ["idx 9", "1", "2"], None),
+        ("page-map-order", "page", sub("<!-- page 2 -->",
+                                       "<!-- page idx 9 -->\n\nCHAPTER I\n\n<!-- page 2 -->"),
+         ["idx 9", "1", "2"], None),
+        ("unnumbered-heading", "changed", "<!-- page idx 9 -->\n\nCHAPTER V\n\n" + base,
+         ["idx 9", "1", "2"], None),
+    ]
+    readings["idx 9"] = synthetic_reading(["CHAPTER I"])
+    divider = check_text("<!-- page idx 9 -->\n\nCHAPTER I\n\n" + base, ["idx 9", "1", "2"],
+                         readings, empty)
+    if divider["fails"] or "idx 9" not in divider["pages"]:
+        sys.exit(f"self-check: a marked divider page failed: {divider['fails']}")
+    # Each settler is accepted; an unknown one fails (case ledger-by).
+    for by in ("blind judge", "person", "agent"):
+        if load_ledger_data({"settled": [{**SETTLED_OK, "by": by}]}):
+            sys.exit(f"self-check: a settled entry by {by!r} was refused")
+    for case, tag, text, expected, ledger in cases:
+        if ledger == "kept-invalid":
+            found = load_ledger_data({"kept": [{"page": "1", "master": "x"}]})
+        elif ledger == "invalid":
+            found = load_ledger_data({"settled": [{"page": "1", "master": "a", "reading": "b",
+                                                   "before": "", "after": "", "scan": "reading",
+                                                   "by": "blind judge", "evidence": "x",
+                                                   "reason": "x"}]})
+        elif ledger == "by-unknown":
+            found = load_ledger_data({"settled": [{**SETTLED_OK, "by": "x"}]})
+        elif ledger == "by-list":  # not a string: a ledger FAIL naming the entry, no crash
+            found = load_ledger_data({"settled": [{**SETTLED_OK, "by": ["agent"]}]})
+        else:
+            try:
+                found = check_text(text, expected or ["1", "2"], readings,
+                                   ledger or empty)["fails"]
+            except Exception as err:  # a missing guard can also show up as a crash
+                sys.exit(f"self-check: case '{case}' crashed instead of failing cleanly: {err!r}")
+        types = {f["type"] for f in found}
+        if tag not in types:
+            brief = [(f["type"], f.get("detail") or f.get("master")) for f in found]
+            sys.exit(f"self-check: case '{case}' was accepted (failures: {brief})")
+        # A content case on a short synthetic page may also move the page count; nothing else.
+        allowed = {tag, "count"} if tag in ("changed", "extra", "missing", "line") else {tag}
+        if case in ("count", "comment-unclosed"):  # the stray text also counts as extra
+            allowed = {tag, "count", "extra"}
+        if types - allowed:
+            sys.exit(f"self-check: case '{case}' tripped another guard too: {types}")
+    # The soft hyphen: "develop-" / "ment" in the reading matches "development" for free, and
+    # the master may also keep a real compound's hyphen there.
+    hy = check_text(sub("development", "develop-ment"), ["1", "2"], readings, empty)
+    if hy["fails"]:
+        sys.exit(f"self-check: a line-end hyphen kept in the master failed: {hy['fails']}")
+    # settled: a ledger entry suppresses exactly its pinned window, and a nearby edit reopens it.
+    broken = sub("versatile", "versatlle")
+    w = check_text(broken, ["1", "2"], readings, empty)["windows"][0]
+    entry = {"page": "1", "master": w["master"], "reading": w["reading"], "before": w["before"],
+             "after": w["after"], "scan": "master", "by": "blind judge", "evidence": "t", "reason": "t"}
+    led = {"settled": [entry], "kept": []}
+    if check_text(broken, ["1", "2"], readings, led)["fails"]:
+        sys.exit("self-check: case 'settled' (a pinned entry) did not settle its window")
+    moved = sub("a versatlle procedure", "an versatlle procedure", broken)
+    if not check_text(moved, ["1", "2"], readings, led)["fails"]:
+        sys.exit("self-check: case 'settled' (an edit in the pinned context) stayed settled")
+    # judge-master: the judge settles only on an exact match with the master.
+    w2 = {**w, "reading_obj": readings["1"]}
+    cid = crop_id(w2)
+    for lines, want in ((["versatlle"], "master"), (["versatile"], "reading"),
+                        (["versatiie"], "split")):
+        got, _ = verdict(w2, {"readings": {cid: {"lines": lines}}})
+        if got != want:
+            sys.exit(f"self-check: case 'judge-master' read {lines} as {got}, not {want}")
+    if not soft_equal("development", ["develop-", "ment"]) or soft_equal("develop", ["devel"]):
+        sys.exit("self-check: soft_equal is wrong")
+    # Scripts of a displayed equation: a page with two equations, read with one extra line
+    # that the master does not have. A stray script is absorbed into the equation; each other
+    # line is prose the master dropped, so it must fail. Each case trips one script- guard.
+    master3 = ("We now write the equations\n\n$$[A] = [B] + [C] \\tag{2.1}$$\n\n"
+               "$$[D] = [E] \\tag{2.2}$$\n\nwhich ends the set.")
+
+    def page3(extra):
+        rows = [("We now write the equations", [30, 100, 810, 140]),
+                ("[A]=[B]+[C] (2.1)", [300, 200, 1500, 240])] + extra + [
+                ("[D]=[E] (2.2)", [300, 300, 1200, 340]),
+                ("which ends the set.", [30, 400, 600, 440])]
+        lines = []
+        for text, box in rows:
+            words, step = [], (box[2] - box[0]) / len(text)
+            for m in re.finditer(r"\S+", text):
+                words.append([m.group(0), [int(box[0] + m.start() * step), box[1],
+                                           int(box[0] + m.end() * step), box[3]]])
+            lines.append([{"text": text, "score": 1.0, "box": box, "words": words}])
+        return {"3": {**synthetic_reading([]), "lines": lines}}
+    sub_line = ("1", [600, 244, 780, 258])
+    script_cases = [  # (case, extra reading lines, must it fail?)
+        ("script-absorbed", [sub_line], False),
+        ("script-word", [("and", [330, 252, 420, 272])], True),
+        ("script-inside", [("xy;", [30, 252, 120, 272])], True),
+        ("script-short", [("the following results hold", [330, 252, 1110, 272])], True),
+        ("script-no-cascade", [sub_line, ("zz", [700, 262, 760, 276])], True),
+    ]
+    for case, extra, must_fail in script_cases:
+        found = check_text(f"<!-- page 3 -->\n\n{master3}\n", ["3"], page3(extra),
+                           empty)["fails"]
+        flagged = any(f["type"] in ("missing", "line") for f in found)
+        if flagged != must_fail:
+            sys.exit(f"self-check: case '{case}' was {'accepted' if must_fail else 'flagged'}"
+                     f" ({[(f['type'], f.get('reading')) for f in found]})")
+    region_cases()
+    # exit: a FAIL exits 1, a clean result 0.
+    for res, want in ((check_text(broken, ["1", "2"], readings, empty), 1), (clean, 0)):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = report("t", res)
+        if code != want:
+            sys.exit(f"self-check: case 'exit' exited {code}, not {want}")
+
+
+def boxed_reading(rows, pdf_index=0):
+    """A reading with one line per (text, [x0, y0, x1, y1]) row, words spread over the box."""
+    lines = []
+    for text, box in rows:
+        words, step = [], (box[2] - box[0]) / len(text)
+        for m in re.finditer(r"\S+", text):
+            words.append([m.group(0), [int(box[0] + m.start() * step), box[1],
+                                       int(box[0] + m.end() * step), box[3]]])
+        lines.append([{"text": text, "score": 1.0, "box": box, "words": words}])
+    return {**synthetic_reading([], pdf_index), "lines": lines}
+
+
+# A synthetic page with prose, a table and a figure, for the self-test (SE-30). The table's
+# crop is y 250 to 700 on the page, the figure's y 900 to 1500.
+REGION_MASTER = ("Prose above the table here.\n\nTABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n"
+                 "| 1.5 | 2.5 |\n\nProse below the table here.\n\n![F](../figures/fig-1-1.png)\n\n"
+                 "FIG. 1.1  A SKETCH\n")
+REGION_ROWS = [("Prose above the table here.", [30, 100, 840, 140]),
+               ("TABLE 1.1 SMALL", [300, 300, 750, 340]), ("a b", [300, 400, 390, 440]),
+               ("1.5 2.5", [300, 500, 510, 540]), ("Prose below the table here.", [30, 750, 840, 790]),
+               ("XL", [400, 1000, 460, 1040]), ("FIG. 1.1 A SKETCH", [300, 1300, 810, 1340])]
+REGIONS = {"crops": {"table-1-1": (0, 0, 250, 2500, 700), "fig-1-1": (0, 0, 900, 2500, 1500)},
+           "models": {}}
+
+
+def region_cases():
+    """Tables and figures are left out of both sides, and nothing else is (SE-30)."""
+    empty = {"settled": [], "kept": []}
+
+    def run(master=REGION_MASTER, rows=REGION_ROWS, regions=REGIONS):
+        return check_text(f"<!-- page 4 -->\n\n{master}", ["4"], {"4": boxed_reading(rows)},
+                          empty, regions)
+
+    def edit(old, new):
+        if REGION_MASTER.count(old) != 1:
+            sys.exit(f"self-check: bad region case text {old!r}")
+        return REGION_MASTER.replace(old, new)
+    clean = run()
+    if clean["fails"] or clean["windows"]:
+        sys.exit(f"self-check: the page with a table and a figure failed: {clean['fails']}")
+    other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
+    cases = [  # (case, the FAIL types it may produce, the result)
+        ("region-dropped-prose", {"line", "missing", "count"},
+         run(edit("Prose below the table here.\n\n", ""))),
+        ("region-duplicated", {"extra", "count"},
+         run(edit("| 1.5 | 2.5 |\n", "| 1.5 | 2.5 |\n\n1.5 2.5\n"))),
+        # A word whose box is only partly inside the table's crop is prose, still compared.
+        ("table-reading-inside", {"missing", "count"},
+         run(rows=REGION_ROWS + [("Note", [300, 680, 420, 720])])),
+        ("figure-caption", {"line", "missing", "count"}, run(edit("FIG. 1.1  A SKETCH\n", ""))),
+        ("region-missing", {"region"}, run(regions={**REGIONS, "crops": {
+            "fig-1-1": REGIONS["crops"]["fig-1-1"]}})),
+        ("region-page", {"region"}, run(regions=other_page)),
+        ("table-caption", {"region"}, run(edit("TABLE 1.1  SMALL\n\n", ""))),
+        # A caption below the table, or above another table first, does not claim it.
+        ("table-caption-below", {"region"}, run(edit(
+            "TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n",
+            "| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\nTABLE 1.1  SMALL\n"))),
+        ("image-crop", {"region"}, run(edit("fig-1-1.png", "fig-9-9.png"))),
+        # A table crop is left out only by its caption and pipe table. The caption and rows
+        # deleted with an image link to the table's crop kept must fail; so must the image link
+        # beside an intact table; and a table crop on the page that nothing claims, even where
+        # RapidOCR read nothing inside it.
+        ("image-table-repro", {"region"}, run(edit(
+            "TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n",
+            "![T](../figures/table-1-1.png)\n"))),
+        ("image-table", {"region"}, run(edit("TABLE 1.1  SMALL\n",
+                                             "![T](../figures/table-1-1.png)\n\nTABLE 1.1  SMALL\n"))),
+        # A pipe table with no caption fails even on a page with no table crop to miss.
+        ("table-caption-alone", {"region"}, run(
+            edit("TABLE 1.1  SMALL\n\n", ""),
+            rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700],
+            regions={**REGIONS, "crops": {"fig-1-1": REGIONS["crops"]["fig-1-1"]}})),
+        ("table-unclaimed", {"region"}, run(
+            edit("TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n", ""),
+            rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700])),
+    ]
+    for case, allowed, res in cases:
+        types = {f["type"] for f in res["fails"]}
+        if not types or not types <= allowed | {"changed", "extra", "missing", "line", "count"}:
+            sys.exit(f"self-check: case '{case}' gave {types or 'no FAIL'}")
+        if not types & (allowed - {"count"}):
+            sys.exit(f"self-check: case '{case}' did not trip its own guard: {types}")
+    # count-settled: specks the ledger settles do not count as printed text, so a page with
+    # little prose passes once they are settled; unsettled, the same specks still fail.
+    specks = REGION_ROWS + [("d97.43 x9q", [2000, 40, 2330, 80])]
+    page = f"<!-- page 4 -->\n\n{REGION_MASTER}"
+    raw = check_text(page, ["4"], {"4": boxed_reading(specks)}, empty, REGIONS)
+    if "count" not in {f["type"] for f in raw["fails"]}:
+        sys.exit("self-check: case 'count-settled' needs the specks to trip the count first")
+    w = raw["windows"][0]
+    led = {"settled": [{"page": "4", "master": w["master"], "reading": w["reading"],
+                        "before": w["before"], "after": w["after"], "scan": "master", "by": "blind judge",
+                        "evidence": "t", "reason": "t"}], "kept": []}
+    if check_text(page, ["4"], {"4": boxed_reading(specks)}, led, REGIONS)["fails"]:
+        sys.exit("self-check: case 'count-settled': settled specks still failed the count")
+
+
+def load_ledger_data(data):
+    """load_ledger on an in-memory ledger, for the self-test: returns its fails."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "ledger.json"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        return load_ledger(p)[1]
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--self-test", action="store_true", help="run only the self-test")
+    sp = ap.add_subparsers(dest="cmd")
+    for name in ("check", "read", "crops", "settle", "judge-merge"):
+        p = sp.add_parser(name)
+        if name == "judge-merge":
+            p.add_argument("results", help="JSON {crop id: [lines]} from a judge run")
+            p.add_argument("--model", required=True)
+        elif name != "read":
+            p.add_argument("file", nargs="?", help="the chapter file (the master)")
+        p.add_argument("--reference", action="store_true",
+                       help="use the five reference pages and tests/prose/")
+        p.add_argument("--section", help="the page map section the file holds")
+        p.add_argument("--pages", help="the printed pages the file holds, e.g. 11-33 or 2,8")
+        p.add_argument("--readings", help="folder of second readings")
+        p.add_argument("--ledger", help="the ledger file")
+        p.add_argument("--judge", help="the judge readings file")
+        if name == "crops":
+            p.add_argument("outdir")
+            p.add_argument("--plants", action="store_true",
+                           help="with --reference, also cut crops for the planted errors")
+            p.add_argument("--all", action="store_true",
+                           help="every disagreement, settled or not, read before or not")
+        if name == "check":
+            p.add_argument("-v", "--verbose", action="store_true")
+    sp.add_parser("fixtures")
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")
+    self_check()
+    if args.self_test or not args.cmd:
+        print("self-test passed")
+        return 0
+    if args.cmd == "check":
+        label, text, expected, rdir, lpath, _ = resolve(args)
+        ledger, bad = load_ledger(lpath)
+        result = check_text(text, expected, load_readings(rdir, expected), ledger)
+        result["fails"][:0] = bad
+        return report(label, result, args.verbose)
+    return {"read": cmd_read, "crops": cmd_crops, "settle": cmd_settle,
+            "judge-merge": cmd_judge_merge, "fixtures": cmd_fixtures}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

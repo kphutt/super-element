@@ -1,0 +1,13 @@
+# Normalize line endings across Windows / macOS / Linux.
+# Repo-on-disk is LF everywhere → byte-stable diffs, hashes, gitleaks, golden files.
+* text=auto eol=lf
+
+# SVG is XML — keep it text so model diffs are reviewable.
+*.svg text
+
+# Binary types should never be line-ending munged.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.ico binary

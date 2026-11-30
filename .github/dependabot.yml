@@ -1,0 +1,36 @@
+# Dependabot runs on GitHub's side (it watches the package registry, which nothing local can
+# do) and is not workflow-triggered, so it uses no Actions minutes and is independent of the
+# pre-commit gate and `.github/workflows/verify.yml`.
+version: 2
+updates:
+  # The digitization tooling's pinned, hashed deps. Dependabot's pip updater rewrites the
+  # version and its --hash lines together.
+  - package-ecosystem: "pip"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+    # Every release-age delay is 7 days.
+    # Dependabot won't propose a release until it has been public for 7 days, so a
+    # compromised or yanked release is usually caught upstream first. Security updates
+    # skip the cooldown.
+    cooldown:
+      default-days: 7
+
+  # .pre-commit-config.yaml pins its hooks to a release; this keeps those pins current. Every
+  # release-age delay is 7 days. Dependabot has no security updates for pre-commit, so every
+  # hook bump waits the full cooldown.
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  # The workflows' actions are pinned by commit SHA with a version comment; this keeps those pins
+  # current. Every release-age delay is 7 days.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

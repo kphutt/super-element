@@ -1,0 +1,149 @@
+{
+  "id": "elem-100-101-2",
+  "kind": "panel_super_element",
+  "type_code": "(100,101/2)",
+  "source": {
+    "figure": "TABLE 4.4",
+    "page_printed": 97,
+    "row_group": 1
+  },
+  "coordinate_system": {
+    "x": "right",
+    "y": "up",
+    "units": "relative"
+  },
+  "outline": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      4.05
+    ],
+    [
+      0,
+      4.05
+    ]
+  ],
+  "regions": [
+    {
+      "mesh": "refined",
+      "bbox": [
+        0,
+        2.75,
+        2,
+        4.05
+      ]
+    },
+    {
+      "mesh": "coarse",
+      "bbox": [
+        0,
+        0,
+        2,
+        2.75
+      ]
+    }
+  ],
+  "mesh_lines": [
+    {
+      "from": [
+        0,
+        2.75
+      ],
+      "to": [
+        2,
+        2.75
+      ]
+    },
+    {
+      "from": [
+        1,
+        2.75
+      ],
+      "to": [
+        1,
+        4.05
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 2,
+      "x": 1,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 3,
+      "x": 2,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 1.45
+    },
+    {
+      "id": 5,
+      "x": 2,
+      "y": 1.45
+    },
+    {
+      "id": 6,
+      "x": 0,
+      "y": 2.75
+    },
+    {
+      "id": 7,
+      "x": 2,
+      "y": 2.75
+    },
+    {
+      "id": 8,
+      "x": 0,
+      "y": 4.05
+    },
+    {
+      "id": 9,
+      "x": 1,
+      "y": 4.05
+    },
+    {
+      "id": 10,
+      "x": 2,
+      "y": 4.05
+    }
+  ],
+  "marks": [
+    {
+      "shape": "open_circle",
+      "at": [
+        0.65,
+        1.35
+      ],
+      "meaning": "unknown: drawn in the scan, not explained on this page"
+    }
+  ],
+  "supports": [
+    {
+      "type": "clamped",
+      "edge": "bottom",
+      "symbol": "hatch"
+    }
+  ],
+  "semantics_note": "Type code transcribed verbatim from the scan, (100,101/2), with no space. The scan draws no node numbers; the ids here are our own. There is no node where the inner vertical line meets the band line. Geometry measured from figures/table-4-4.png at 300 DPI.",
+  "verified": true
+}

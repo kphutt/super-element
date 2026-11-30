@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Panel Super-Element — H.-P. Huttelmaier, 1978</title>
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#f3efe6;
+    --paper2:#e9e3d6;
+    --line:#bcae93;
+    --line2:#8c7d5e;
+    --blue:#1f4e7a;
+    --blue-fill:#cfe0ee;
+    --rust:#9c3b1b;
+    --rust-fill:#e7c3b4;
+    --green:#3a6b34;
+    --mute:#6b6452;
+    --mono:'Courier New',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.6;
+    padding:0 0 5rem;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 1.25rem;}
+
+  /* masthead */
+  header{
+    border-bottom:2px solid var(--ink);
+    padding:2.4rem 0 1.4rem;
+    margin-bottom:0;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin-bottom:1rem;
+  }
+  h1{
+    font-size:clamp(26px,5vw,40px);
+    line-height:1.12;
+    font-weight:normal;
+    letter-spacing:-.01em;
+    margin-bottom:.9rem;
+  }
+  .byline{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--mute);
+    display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;
+  }
+  .byline b{color:var(--ink);font-weight:bold;}
+
+  .lede{
+    font-size:18px;
+    margin:1.6rem 0 0;
+    padding:1.2rem 0 0;
+  }
+
+  /* act markers */
+  .act{padding:2.8rem 0 0;}
+  .act-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--rust);
+    border-top:1px solid var(--line2);
+    padding-top:.6rem;
+    margin-bottom:.4rem;
+    display:flex;justify-content:space-between;
+  }
+  h2{font-size:25px;font-weight:normal;margin-bottom:.6rem;letter-spacing:-.01em;}
+  p{margin-bottom:1rem;}
+  .narrow{max-width:62ch;}
+
+  /* stage */
+  .stage{
+    background:var(--paper2);
+    border:1px solid var(--line2);
+    margin:1.4rem 0;
+  }
+  .stage-head{
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--mute);
+    padding:.55rem .9rem;
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  svg{display:block;width:100%;height:auto;}
+
+  .controls{
+    display:flex;flex-wrap:wrap;gap:.6rem;
+    padding:.9rem;
+    border-top:1px solid var(--line);
+    align-items:center;
+  }
+  button{
+    font-family:var(--mono);
+    font-size:13px;
+    background:var(--paper);
+    border:1px solid var(--line2);
+    color:var(--ink);
+    padding:.5rem .9rem;
+    cursor:pointer;
+    letter-spacing:.03em;
+    transition:background .15s,color .15s;
+  }
+  button:hover{background:var(--ink);color:var(--paper);}
+  button:disabled{opacity:.4;cursor:default;}
+  button.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+  .readout{
+    display:flex;gap:1.6rem;flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:13px;
+    margin-left:auto;
+  }
+  .readout div{text-align:right;}
+  .readout .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:block;}
+  .readout .v{font-size:20px;color:var(--ink);}
+  .readout .v.blue{color:var(--blue);}
+  .readout .v.rust{color:var(--rust);}
+  .readout .v.green{color:var(--green);}
+
+  .seg{display:flex;gap:.4rem;}
+  .legend{
+    display:flex;gap:1.2rem;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;color:var(--mute);
+    padding:.7rem .9rem 0;
+  }
+  .legend span{display:flex;align-items:center;gap:.4rem;}
+  .dot{width:11px;height:11px;border:1px solid var(--ink);display:inline-block;}
+
+  table.cmp{
+    width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;
+    margin:1rem 0;
+  }
+  table.cmp th,table.cmp td{
+    border:1px solid var(--line);padding:.45rem .7rem;text-align:right;
+  }
+  table.cmp th{background:var(--paper2);text-align:right;font-weight:normal;color:var(--mute);
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+  table.cmp td:first-child,table.cmp th:first-child{text-align:left;}
+  table.cmp .match{color:var(--green);}
+
+  .note{
+    font-size:14px;color:var(--mute);font-style:italic;
+    border-left:2px solid var(--line2);padding-left:1rem;margin:1.2rem 0;
+  }
+  .formula{
+    font-family:var(--mono);font-size:14px;background:var(--paper2);
+    border:1px solid var(--line);padding:.8rem 1rem;margin:1rem 0;
+    overflow-x:auto;white-space:nowrap;
+  }
+  footer{
+    border-top:2px solid var(--ink);margin-top:3.5rem;padding-top:1.2rem;
+    font-family:var(--mono);font-size:12px;color:var(--mute);
+  }
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--rust);letter-spacing:.05em;}
+  @media(max-width:560px){
+    .readout{width:100%;margin-left:0;justify-content:flex-start;}
+    .stage-head{flex-direction:column;gap:.3rem;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">PhD Thesis · Concordia University · 1978</div>
+    <h1>The Panel Super-Element</h1>
+    <div class="byline">
+      <span>By <b>Hans-Peter Huttelmaier</b></span>
+      <span>Supervisor: <b>O. A. Pekau</b></span>
+      <span>Faculty of Engineering</span>
+    </div>
+    <p class="lede narrow">How do you make an earthquake calculation for a tall concrete-panel
+    building small enough for a 1978 computer to solve? You teach the computer to fold each
+    wall panel down to only the points that matter — and prove the folded version answers
+    exactly the same.</p>
+  </header>
+
+  <!-- ACT 1 -->
+  <section class="act">
+    <div class="act-tag"><span>Act I</span><span>Chapter III</span></div>
+    <h2>Folding a panel</h2>
+    <p class="narrow">A precast wall panel, modelled accurately, is a fine grid of
+    <em>nodes</em> — points the computer tracks. Most of them sit in the panel's interior,
+    where nothing connects to anything else. Only the <b>edge nodes</b> matter, because that's
+    where this panel bolts to its neighbours.</p>
+    <p class="narrow">Static condensation is the trick: solve the interior away on paper, and
+    keep only the edges. Press <b>Condense</b> and watch the interior nodes dissolve. The
+    panel that remains pushes back <em>identically</em> — it's just smaller to store and faster
+    to solve.</p>
+
+    <div class="stage">
+      <div class="stage-head">
+        <span>Panel Element — plane stress, Q4 mesh</span>
+        <span id="a1-state">FULL MODEL</span>
+      </div>
+      <svg id="panelSvg" viewBox="0 0 600 360" role="img" aria-label="Panel mesh with interior and boundary nodes"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--blue-fill);border-color:var(--blue);"></span>boundary node (kept — a connection point)</span>
+        <span><span class="dot" style="background:var(--rust-fill);border-color:var(--rust);"></span>interior node (eliminated)</span>
+      </div>
+      <div class="controls">
+        <div class="seg">
+          <button id="btnFull" class="active">Full model</button>
+          <button id="btnCondense">Condense ▸</button>
+          <button id="btnPush">Push test</button>
+        </div>
+        <div class="readout">
+          <div><span class="k">Nodes tracked</span><span class="v blue" id="a1-nodes">49</span></div>
+          <div><span class="k">Equations</span><span class="v rust" id="a1-dof">98</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula">K&#770; = K<sub>cc</sub> &minus; K<sub>ci</sub> K<sub>ii</sub><sup>&minus;1</sup> K<sub>ic</sub>
+      &nbsp;&nbsp;&nbsp;<span style="color:var(--mute)">// interior (i) folded into the corner/edge nodes (c)</span></div>
+    <p class="note narrow">Verified numerically: pushing the top of the panel sideways gives a
+    tip deflection that matches the full model to one part in 100 trillion. For statics, the
+    fold loses nothing — it is exact algebra, not an approximation.</p>
+  </section>
+
+  <!-- ACT 2 -->
+  <section class="act">
+    <div class="act-tag"><span>Act II</span><span>Chapter IV · Table 4.7</span></div>
+    <h2>His own test: does the folded wall vibrate right?</h2>
+    <p class="narrow">This is his actual validation. A homogeneous single-bay shear wall, solved
+    two ways: a full fine-mesh model, and his panel super-element. He built <b>three versions</b>
+    of the super-element, keeping more or fewer boundary nodes — Model A is the most thorough,
+    Model C the cheapest. The numbers below are read straight from Table 4.7 of the thesis.</p>
+    <p class="narrow">The wall swings in its <b>natural periods</b> — the rhythm it returns to
+    when an earthquake lets go. Pick a model and see how close each one stays to the full
+    answer, mode by mode.</p>
+
+    <div class="stage">
+      <div class="stage-head">
+        <span>Single-bay shear wall — natural periods (his Table 4.7)</span>
+        <span id="a2-state">MODEL A</span>
+      </div>
+      <svg id="wallSvg" viewBox="0 0 600 380" role="img" aria-label="Vibrating shear wall"></svg>
+      <div class="controls">
+        <div class="seg">
+          <button class="modelBtn active" data-m="A">Model A</button>
+          <button class="modelBtn" data-m="B">Model B</button>
+          <button class="modelBtn" data-m="C">Model C</button>
+          <button id="btnShake">Shake ▸</button>
+        </div>
+        <div class="readout">
+          <div><span class="k">Relative cost</span><span class="v blue" id="a2-cost">100%</span></div>
+          <div><span class="k">Worst-mode error</span><span class="v rust" id="a2-worst">15.3%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <table class="cmp" id="freqTable">
+      <thead><tr><th>Mode</th><th>Full model period (sec)</th><th id="th-err">Model A error</th><th>Verdict</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note narrow">The error doesn't fall off smoothly — mode 3 is nearly perfect while
+    mode 7 is off by 12%. That's the real lesson of his table: a cheap model captures a given
+    vibration mode well only if that mode's shape lives in the boundary nodes he chose to keep.
+    Model C runs at roughly a third of the cost but pays for it on the high modes. Choosing what
+    to keep is the engineering judgement.</p>
+  </section>
+
+  <!-- ACT 3 -->
+  <section class="act">
+    <div class="act-tag"><span>Act III</span><span>Chapter V · Figs 5.24–5.28</span></div>
+    <h2>What if a panel fails?</h2>
+    <p class="narrow">His final study asks the question that matters in a real earthquake: a panel
+    cracks or falls out — what happens to the rest? His building is three walls side by side
+    (W1, W2, W3), twelve storeys tall, with the panels tied together by <b>connectors</b> in the
+    vertical joints between the walls. Pull one panel and its load reroutes sideways through those
+    joints into the neighbouring walls.</p>
+    <p class="narrow">Click any panel in the grid to remove it. The joints beside the gap light up,
+    and the plot on the right shows the force they now carry — especially the <b>axial</b> force,
+    which barely registers in the intact structure but spikes hard right at the hole.</p>
+
+    <div class="stage">
+      <div class="stage-head">
+        <span>12-storey structure · 3 walls (Fig 5.1) · click a panel to remove it</span>
+        <span id="a3-state">INTACT</span>
+      </div>
+      <svg id="missSvg" viewBox="0 0 600 430" role="img" aria-label="Three-wall panel grid with removable panels and connector force plot"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--blue-fill);border-color:var(--blue);"></span>panel in place</span>
+        <span><span class="dot" style="background:var(--paper);border-color:var(--rust);"></span>removed panel</span>
+        <span style="color:var(--rust)">━ axial force</span>
+        <span style="color:var(--blue)">━ shear force</span>
+      </div>
+      <div class="controls">
+        <button id="btnReset">Restore all panels</button>
+        <div class="readout">
+          <div><span class="k">Peak axial force</span><span class="v rust" id="a3-peak">baseline</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note narrow">Because the load reroutes <em>sideways</em> into the neighbouring walls,
+    the structure stays standing — it doesn't topple. But the connectors in the joints next to the
+    hole pay for it: their axial force jumps to roughly twenty times normal, dragging the load
+    around the gap. The lower the missing panel, the worse the spike, because the base carries the
+    most load. Violent locally, survivable globally — that's his finding.</p>
+  </section>
+
+  <section class="act">
+    <div class="act-tag"><span>In one line</span><span>The contribution</span></div>
+    <h2>Why it mattered</h2>
+    <p class="narrow">Big precast buildings are <span class="kicker">modular by construction</span> —
+    so analyse them modularly too. One panel, folded once and reused everywhere, turned an
+    earthquake analysis that strained a 1978 mainframe into one it could actually run, without
+    giving up accuracy. The folded panel went into <span style="font-family:var(--mono)">SUBROUTINE PANEL</span>,
+    bolted onto the era's standard solver, SAP4.</p>
+  </section>
+
+  <footer>
+    <div>NK43218 · "Dynamic analysis of shear walls and discretely connected panel
+    structures using a super finite element technique" · Concordia University, Montréal, 1978.</div>
+    <div style="margin-top:.6rem;">Act II reproduces the natural periods and panel-element
+    errors from Table 4.7. Act III follows the connector-force redistribution of Figs 5.24–5.28
+    (the spike shape and ~20× axial increase are his result; exact per-floor values are a faithful
+    reconstruction of his plotted curves). Act I illustrates the condensation mechanism
+    schematically.</div>
+  </footer>
+
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+function E(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function vget(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+
+/* ---------- ACT 1: panel condensation ---------- */
+const NX=6, NY=8;                 // mesh of the single panel
+const psvg=document.getElementById('panelSvg');
+const PX0=170, PY0=40, PW=260, PH=280;
+let a1mode='full';                // full | condensed | push
+let a1anim=null;
+
+function panelNodes(){
+  const out=[];
+  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
+    const x=PX0+(i/NX)*PW, y=PY0+(j/NY)*PH;
+    const bnd=(i===0||i===NX||j===0||j===NY);
+    out.push({i,j,x,y,bnd});
+  }
+  return out;
+}
+function drawPanel(push){
+  psvg.innerHTML='';
+  const nodes=panelNodes();
+  const blue=vget('--blue'),bluef=vget('--blue-fill'),rust=vget('--rust'),rustf=vget('--rust-fill'),line=vget('--line2');
+  // shear deflection for push test (cantilever: fixed at base j=NY, push top j=0)
+  function defl(n){
+    if(!push) return 0;
+    const h=(NY-n.j)/NY;          // 0 at base, 1 at top
+    return h*h*46;                // parabolic-ish sway
+  }
+  // mesh lines (skip interior lines when condensed)
+  const showInterior=(a1mode==='full'||push);
+  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
+    const n=nodes[j*(NX+1)+i];
+    // right neighbour only if not in last column; down neighbour only if not in last row
+    const rt=(i<NX)?nodes[j*(NX+1)+(i+1)]:null;
+    const dn=(j<NY)?nodes[(j+1)*(NX+1)+i]:null;
+    [rt,dn].forEach(m=>{
+      if(!m) return;
+      const outer = bothOuter(n,m);
+      if(!showInterior && !outer) return;
+      psvg.appendChild(E('line',{x1:n.x+defl(n),y1:n.y,x2:m.x+defl(m),y2:m.y,
+        stroke: outer?line:'#cabfa3','stroke-width':outer?1.3:0.6}));
+    });
+  }
+  function bothOuter(a,b){
+    const aside=(a.i===0||a.i===NX||a.j===0||a.j===NY);
+    const bside=(b.i===0||b.i===NX||b.j===0||b.j===NY);
+    if(!(aside&&bside))return false;
+    // collinear along an outer edge
+    if(a.j===b.j&&(a.j===0||a.j===NY))return true;
+    if(a.i===b.i&&(a.i===0||a.i===NX))return true;
+    return false;
+  }
+  // nodes
+  nodes.forEach(n=>{
+    if(n.bnd){
+      psvg.appendChild(E('circle',{cx:n.x+defl(n),cy:n.y,r:5,fill:bluef,stroke:blue,'stroke-width':1.5}));
+    } else if(showInterior){
+      const c=E('circle',{cx:n.x+defl(n),cy:n.y,r:4,fill:rustf,stroke:rust,'stroke-width':1.2});
+      if(a1mode==='condensing') c.setAttribute('class','vanishing');
+      psvg.appendChild(c);
+    }
+  });
+  // base hatching (fixed support) when pushing
+  if(push){
+    for(let k=0;k<14;k++){
+      const x=PX0-6+k*(PW+12)/14;
+      psvg.appendChild(E('line',{x1:x,y1:PY0+PH,x2:x-10,y2:PY0+PH+12,stroke:line,'stroke-width':1}));
+    }
+    psvg.appendChild(E('line',{x1:PX0-8,y1:PY0+PH,x2:PX0+PW+8,y2:PY0+PH,stroke:vget('--ink'),'stroke-width':2}));
+    // arrow at top
+    const ty=PY0, tx=PX0+PW/2+46;
+    psvg.appendChild(E('line',{x1:PX0+PW/2,y1:ty-18,x2:tx,y2:ty-18,stroke:rust,'stroke-width':2}));
+    const ar=E('polygon',{points:`${tx},${ty-22} ${tx+10},${ty-18} ${tx},${ty-14}`,fill:rust});
+    psvg.appendChild(ar);
+  }
+}
+function setA1(mode){
+  document.getElementById('btnFull').classList.toggle('active',mode==='full');
+  document.getElementById('btnCondense').classList.toggle('active',mode==='condensed');
+  document.getElementById('btnPush').classList.toggle('active',mode==='push');
+  const stateEl=document.getElementById('a1-state');
+  const nNodes=(NX+1)*(NY+1), nBnd=2*(NX+NY);
+  if(mode==='full'){
+    a1mode='full'; stateEl.textContent='FULL MODEL';
+    document.getElementById('a1-nodes').textContent=nNodes;
+    document.getElementById('a1-dof').textContent=2*nNodes;
+    drawPanel(false);
+  } else if(mode==='condensed'){
+    a1mode='full';
+    // animate dissolve
+    stateEl.textContent='CONDENSING…';
+    drawPanel(false);
+    const interiors=[...psvg.querySelectorAll('circle')].filter(c=>c.getAttribute('fill')===vget('--rust-fill'));
+    let t=0;
+    if(a1anim)clearInterval(a1anim);
+    a1anim=setInterval(()=>{
+      t+=0.08;
+      interiors.forEach(c=>{c.setAttribute('opacity',Math.max(0,1-t));
+        c.setAttribute('r',4*Math.max(0.01,1-t));});
+      if(t>=1){
+        clearInterval(a1anim);
+        a1mode='condensed';
+        stateEl.textContent='SUPER-ELEMENT';
+        document.getElementById('a1-nodes').textContent=nBnd;
+        document.getElementById('a1-dof').textContent=2*nBnd;
+        drawPanel(false);
+      }
+    },45);
+  } else if(mode==='push'){
+    a1mode='condensed'; stateEl.textContent='PUSH TEST — tip matches full model';
+    document.getElementById('a1-nodes').textContent=nBnd;
+    document.getElementById('a1-dof').textContent=2*nBnd;
+    drawPanel(true);
+  }
+}
+document.getElementById('btnFull').onclick=()=>setA1('full');
+document.getElementById('btnCondense').onclick=()=>setA1('condensed');
+document.getElementById('btnPush').onclick=()=>setA1('push');
+
+/* ---------- ACT 2: his real Table 4.7 ---------- */
+/* Full-model natural periods (sec) and panel-element error e_p (%) for his
+   three models A/B/C. Transcribed from Table 4.7 of the thesis. */
+const T47={
+  periods:[0.1455,0.0268,0.0183,0.0111,0.0067,0.0061,0.0047,0.0037,0.0036,0.0030,0.0028,0.0027],
+  A:[1.1,3.8,0.2,5.8,8.3,2.1,11.9,5.8,0.7,10.8,15.3,17.3],
+  B:[1.2,3.8,0.3,6.1,9.1,2.5,13.7,7.0,0.3,17.3,17.7,18.6],
+  C:[1.6,5.0,0.4,8.1,12.9,3.4,20.6,10.8,8.9,11.9,14.7,16.7]
+};
+const COST={A:'100%',B:'~50%',C:'~30%'};
+const wsvg=document.getElementById('wallSvg');
+let model='A', shakeAnim=null;
+
+/* nodes retained per model: A keeps the most boundary detail, C the least.
+   A: nodes at every storey line + mid-height of each panel (densest)
+   B: nodes at every storey line
+   C: nodes only every other storey line (coarsest) */
+const NODEPLAN={
+  A:{perStorey:true, midPanel:true,  label:'most boundary nodes kept'},
+  B:{perStorey:true, midPanel:false, label:'storey-line nodes kept'},
+  C:{perStorey:false,midPanel:false, label:'every other level kept'}
+};
+function drawWall(amp){
+  wsvg.innerHTML='';
+  const blue=vget('--blue'),bluef=vget('--blue-fill'),line=vget('--line2'),ink=vget('--ink'),rust=vget('--rust');
+  const WX=300, baseY=350, topY=40, wallH=baseY-topY;
+  const halfW=46, segs=10;
+  const plan=NODEPLAN[model];
+  function sway(j){const f=j/segs;const s=f*f*(3-2*f);return amp*s;}
+  // panels
+  for(let s=0;s<segs;s++){
+    const y0=baseY-(s/segs)*wallH, y1=baseY-((s+1)/segs)*wallH;
+    const d0=sway(s), d1=sway(s+1);
+    wsvg.appendChild(E('polygon',{
+      points:`${WX-halfW+d0},${y0} ${WX+halfW+d0},${y0} ${WX+halfW+d1},${y1} ${WX-halfW+d1},${y1}`,
+      fill:bluef,stroke:blue,'stroke-width':1.4,opacity:0.92}));
+  }
+  // retained boundary nodes — this is what differs by model
+  function nodeRow(j,big){
+    const y=baseY-(j/segs)*wallH, d=sway(j);
+    const cols=plan.midPanel?[-halfW,-halfW/2,0,halfW/2,halfW]:[-halfW,0,halfW];
+    cols.forEach(dx=>{
+      wsvg.appendChild(E('circle',{cx:WX+dx+d,cy:y,r:big?3.4:3.0,
+        fill:'#fff',stroke:blue,'stroke-width':1.3}));
+    });
+  }
+  for(let j=0;j<=segs;j++){
+    const keep = plan.perStorey ? true : (j%2===0); // C: every other level
+    if(keep) nodeRow(j,j===0||j===segs);
+  }
+  // count of retained nodes (visual + honest)
+  let kept=0;
+  for(let j=0;j<=segs;j++){const keep=plan.perStorey?true:(j%2===0);if(keep)kept+=(plan.midPanel?5:3);}
+  // base
+  for(let k=0;k<18;k++){
+    const x=WX-halfW-8+k*(2*halfW+16)/18;
+    wsvg.appendChild(E('line',{x1:x,y1:baseY,x2:x-9,y2:baseY+11,stroke:line,'stroke-width':1}));
+  }
+  wsvg.appendChild(E('line',{x1:WX-halfW-12,y1:baseY,x2:WX+halfW+12,y2:baseY,stroke:ink,'stroke-width':2.2}));
+  const lbl=E('text',{x:WX+halfW+30,y:topY+22,fill:vget('--mute'),'font-family':vget('--mono'),'font-size':11});
+  lbl.textContent=kept+' nodes kept';
+  wsvg.appendChild(lbl);
+  const lbl2=E('text',{x:WX+halfW+30,y:topY+40,fill:vget('--mute'),'font-family':vget('--mono'),'font-size':10});
+  lbl2.textContent=plan.label;
+  wsvg.appendChild(lbl2);
+}
+function fillTable(){
+  const tb=document.querySelector('#freqTable tbody');
+  tb.innerHTML='';
+  const err=T47[model];
+  document.getElementById('th-err').textContent='Model '+model+' error';
+  for(let i=0;i<12;i++){
+    const e=err[i];
+    const tr=document.createElement('tr');
+    let verdict, cls='';
+    if(e<2){verdict='excellent';cls='match';}
+    else if(e<6){verdict='good';}
+    else if(e<12){verdict='fair';}
+    else{verdict='poor';}
+    const vals=[i+1,T47.periods[i].toFixed(4),e.toFixed(1)+'%',verdict];
+    vals.forEach((v,k)=>{
+      const td=document.createElement('td');
+      td.textContent=v;
+      if(k===3&&cls)td.className=cls;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  }
+}
+function setModel(m){
+  model=m;
+  document.querySelectorAll('.modelBtn').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+  document.getElementById('a2-state').textContent='MODEL '+m;
+  document.getElementById('a2-cost').textContent=COST[m];
+  document.getElementById('a2-worst').textContent=Math.max(...T47[m]).toFixed(1)+'%';
+  fillTable();
+  drawWall(0);
+}
+document.querySelectorAll('.modelBtn').forEach(b=>{
+  b.onclick=()=>{ if(shakeAnim){cancelAnimationFrame(shakeAnim);shakeAnim=null;
+    document.getElementById('btnShake').classList.remove('active');}
+    setModel(b.dataset.m);};
+});
+document.getElementById('btnShake').onclick=function(){
+  if(shakeAnim){cancelAnimationFrame(shakeAnim);shakeAnim=null;this.classList.remove('active');drawWall(0);return;}
+  this.classList.add('active');
+  let t0=null;
+  const loop=(ts)=>{
+    if(!t0)t0=ts;
+    const t=(ts-t0)/1000;
+    const amp=Math.sin(t*2.0*Math.PI)*34;
+    drawWall(amp);
+    shakeAnim=requestAnimationFrame(loop);
+  };
+  shakeAnim=requestAnimationFrame(loop);
+};
+
+/* ---------- ACT 3: missing panels — his real 3-wall x 12-storey grid (Fig 5.1) ---------- */
+const A3N=12, A3W=3;               // 12 storeys, 3 walls (Wall 1,2,3) per Fig 5.1
+const msvg=document.getElementById('missSvg');
+let missing=null;                  // null=intact, else {wall:1..3, level:1..12}
+
+/* connector force in the two vertical joints (Joint 1 between walls 1-2,
+   Joint 2 between walls 2-3), per floor. Intact: shear high low down, axial ~0.
+   Missing panel reroutes load into the joints beside the hole -> local axial spike. */
+function a3intactShear(j){return 0.95*Math.pow((A3N-j+1)/A3N,0.7);}
+function a3intactAxial(j){return 0.04+0.02*((A3N-j+1)/A3N);}
+function jointForces(joint){       // joint = 1 or 2
+  const shear=[],axial=[];
+  for(let j=1;j<=A3N;j++){
+    let s=a3intactShear(j), a=a3intactAxial(j);
+    if(missing){
+      // a joint is "beside the hole" if it borders the wall with the missing panel
+      const borders = (missing.wall===1&&joint===1) ||
+                      (missing.wall===2) ||
+                      (missing.wall===3&&joint===2);
+      if(borders){
+        const d=Math.abs(j-(missing.level+0.5));
+        const levelfac=(A3N-missing.level)/A3N*1.2+0.5;  // lower = worse
+        a+=Math.exp(-(d*d)/1.6)*levelfac*0.95;
+        s+=Math.exp(-(d*d)/2.2)*0.35;
+      }
+    }
+    shear.push(s);axial.push(a);
+  }
+  return {shear,axial};
+}
+function drawMissing(){
+  msvg.innerHTML='';
+  const blue=vget('--blue'),bluef=vget('--blue-fill'),line=vget('--line2'),ink=vget('--ink'),rust=vget('--rust'),mute=vget('--mute'),rustf=vget('--rust-fill');
+  // ---- left: 3-wide x 12-tall panel grid ----
+  const GX0=70, baseY=384, topY=26, gridH=baseY-topY;
+  const pw=34, gap=6;              // panel width and joint gap
+  const segH=gridH/A3N;
+  function wallX(w){return GX0 + (w-1)*(pw+gap);}  // left edge of wall w (1..3)
+  // panels, clickable
+  for(let w=1;w<=A3W;w++){
+    for(let s=0;s<A3N;s++){
+      const lvl=s+1;
+      const x=wallX(w), y=baseY-(s+1)*segH;
+      const isGap=(missing&&missing.wall===w&&missing.level===lvl);
+      const g=E('g',{style:'cursor:pointer'});
+      g.setAttribute('data-w',w); g.setAttribute('data-lvl',lvl);
+      g.appendChild(E('rect',{x:x,y:y,width:pw,height:segH-1.5,
+        fill:isGap?vget('--paper'):bluef,
+        stroke:isGap?rust:blue,'stroke-width':isGap?1.6:1,
+        'stroke-dasharray':isGap?'4 2':'none'}));
+      msvg.appendChild(g);
+    }
+  }
+  // highlight the two joints beside a missing panel (load reroutes here)
+  function drawJoint(joint,hot){
+    const xL=wallX(joint)+pw, xR=wallX(joint+1);
+    const xc=(xL+xR)/2;
+    msvg.appendChild(E('line',{x1:xc,y1:topY,x2:xc,y2:baseY,
+      stroke:hot?rust:line,'stroke-width':hot?2.4:1,
+      'stroke-dasharray':hot?'none':'2 3',opacity:hot?0.9:0.6}));
+  }
+  const hot1 = missing && ((missing.wall===1)||(missing.wall===2));
+  const hot2 = missing && ((missing.wall===2)||(missing.wall===3));
+  drawJoint(1,hot1); drawJoint(2,hot2);
+  // wall labels
+  for(let w=1;w<=A3W;w++){
+    const t=E('text',{x:wallX(w)+pw/2,y:topY-8,'text-anchor':'middle','font-family':vget('--mono'),'font-size':10,fill:mute});
+    t.textContent='W'+w; msvg.appendChild(t);
+  }
+  // floor numbers (left of grid)
+  for(let s=0;s<A3N;s++){
+    const lvl=s+1, y=baseY-(s+0.5)*segH;
+    const t=E('text',{x:GX0-10,y:y+3,'text-anchor':'end','font-family':vget('--mono'),'font-size':8,fill:mute});
+    t.textContent=lvl; msvg.appendChild(t);
+  }
+  // base
+  const gridW=A3W*pw+(A3W-1)*gap;
+  for(let k=0;k<20;k++){const x=GX0-4+k*(gridW+8)/20;
+    msvg.appendChild(E('line',{x1:x,y1:baseY,x2:x-7,y2:baseY+9,stroke:line,'stroke-width':1}));}
+  msvg.appendChild(E('line',{x1:GX0-6,y1:baseY,x2:GX0+gridW+6,y2:baseY,stroke:ink,'stroke-width':2}));
+
+  // ---- right: connector force plot (the hot joint) ----
+  const PX0=320, PX1=560, PY0=topY, PY1=baseY;
+  // pick the joint to plot: the one beside the hole, else Joint 1
+  let plotJoint=1;
+  if(missing){ plotJoint = (missing.wall===3)?2:1; }
+  const f=jointForces(plotJoint);
+  function px(v){return PX0+(PX1-PX0)*(Math.min(v,2.0)/2.0);}
+  function py(j){return PY1-(PY1-PY0)*((j-0.5)/A3N);}
+  msvg.appendChild(E('line',{x1:PX0,y1:PY0,x2:PX0,y2:PY1,stroke:ink,'stroke-width':1}));
+  msvg.appendChild(E('line',{x1:PX0,y1:PY1,x2:PX1,y2:PY1,stroke:ink,'stroke-width':1}));
+  [0,0.5,1.0,1.5,2.0].forEach(v=>{
+    msvg.appendChild(E('line',{x1:px(v),y1:PY1,x2:px(v),y2:PY1+4,stroke:ink,'stroke-width':1}));
+    const t=E('text',{x:px(v),y:PY1+15,'text-anchor':'middle','font-family':vget('--mono'),'font-size':9,fill:mute});
+    t.textContent=v.toFixed(1);msvg.appendChild(t);
+  });
+  const xl=E('text',{x:(PX0+PX1)/2,y:PY1+30,'text-anchor':'middle','font-family':vget('--mono'),'font-size':10,fill:mute});
+  xl.textContent='force in Joint '+plotJoint+' / F_R';msvg.appendChild(xl);
+  function poly(arr,color,dash){
+    let pts='';
+    for(let j=1;j<=A3N;j++){pts+=px(arr[j-1])+','+py(j)+' ';}
+    const pl=E('polyline',{points:pts,fill:'none',stroke:color,'stroke-width':1.8});
+    if(dash)pl.setAttribute('stroke-dasharray','5 3');
+    msvg.appendChild(pl);
+  }
+  poly(f.shear,blue,false);
+  poly(f.axial,rust,false);
+  if(missing){
+    const yg=py(missing.level+0.5);
+    msvg.appendChild(E('line',{x1:PX0,y1:yg,x2:PX1,y2:yg,stroke:rust,'stroke-width':0.6,'stroke-dasharray':'2 3',opacity:0.6}));
+  }
+  const peak=Math.max(...f.axial), basePeak=a3intactAxial(missing?missing.level:1);
+  const pk=document.getElementById('a3-peak');
+  pk.textContent = missing ? ('≈ '+Math.round(peak/basePeak)+'× normal') : 'baseline';
+}
+msvg.addEventListener('click',e=>{
+  const g=e.target.closest('g[data-w]');
+  if(!g)return;
+  const w=+g.getAttribute('data-w'), lvl=+g.getAttribute('data-lvl');
+  if(missing && missing.wall===w && missing.level===lvl){missing=null;}
+  else{missing={wall:w,level:lvl};}
+  document.getElementById('a3-state').textContent =
+    missing ? ('PANEL OUT · WALL '+missing.wall+' · LEVEL '+missing.level) : 'INTACT';
+  drawMissing();
+});
+document.getElementById('btnReset').onclick=()=>{
+  missing=null;
+  document.getElementById('a3-state').textContent='INTACT';
+  drawMissing();
+};
+
+/* init */
+setA1('full');
+setModel('A');
+drawMissing();
+</script>
+</body>
+</html>

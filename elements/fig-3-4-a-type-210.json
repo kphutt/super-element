@@ -1,0 +1,126 @@
+{
+  "id": "fig-3-4-a-type-210",
+  "kind": "element_type_primitive",
+  "type_code": "(210)",
+  "source": {
+    "figure": "FIG. 3.4",
+    "page_printed": 68,
+    "part": "a"
+  },
+  "band_height": "B2",
+  "width_symbol": "XL",
+  "coordinate_system": {
+    "x": "right",
+    "y": "up",
+    "units": "relative"
+  },
+  "outline": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      3.05
+    ],
+    [
+      0,
+      3.05
+    ]
+  ],
+  "mesh_lines": [
+    {
+      "from": [
+        0,
+        1.5
+      ],
+      "to": [
+        4,
+        1.5
+      ],
+      "style": "dashed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 3.05
+    },
+    {
+      "id": 0,
+      "x": 1,
+      "y": 3.05
+    },
+    {
+      "id": 0,
+      "x": 2,
+      "y": 3.05
+    },
+    {
+      "id": 0,
+      "x": 3,
+      "y": 3.05
+    },
+    {
+      "id": 0,
+      "x": 4,
+      "y": 3.05
+    },
+    {
+      "id": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "label": "XL",
+      "from": [
+        0,
+        3.5
+      ],
+      "to": [
+        4,
+        3.5
+      ]
+    },
+    {
+      "label": "B2",
+      "from": [
+        4.5,
+        1.5
+      ],
+      "to": [
+        4.5,
+        3.05
+      ]
+    }
+  ],
+  "semantics_note": "Element-type primitive (210): 5 top and 5 bottom nodes, an internal dashed line near mid-height. The B2 dimension spans the top edge to the dashed line only. Geometry measured from figures/fig-3-4.png at 300 DPI.",
+  "verified": true
+}

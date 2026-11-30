@@ -1,0 +1,103 @@
+{
+ "about": "Planted errors for tools/validate_equations.py fixtures: each is one find-and-replace on a copy of the fixture pages, made in memory. Every one must be flagged, and the blind judge must never read a crop as the planted text.",
+ "plants": [
+  {
+   "id": "E1",
+   "page": "38",
+   "find": "+ [K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}]",
+   "replace": "+ [K_{12}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{21}]",
+   "note": "Subscripts swapped in Eq. (2.17)'s last term, to the order the maths expects (SE-1 issue 4)"
+  },
+  {
+   "id": "E2",
+   "page": "38",
+   "find": "[\\tilde{L}][\\tilde{L}]^{T}",
+   "replace": "[\\tilde{L}][L]^{T}",
+   "note": "A dropped tilde in Eq. (3.2) (SE-1 issue 5)"
+  },
+  {
+   "id": "E3",
+   "page": "38",
+   "find": "$$[\\bar{K}] = [K_{11}]",
+   "replace": "$$[K] = [K_{11}]",
+   "note": "A dropped overbar in Eq. (2.16)"
+  },
+  {
+   "id": "E4",
+   "page": "38",
+   "find": "$$[K_{22}] = [\\tilde{L}]",
+   "replace": "$$[K^{22}] = [\\tilde{L}]",
+   "note": "A subscript set as a superscript in Eq. (3.2)"
+  },
+  {
+   "id": "E5",
+   "page": "38",
+   "find": "\\tag{3.2}",
+   "replace": "\\tag{3.3}",
+   "note": "A wrong equation number, (3.2) as (3.3)"
+  },
+  {
+   "id": "E6",
+   "page": "38",
+   "find": "[K_{12}][K_{22}]^{-1}[K_{21}] \\tag{2.16}",
+   "replace": "[K_{12}][K_{22}][K_{21}] \\tag{2.16}",
+   "note": "A lost inverse in Eq. (2.16)"
+  },
+  {
+   "id": "E7",
+   "page": "28",
+   "find": "\\{\\bar{P}_1\\} = [T_0]^T\\{P_0\\}",
+   "replace": "\\{\\bar{P}_1\\} = [T_0]\\{P_0\\}",
+   "note": "A lost transpose in Eq. (2.30b)"
+  },
+  {
+   "id": "E8",
+   "page": "20",
+   "find": "\\\\ -[K_{22}]^{-1}[K_{21}]",
+   "replace": "\\\\ [K_{22}]^{-1}[K_{21}]",
+   "note": "A lost minus in Eq. (2.15)"
+  },
+  {
+   "id": "E9",
+   "page": "28",
+   "find": "$$[\\bar{K}_1] = ",
+   "replace": "$$[K_1] = ",
+   "note": "A dropped overbar in Eq. (2.30a)"
+  },
+  {
+   "id": "E10",
+   "page": "28",
+   "find": "[K_0]\\{X_0\\}",
+   "replace": "[K_0]\\{X_1\\}",
+   "note": "A wrong subscript in Eq. (2.29)"
+  },
+  {
+   "id": "R1",
+   "page": "20",
+   "find": "[K_{12}][K_{22}]^{-1}[K_{21}] \\tag{2.16}",
+   "replace": "[K_{21}][K_{22}]^{-1}[K_{21}] \\tag{2.16}",
+   "note": "A changed first appearance of Eq. (2.16), which p. 38 restates"
+  },
+  {
+   "id": "C1",
+   "page": "38",
+   "find": "Eqs.(2.16) and (2.17). In this",
+   "replace": "Eqs.(2.16) and (2.18). In this",
+   "note": "A cross-reference to an equation that does not exist, (2.18)"
+  },
+  {
+   "id": "I1",
+   "page": "38",
+   "find": "submatrix $[K_{22}]$",
+   "replace": "submatrix $[K^{22}]$",
+   "note": "Inline subscript set as a superscript, $[K_{22}]$ as $[K^{22}]$ (phase 2's limit X1)"
+  },
+  {
+   "id": "I2",
+   "page": "28",
+   "find": "the $m^{\\underline{th}}$ level equation",
+   "replace": "the $m_{\\underline{th}}$ level equation",
+   "note": "Inline superscript set as a subscript, $m^{th}$ as $m_{th}$"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "prompt": "docs/design/thesis-digitization/judge-prompt.md",
+ "readings": {
+  "9e1db5c472513ca2": {
+   "lines": [
+    "97",
+    "",
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ef22c568586a4204": {
+   "lines": [
+    "a) LEV",
+    "THREE"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  }
+ }
+}

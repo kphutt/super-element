@@ -1,0 +1,28 @@
+super-element
+A digitization of a 1978 doctoral thesis, with the tooling that made it.
+
+The thesis
+----------
+Hans-Peter Huttelmaier, "Dynamic Analysis of Shear Walls and Discretely Connected Panel
+Structures Using a Super Finite Element Technique", Ph.D. thesis, Concordia University,
+Montréal, 1978.
+
+Copyright (c) 1978 Hans-Peter Huttelmaier.
+
+The digitized thesis and the content derived from it (its text, equations, tables, figures and
+finite-element models) are published by the author's permission under the Creative Commons
+Attribution 4.0 International license (CC BY 4.0), in LICENSES/CC-BY-4.0.txt. When you reuse
+them, credit Hans-Peter Huttelmaier and the thesis above, link the license, and say what you
+changed. REUSE.toml lists which paths this covers.
+
+The tooling
+-----------
+The tooling (tools/, scripts/, configs) and the project's own documentation are licensed under
+the Apache License 2.0, in LICENSE.
+
+The scan is not included
+------------------------
+The scanned PDF of the thesis is not part of this repository and is covered by neither license.
+It is ProQuest's 2008 digitization, hosted by Concordia University's Spectrum repository, all
+rights reserved: https://spectrum.library.concordia.ca/id/eprint/3069/
+tools/fetch_scan.py downloads it from there.

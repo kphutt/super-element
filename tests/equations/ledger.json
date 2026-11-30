@@ -1,0 +1,18 @@
+{
+ "about": "Ledger for the equation check on the fixture pages (tools/validate_equations.py fixtures). settled: disagreements the blind judge read as the master has them (none on these pages). kept: printed oddities the master keeps on purpose; the check fails if one disappears.",
+ "settled": [],
+ "kept": [
+  {
+   "page": "20",
+   "tag": "(2.17)",
+   "master": "[K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}]",
+   "reason": "the last term of Eq. (2.17) is printed with K21 first and K12 last; SE-1 issue 4 shows a draft that swapped it to the order the maths expects"
+  },
+  {
+   "page": "38",
+   "tag": "(2.17)",
+   "master": "[K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}]",
+   "reason": "the restated Eq. (2.17) prints the same last term as p. 20, K21 first and K12 last (SE-1 issue 4)"
+  }
+ ]
+}

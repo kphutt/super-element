@@ -1,0 +1,13 @@
+# CODEOWNERS — the owner reviews high-blast-radius surfaces. When branch protection's
+# "require review from Code Owners" is enabled, a PR touching any path below cannot merge
+# without @kphutt's approval. Agents propose; the human merges.
+
+# Default: the owner owns everything not otherwise claimed below.
+*                 @kphutt
+
+# Digitization tooling — the code that produces every derived artifact.
+/tools/           @kphutt
+
+# The repo meta-config itself. (`workflows/verify.yml` runs the `.pre-commit-config.yaml` hooks
+# in CI; see AGENTS.md.)
+/.github/         @kphutt

@@ -1,0 +1,28 @@
+{
+ "about": "Settled disagreements on two unnumbered divider pages (SE-31).",
+ "settled": [
+  {
+   "page": "idx 3",
+   "master": "",
+   "reading": "富",
+   "before": "",
+   "after": "ACKNOWLE",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e4489f8a24a9d0ca read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "idx 20",
+   "master": "",
+   "reading": "3",
+   "before": "ODUCTION",
+   "after": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "settled by an agent reading the crops after the blind judge split, not a person; crop 41395cdee22aadf3; judge read ['?']",
+   "reason": "a blot below the heading, not a typed character; no page number is printed"
+  }
+ ],
+ "kept": []
+}

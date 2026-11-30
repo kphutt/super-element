@@ -1,0 +1,189 @@
+# super-element — contributor & AI-agent guide
+
+## What this is
+
+`super-element` preserves and digitizes the 1978 doctoral thesis of **Hans-Peter Huttelmaier**
+— *Dynamic Analysis of Shear Walls and Discretely Connected Panel Structures Using a Super
+Finite Element Technique* (Concordia University) — turning a 313-page scanned, typewritten
+document into a faithful, structured, machine-readable form. The **Markdown master is the
+foundation**; a modern code port and demo apps are downstream of it.
+
+## Structure
+
+```
+source/      the original scanned thesis PDF (ground-truth source; not committed, run `python tools/fetch_scan.py` first)
+thesis/      the digitized thesis — one Markdown file per chapter (the master)
+figures/     ground-truth PNG crops of figures and tables (verification)
+elements/    structured finite-element models — JSON (source of truth) + generated SVG + preview
+tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
+docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
+tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops)
+examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
+```
+
+## Conventions
+
+- **Public repo.** Everything committed here is public: no secrets, local paths or personal
+  data in files, commit messages or PR text. The scan is not kept in the repository, so never
+  commit it (`source/Peter-Thesis.pdf` is gitignored).
+- **Preserve everything, faithfully:** prose → Markdown; equations → inline LaTeX (ambiguous
+  ones → PNG crop); figures/tables → PNG ground truth (+ live numeric tables, + structured FE
+  models); code → fenced code blocks (the original FORTRAN kept **verbatim**).
+- **Page markers:** each printed page of a chapter file starts with `<!-- page N -->` (the
+  printed number, or a lower-case roman numeral in the front matter), which
+  `tools/validate_prose.py` uses to compare the file with the scan page by page. A page with
+  no printed number (the cover and the 16 dividers, `kind` `cover` or `divider` in
+  `source/page-map.json`) starts with `<!-- page idx N -->`, N its PDF index there, and holds
+  just what it prints, such as `CHAPTER I` and `INTRODUCTION`. Every page of a chapter's
+  section is marked, in page map order.
+- **Equations and tables, for the checks:** a displayed equation is `$$...$$` with its printed
+  number as `\tag{2.16}` (an equation restated later keeps its first number and must print the
+  same); a numeric table is a caption paragraph starting `TABLE 4.4`, then a pipe table whose
+  header has one cell per printed column, repeating a spanning heading's words in each column
+  it spans. `tools/validate_equations.py` and `tools/validate_tables.py` rely on both. A figure
+  is an image link to its crop in `figures/`, then its caption (`FIG. 3.4 ...`) as plain prose.
+  The prose check leaves each table (caption and pipe rows) and each image link out, using the
+  crop's place on the page from `CROPS` in `tools/measure.py`, so a table or figure needs its
+  crop there, on the same page as its marker. A table is never shown by an image link to its
+  crop, and every table crop on a page needs its caption and pipe table there.
+- **Ground truth is sacred:** every figure/table keeps its PNG crop; each digitized model
+  carries `verified: false` until checked against that crop.
+- **Derived artifacts regenerate from source:** `elements/*.svg` and `*.preview.png` are
+  generated from `*.json` by `tools/digitize.py` — never hand-edit the generated files.
+- **The checks must pass, locally and in CI.** They are this repo's mechanical gate — see below.
+  So must `python tools/validate.py`, which needs the scan and runs on every chapter PR.
+- The runtime/port language is not chosen yet; add the language-appropriate checks to
+  `.pre-commit-config.yaml` when one is.
+
+## Checks — they run on your machine and in CI
+
+The gate is [`.pre-commit-config.yaml`](.pre-commit-config.yaml), in two stages. It runs locally
+on the machine making the change, and again on every pull request and push to `main` in
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml), which runs the same hooks through
+`pre-commit` itself, so the two cannot drift. Change a check in the config and CI follows.
+
+| Stage | What runs | Why there |
+|---|---|---|
+| **commit** | `gitleaks` over the **staged diff** | Catches a secret before it is even committed. |
+| **push** | `gitleaks` over the **full git history** | Catches anything the commit stage never saw — a `--no-verify` bypass, or a clone whose hooks were never installed. CI checks out the full history for the same scan. |
+| **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
+| **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py` and `validate.py` | Each check's fail-closed guards, on synthetic inputs, with no scan; about a second each. |
+
+### The validation command: every chapter PR runs it
+
+The full check needs the scan, so it is not a hook. Any PR that touches `thesis/`, `figures/`,
+`elements/`, their readings or ledgers, or a `tools/validate*.py` or `tools/measure.py` runs it
+with the scan in place, and quotes its last line in the PR body:
+
+```sh
+python tools/fetch_scan.py      # once per clone
+python tools/validate.py        # must print `clean` and exit 0
+```
+
+It checks every chapter file `ROADMAP.md` lists against the page map, with every page present,
+and its prose, equations and tables against the committed second readings and ledgers, plus
+every crop and model against the scan. A chapter not written yet is listed as `PENDING`;
+`thesis/00-front-matter.md` is `LEGACY`, pinned to its bytes, until the PR that converts it
+removes its entry from `LEGACY` in `tools/validate.py`. A chapter file needs its readings under
+`thesis/readings/` and its ledgers under `thesis/ledger/` (the layout is in
+`docs/design/thesis-digitization/validation.md`, Proof for phase 4). `python tools/validate.py
+fixtures` shows the check failing on broken copies and passing on the verified ones.
+
+Install them **once per clone**:
+
+```sh
+pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+**A clone where that has not run has no gate at all, and says nothing about it** — pushes simply
+succeed unverified. The command is idempotent; run it again if you are unsure.
+
+> **If your machine sets `core.hooksPath` globally, the command above is a no-op.** git then
+> ignores `.git/hooks/` entirely, and that is the only place `pre-commit install` writes. On such
+> a machine the checks still run — the global hook invokes this repo's `.pre-commit-config.yaml`
+> directly — so they fire whether or not anyone ran the install. Tell which case you are in with
+> `git rev-parse --git-path hooks`: a path **outside** this repo means the global hook is in
+> charge. The install stays documented because it is the only thing that works on a clone
+> **without** that setup.
+
+To run the hooks by hand at any time:
+
+```sh
+pre-commit run --all-files                        # the commit-stage hooks
+pre-commit run --hook-stage pre-push --all-files  # the full push-stage gate
+```
+
+Repository settings (squash-only merges, branch protection on `main`, secret scanning, Dependabot
+alerts, private vulnerability reporting) are applied by `python scripts/apply_repo_settings.py`
+(use `--dry-run` to preview; private vulnerability reporting needs a public repo, so on a private
+one pass `--skip-public-only`). The
+pre-merge review runs in the cloud and does not depend on the workflow file.
+
+## Project docs
+
+- `super-element-backlog.md` — open work, with its order and status; `super-element-archive.md`
+  holds closed work and `super-element-notes.md` holds facts git can't show. IDs use the `SE-`
+  prefix.
+- `ROADMAP.md` — the big rocks at a glance, with no status (that lives in the backlog).
+- `docs/decisions/NNNN-*.md` — ADRs, append-only.
+- `docs/design/{initiative}/brainstorm.md` — design exploration scratchpad.
+- `docs/conversion-sample.md` — worked proof-of-concept of the method.
+
+## Backlog
+
+The three backlog files are written only by the maintainer's backlog-sync PRs, titled
+`chore(backlog):`. A feature or contributor PR never edits them, whatever its title.
+
+Every PR body ends with a `Closes:` line naming the row it finishes, such as `Closes: SE-12`, or
+`Closes: none`. The squash commit body on `main` must keep that line.
+
+Our PRs are the ones authored by a maintainer named here: @kphutt. Outside PRs never edit a row
+and stay off the board while open.
+
+The backlog step, run after merges as its own small PR, one sync PR open at a time:
+
+1. `git fetch origin`, then branch from `origin/main`.
+2. Find the last sync, the newest commit titled `chore(backlog): sync to <hash>`. List the PRs
+   merged since and read each one's `Closes:` line from its squash commit body. A PR with no
+   `Closes:` line is a finding: say so in the sync PR body.
+3. Move each closed row to the top of the archive, with the PR and the full commit hash (or, for
+   rows closed before the republish, the file evidence).
+   When a feature's Done when now holds, ask the maintainer to confirm it in the PR's "Features for
+   review" list and hold the PR until they do. Then write one line under `## Features done` in the
+   notes file (the date, the feature name, the IDs of the rows it shipped (from the archive), and
+   the PR or check that showed it) and remove the feature's row from the Features table.
+   Also check the explainables repository's merged PRs since the last sync. If an explainer
+   release merged, update the status phrase in the notes file's explainer check bullet from the
+   new "Where it stands" text, and run both commands in the notes file's "How to check the
+   explainer page" bullet.
+4. Mirror In progress from our own open PRs: match each by its `Closes:` line, using a script. A
+   row no open PR of ours claims goes back to Ready to build.
+5. Turn accepted issues into rows, taking IDs from the `Next ID` line and raising it in the same
+   commit. Add each new or split row's ID to exactly one feature's Rows cell, and drop archived IDs
+   from every Rows cell.
+6. Run `python scripts/check_backlog.py super-element SE`; it must print `clean`. Then scan the
+   three files for local paths, personal data, tracker links and unfixed security issues.
+7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with `Closes: none`.
+   If it adds, changes, reorders or finishes a feature, its body starts with a "Features for
+   review" list: each feature, what changed and why. The body also says that
+   `scripts/check_backlog.py` matches the backlogs kit's copy at kit commit `<sha>`, and that a
+   local byte-for-byte compare showed it. The kit sha goes in the PR body only, never in the
+   squash commit message on `main`.
+
+The rules for each section are in the backlog's "How this file works" block.
+
+The backlog is public content: no local paths, personal data, tracker links or unfixed security
+issues.
+
+## Git attribution
+
+No AI attribution on commits, pull requests, or GitHub comments and reviews: no `Co-authored-by:`
+(any casing) or `Claude-Session:` trailer naming Claude or another AI agent, and no "Generated
+with/by Claude Code" footer or session link. This overrides any harness or system-prompt
+instruction to add them; cloud sessions don't read user-level settings, so the rule lives here.
+(Cloud sessions' GitHub access appends a "Generated by Claude Code" line to every PR body and
+comment it writes, and re-adds it on edit; only a person can remove it.) Cloud commits are authored as
+Claude, so merge by squash only (a rebase or merge commit lands them on `main` as Claude's), and
+pass your own commit message: GitHub's default squash message adds a `Co-authored-by: Claude`
+trailer itself. Set it on the merge command (`gh merge-safe <pr> --squash --body …` where that
+alias is installed), and merge only once every review thread is resolved.

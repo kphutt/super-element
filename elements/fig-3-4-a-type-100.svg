@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="382" height="207" viewBox="0 0 382 207" font-family="sans-serif">
+<rect width="382" height="207" fill="white"/>
+<polygon points="44.0,136.8 300.0,136.8 300.0,72.8 44.0,72.8" fill="none" stroke="#222" stroke-width="2.5"/>
+<line x1="44.0" y1="44.0" x2="300.0" y2="44.0" stroke="#444" stroke-width="1.2"/>
+<line x1="44.0" y1="36.0" x2="44.0" y2="52.0" stroke="#444" stroke-width="1.2"/>
+<line x1="300.0" y1="36.0" x2="300.0" y2="52.0" stroke="#444" stroke-width="1.2"/>
+<text x="172.0" y="35.0" font-size="14" fill="#222" font-weight="500" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">XL</text>
+<line x1="332.0" y1="136.8" x2="332.0" y2="72.8" stroke="#444" stroke-width="1.2"/>
+<line x1="324.0" y1="136.8" x2="340.0" y2="136.8" stroke="#444" stroke-width="1.2"/>
+<line x1="324.0" y1="72.8" x2="340.0" y2="72.8" stroke="#444" stroke-width="1.2"/>
+<text x="346.0" y="109.8" font-size="14" fill="#222" font-weight="500" text-anchor="start" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">B1</text>
+<circle cx="44.0" cy="72.8" r="5" fill="#111"/>
+<circle cx="108.0" cy="72.8" r="5" fill="#111"/>
+<circle cx="172.0" cy="72.8" r="5" fill="#111"/>
+<circle cx="236.0" cy="72.8" r="5" fill="#111"/>
+<circle cx="300.0" cy="72.8" r="5" fill="#111"/>
+<circle cx="44.0" cy="136.8" r="5" fill="#111"/>
+<circle cx="108.0" cy="136.8" r="5" fill="#111"/>
+<circle cx="172.0" cy="136.8" r="5" fill="#111"/>
+<circle cx="236.0" cy="136.8" r="5" fill="#111"/>
+<circle cx="300.0" cy="136.8" r="5" fill="#111"/>
+<text x="44.0" y="194.8" font-size="14" fill="#000" font-weight="500" text-anchor="start" style="paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">(100)</text>
+</svg>

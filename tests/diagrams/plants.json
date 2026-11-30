@@ -1,0 +1,15 @@
+{
+ "about": "Planted errors for the diagram and crop check (tools/measure.py), run by tools/validate.py fixtures. Each is one change to an in-memory copy of the models in elements/ or the crops in figures/; nothing broken is written to disk. The changes are phase 1's broken copies (docs/design/thesis-digitization/validation.md, Proof for phase 1). op: replace (every number equal to find, in the named fields, becomes replace; count must match), drop (remove a field), append (add an item to a list field), add-field, new-model, crop-short (the committed crop loses its last rows), new-figure (a PNG name with no CROPS entry).",
+ "plants": [
+  {"id": "G1", "op": "replace", "model": "fig-3-4-a-type-210", "fields": ["outline", "nodes"], "find": 3.05, "replace": 2.0, "count": 7, "note": "FIG. 3.4(a) (210) at the first estimate's height, 2.0 for 3.05 (SE-1 issue 8)"},
+  {"id": "G2", "op": "replace", "model": "fig-3-4-a-type-210", "fields": ["dimensions"], "find": 1.5, "replace": 0, "count": 1, "note": "(210)'s B2 dimension over the whole height (issue 9)"},
+  {"id": "G3", "op": "drop", "model": "fig-3-4-b", "field": "axes", "note": "FIG. 3.4(b) without its axis sign (issue 12)"},
+  {"id": "G4", "op": "replace", "model": "fig-3-4-a-type-210", "fields": ["mesh_lines"], "find": "dashed", "replace": "solid", "count": 1, "note": "a dashed coupling line recorded as solid"},
+  {"id": "G5", "op": "append", "model": "elem-3-100-110-110-1-2-2", "field": "nodes", "value": {"id": 0, "x": 4, "y": 5.25}, "note": "an extra node at (4, 5.25) in TABLE 4.4's (3,100,110,110/1,2,2) sketch"},
+  {"id": "G6", "op": "drop", "model": "elem-100-101-2", "field": "marks", "note": "the (100,101/2) open circle dropped from the model"},
+  {"id": "G7", "op": "add-field", "model": "elem-100-101-2", "field": "loads", "value": [], "note": "a field the script does not measure"},
+  {"id": "G8", "op": "new-model", "value": {"id": "fig-9-9", "kind": "element_type_primitive", "verified": true}, "note": "a model marked verified that nothing measures"},
+  {"id": "K1", "op": "crop-short", "crop": "table-4-4", "rows": 60, "note": "the TABLE 4.4 crop 60 rows short"},
+  {"id": "K2", "op": "new-figure", "name": "fig-9-9", "note": "a PNG in figures/ with no entry in CROPS"}
+ ]
+}

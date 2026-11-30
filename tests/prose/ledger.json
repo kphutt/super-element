@@ -1,0 +1,300 @@
+{
+ "about": "The ledger for the five reference pages (the verified fixture of tools/validate_prose.py). settled: disagreements between the master and the RapidOCR reading that the scan decides for the master, each pinned to the master text, the reading's text and 8 master characters each side. kept: printed typos the master keeps on purpose; the check fails if one disappears.",
+ "settled": [
+  {
+   "page": "2",
+   "master": "identical",
+   "reading": "'identical",
+   "before": "anycases",
+   "after": "tothesol",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 73d13e98dffba10a read 'identical'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "2",
+   "master": "in",
+   "reading": "in,",
+   "before": "ayresult",
+   "after": "goodappr",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 0ec9454a6ec8985b read 'in'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "2",
+   "master": "order",
+   "reading": "ordèr",
+   "before": "hniquein",
+   "after": "toachiev",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop a1ea6933f0107437 read 'order'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "2",
+   "master": "invites",
+   "reading": "invites'",
+   "before": "industry",
+   "after": "theuseof",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 6831947686f6fd75 read 'invites'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "",
+   "reading": "4",
+   "before": "",
+   "after": "1.3PRESE",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 429bc661ef675e74 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "",
+   "reading": "3",
+   "before": "ENTSTUDY",
+   "after": "Thepurpo",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 8489207de2c94519 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "dynamic",
+   "reading": "dynami.c",
+   "before": "onomical",
+   "after": "analysis",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop bd411548607d10cc read 'dynamic'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "",
+   "reading": "1",
+   "before": "analysis",
+   "after": "thanusua",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop d69287229d726320 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "generalpurpose",
+   "reading": ".generalpurposè",
+   "before": "ablefrom",
+   "after": "programs",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop d33f6a2cc353ed12 read 'general purpose'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "8",
+   "master": "",
+   "reading": "4",
+   "before": "aschosen",
+   "after": "forthisp",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 1d6e8e7f7c118074 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "10",
+   "master": "precaststructure",
+   "reading": "precast,struçture",
+   "before": "ge-panel",
+   "after": "consisti",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 978b9efc341959f9 read 'precast structure'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "10",
+   "master": "contains",
+   "reading": "contáins",
+   "before": "hapterVI",
+   "after": "abriefsu",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e195bd009e4a0637 read 'contains'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "10",
+   "master": "ofthis",
+   "reading": "of.this",
+   "before": "fsummary",
+   "after": "study,to",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 61f74c190ef743a8 read 'of this'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "10",
+   "master": "",
+   "reading": "ét",
+   "before": "remarks.",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 790da7fc8e36121a read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "2,6.1",
+   "reading": "2.6.1",
+   "before": "",
+   "after": "Reductio",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 6048b940317c38ec read '2,6.1'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "",
+   "reading": "-c",
+   "before": "]applied",
+   "after": "inamulti",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9c2cb2051e148e62 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "level.",
+   "reading": "level.\"",
+   "before": "))ateach",
+   "after": "Theserie",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 0b44372b956051a7 read 'level.'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "",
+   "reading": "2.",
+   "before": "seriesof",
+   "after": "transfor",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f0f42c06c2126bc2 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "and",
+   "reading": ",and",
+   "before": "erolevel",
+   "after": "endingwi",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop bcc0f7914511ad7f read 'and'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "level",
+   "reading": "level,",
+   "before": "ththemth",
+   "after": "equation",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2858fdf8dc0882fc read 'level'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "mth",
+   "reading": "mthth",
+   "before": "nthatthe",
+   "after": "levelass",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9a6c388ede373834 read '$m^{th}$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "28",
+   "master": "",
+   "reading": "1",
+   "before": "selimin-",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 1ac3c68c6eb64fb9 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "38",
+   "master": "number",
+   "reading": "1numbet",
+   "before": "",
+   "after": "ofdegree",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop bdb0438791e1517a read ' / number'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "38",
+   "master": "is",
+   "reading": "is.",
+   "before": "position",
+   "after": "applied[",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 85687dc31f56ed54 read 'is'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "38",
+   "master": "",
+   "reading": "2",
+   "before": "2](2.17)",
+   "after": "Evaluati",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 1e20a0a6fe926eb1 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "38",
+   "master": "",
+   "reading": "4",
+   "before": "̃]T(3.2)",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 7d8187317647707a read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  }
+ ],
+ "kept": [
+  {
+   "page": "28",
+   "before": "",
+   "master": "2,6.1",
+   "after": "Reduction",
+   "reason": "the heading is printed 2,6.1: the first separator has a comma's tail (docs/design/thesis-digitization/ocr-ab.md)"
+  }
+ ]
+}

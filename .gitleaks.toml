@@ -1,0 +1,17 @@
+# gitleaks config — secret scanning has gated this repo from commit #1
+# Extends the upstream default ruleset.
+#
+# The gate is local, not CI: `.pre-commit-config.yaml` runs gitleaks on the staged diff at
+# commit time and over the full git history at push time. This file configures both, and it
+# is the reason a scan of the 313-page scan and the FORTRAN listing does not drown in noise.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Repo-wide allowlist"
+# The 1978 thesis text and FORTRAN listing may contain high-entropy strings
+# (Grant No. A8258, array constants) that are not secrets; the source PDF is a binary scan.
+paths = [
+  '''thesis/.*''',
+  '''source/.*''',
+]

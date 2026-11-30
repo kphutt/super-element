@@ -1,0 +1,104 @@
+{
+ "about": "Ledger for the table check on TABLE 4.4 (tools/validate_tables.py fixtures): each settled entry is a RapidOCR disagreement the blind judge read exactly as the master has it.",
+ "settled": [
+  {
+   "table": "4.4",
+   "part": "caption",
+   "where": "at 'ABLE'",
+   "master": "ABLE4.4FRE",
+   "reading": "ABLE4FRE",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 076010ffc9ecc45e read 'TABLE 4.4  FREQUENCIES AND MODE SHAPES COMPARED TO / REF. [41] - CANTILEVER PLATE AND DIFFERENT / PANEL ELEMENTS'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "header",
+   "where": "column 1",
+   "master": "PanelElementType",
+   "reading": "PanelElementType1",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 493f06d0beb4d21c read 'Panel Element / Type'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "header",
+   "where": "column 3",
+   "master": "ConsistentMassεF",
+   "reading": "ConsistentMassEE",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f68ec76a3d79aef8 read 'Consistent Mass / $\\\\varepsilon_{F}$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "header",
+   "where": "column 5",
+   "master": "LumpedMassCASEAεF",
+   "reading": "LumpedMassCASEA",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f196e5f78cc60a6b read 'Lumped Mass / CASE A / $\\\\varepsilon_{F}$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "cell",
+   "where": "row 1, column 6",
+   "master": "0.007",
+   "reading": "0.007.",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 383223191015a079 read '0.007'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "cell",
+   "where": "row 4, column 2",
+   "master": "4",
+   "reading": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop eb7aa71a8b404a5b read '4'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "cell",
+   "where": "row 4, column 4",
+   "master": "0.020",
+   "reading": ".0.020",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop cc14ff89a7887b6e read '0.020'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "cell",
+   "where": "row 4, column 6",
+   "master": "0.126",
+   "reading": ": 0.126",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 467b91a0360c80f4 read '0.126'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "4.4",
+   "part": "cell",
+   "where": "after row 8, column 6",
+   "master": "",
+   "reading": "0",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 202acde25fe532aa read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  }
+ ]
+}

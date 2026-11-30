@@ -1,0 +1,28 @@
+{
+ "about": "Settled disagreements on the two pages that hold a table or a figure (SE-30).",
+ "settled": [
+  {
+   "page": "68",
+   "master": "THREE",
+   "reading": "THREE,",
+   "before": "(b)LEVEL",
+   "after": "ELEMENTS",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "settled by an agent reading the crops after the blind judge split, not a person; crop ef22c568586a4204; judge read ['a) LEV', 'THREE']",
+   "reason": "the judge read the scan's word as THREE with no comma; the mark after it is a pen stroke below the baseline, not a typed comma"
+  },
+  {
+   "page": "97",
+   "master": "",
+   "reading": "d97.43",
+   "before": "",
+   "after": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "settled by an agent reading the crops after the blind judge split, not a person; crop 9e1db5c472513ca2; judge read ['97', '', '']",
+   "reason": "the printed page number 97, which the page marker carries, and three blots the judge read as nothing"
+  }
+ ],
+ "kept": []
+}

@@ -1,0 +1,126 @@
+# Standard pre-commit config (https://pre-commit.com) -- self-contained, so any clone gets the
+# same checks with:
+#
+#     pre-commit install --hook-type pre-commit --hook-type pre-push
+#
+# Baseline: a PINNED secret scan. `language: golang` means
+# pre-commit builds the gitleaks binary into its own environment -- no local install, no "whatever
+# version is on PATH", and `rev:` pins it so two machines can't silently run different rules.
+
+# These hooks are the gate. They run on the machine making the change, and
+# `.github/workflows/verify.yml` runs the same hooks again in CI through pre-commit, so the two
+# cannot drift. There is no test or lint suite beyond the secret scan, the backlog check and the
+# five tool self-tests below; add hooks here if the repo gains a suite.
+#
+# Two stages, because the secret scan does two different things and only one of them maps onto a
+# commit-time hook:
+#
+#   pre-commit  the staged diff, before it is even committed -- the cheapest possible catch.
+#   pre-push    the FULL git history (CI checks out with `fetch-depth: 0` for the same scan).
+#               Without it a commit made with `--no-verify` (or on a clone whose hooks were never
+#               installed) would reach GitHub unscanned, because the commit-stage hook only ever
+#               sees what is staged in front of it. Keep this stage fast: a slow gate invites a
+#               skip.
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        stages: [pre-commit]
+
+      # Same pinned repo and the same `language: golang` build, so this needs no gitleaks on
+      # PATH either. Only the command differs: the upstream entry hardcodes `--staged`, which
+      # is exactly the scope we need to widen here. `--log-opts=--all` scans every ref (not
+      # just HEAD's reachable history), so the scan really covers
+      # every commit.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: Detect hardcoded secrets (full history)
+        entry: gitleaks git --log-opts=--all --redact --verbose
+        stages: [pre-push]
+        always_run: true
+
+  # The backlog files' structure check, copied unchanged from the backlogs kit. It reads only
+  # the three root backlog files, so it is fast enough for both stages. `language: python` gives
+  # it the interpreter pre-commit builds; there are no dependencies to install.
+  - repo: local
+    hooks:
+      - id: check-backlog
+        name: Check the backlog files
+        entry: python scripts/check_backlog.py super-element SE
+        language: python
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit, pre-push]
+
+  # The tools' fail-closed self-tests (SE-28, then SE-5 phase 4). All run every time
+  # (`always_run`, no `files:` filter): each takes about a second, and pre-commit drops deleted
+  # paths before it applies a filter, so deleting or renaming a file a self-test reads would
+  # skip the hook and pass. They need no scan or PDF. What each reads (checked with an audit
+  # hook on file opens):
+  #   measure.py             nothing outside the script (synthetic inputs only).
+  #   validate_prose.py      tools/validate_prose.py, tools/ocr_ab.py, tools/measure.py (as text,
+  #                          for its CROPS and SKETCHES literals) and the five reference
+  #                          pages under docs/design/thesis-digitization/ocr-ab/reference/. Its
+  #                          `fixtures` command reads tests/prose/, but the self-test does not.
+  #   validate_equations.py  tools/validate_equations.py, tools/validate_prose.py and
+  #                          tools/ocr_ab.py (synthetic pages only; `fixtures` reads tests/).
+  #   validate_tables.py     tools/validate_tables.py, tools/validate_prose.py and
+  #                          tools/ocr_ab.py (a synthetic table only).
+  #   validate.py            the four scripts above, plus ROADMAP.md, source/page-map.json and
+  #                          thesis/00-front-matter.md: besides its synthetic tree, it checks that
+  #                          the real chapter list and page map agree, and that each LEGACY file
+  #                          still matches its pin. The full `python tools/validate.py` needs the
+  #                          scan, so it is not a hook: every chapter PR runs it (AGENTS.md).
+  #
+  # `measure.py` imports NumPy at module level, so its hook builds an environment with NumPy.
+  # Its other imports (Pillow, PyMuPDF) sit inside functions the self-test never calls, so they
+  # are not installed here. The version matches `tools/requirements.txt`: bump the two together.
+  # pre-commit's `additional_dependencies` cannot take `--hash` lines, so this pin is exact but
+  # not hash-checked, unlike the requirements file itself.
+  # The four `validate*.py` self-tests use only the standard library (PyMuPDF, Pillow, NumPy and
+  # RapidOCR are imported inside the paths that read the scan), so those hooks have no
+  # dependencies to install.
+  - repo: local
+    hooks:
+      - id: measure-self-test
+        name: measure.py self-test
+        entry: python tools/measure.py --self-test
+        language: python
+        additional_dependencies: ["numpy==2.5.5"]
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: validate-prose-self-test
+        name: validate_prose.py self-test
+        entry: python tools/validate_prose.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: validate-equations-self-test
+        name: validate_equations.py self-test
+        entry: python tools/validate_equations.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: validate-tables-self-test
+        name: validate_tables.py self-test
+        entry: python tools/validate_tables.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: validate-self-test
+        name: validate.py self-test
+        entry: python tools/validate.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]

@@ -1,0 +1,176 @@
+{
+  "id": "elem-3-100-110-110-1-2-2",
+  "kind": "panel_super_element",
+  "type_code": "(3,100,110,110/1,2,2)",
+  "source": {
+    "figure": "TABLE 4.4",
+    "page_printed": 97,
+    "row_group": 2
+  },
+  "coordinate_system": {
+    "x": "right",
+    "y": "up",
+    "units": "relative"
+  },
+  "outline": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      8.0
+    ],
+    [
+      0,
+      8.0
+    ]
+  ],
+  "regions": [
+    {
+      "mesh": "refined-4x2",
+      "bbox": [
+        0,
+        5.25,
+        4,
+        8.0
+      ]
+    },
+    {
+      "mesh": "coarse",
+      "bbox": [
+        0,
+        0,
+        4,
+        5.25
+      ]
+    }
+  ],
+  "mesh_lines": [
+    {
+      "from": [
+        0,
+        5.25
+      ],
+      "to": [
+        4,
+        5.25
+      ]
+    },
+    {
+      "from": [
+        0,
+        6.6
+      ],
+      "to": [
+        4,
+        6.6
+      ]
+    },
+    {
+      "from": [
+        1,
+        5.25
+      ],
+      "to": [
+        1,
+        8.0
+      ]
+    },
+    {
+      "from": [
+        2,
+        5.25
+      ],
+      "to": [
+        2,
+        8.0
+      ]
+    },
+    {
+      "from": [
+        3,
+        5.25
+      ],
+      "to": [
+        3,
+        8.0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 2,
+      "x": 1,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 3,
+      "x": 2,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 4,
+      "x": 3,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 5,
+      "x": 4,
+      "y": 0,
+      "support": "clamped"
+    },
+    {
+      "id": 6,
+      "x": 0,
+      "y": 2.65
+    },
+    {
+      "id": 7,
+      "x": 4,
+      "y": 2.65
+    },
+    {
+      "id": 8,
+      "x": 0,
+      "y": 5.25
+    },
+    {
+      "id": 9,
+      "x": 0,
+      "y": 8.0
+    },
+    {
+      "id": 10,
+      "x": 2,
+      "y": 8.0
+    },
+    {
+      "id": 11,
+      "x": 4,
+      "y": 8.0
+    }
+  ],
+  "supports": [
+    {
+      "type": "clamped",
+      "edge": "bottom",
+      "symbol": "hatch"
+    }
+  ],
+  "semantics_note": "Type code transcribed verbatim; the scan wraps it over two lines as (3,100,110, / 110/1,2,2). Graded mesh: a refined 4x2 band at the top, a coarse body below. The scan draws no node numbers; the ids here are our own. Geometry measured from figures/table-4-4.png at 300 DPI.",
+  "verified": true
+}

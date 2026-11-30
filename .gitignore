@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Build / output
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Transient page-render scratch (created during conversion, not committed)
+_*.png
+
+# Claude Code — agent settings live at user level, not per-repo.
+# Ignore repo-local config, per-machine overrides, transient agent worktrees, and the local session store.
+.claude/settings.json
+.claude/settings.local.json
+.claude/worktrees/
+.claude/projects/
+
+# The thesis scan is downloaded, not committed: run `python tools/fetch_scan.py`.
+source/Peter-Thesis.pdf
+source/Peter-Thesis.pdf.part
+source/Peter-Thesis.pdf.bad

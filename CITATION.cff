@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: >-
+  If you use the digitized thesis or its content, please cite the thesis
+  (the preferred citation below). If you use the digitization tooling, you
+  may also cite this project.
+type: software
+title: "super-element: a digitization of a 1978 super finite element thesis"
+abstract: >-
+  A faithful, structured, machine-readable digitization of Hans-Peter
+  Huttelmaier's 1978 Concordia University Ph.D. thesis, and the tooling that
+  produced and checks it.
+authors:
+  - name: The super-element contributors
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - finite element method
+  - substructuring
+  - shear walls
+  - precast panel structures
+  - earthquake engineering
+  - digitization
+preferred-citation:
+  type: thesis
+  title: >-
+    Dynamic Analysis of Shear Walls and Discretely Connected Panel
+    Structures Using a Super Finite Element Technique
+  authors:
+    - family-names: Huttelmaier
+      given-names: Hans-Peter
+  year: 1978
+  thesis-type: Ph.D. thesis
+  institution:
+    name: Concordia University
+    city: Montréal
+    country: CA
+  url: "https://spectrum.library.concordia.ca/id/eprint/3069/"
+  license: CC-BY-4.0

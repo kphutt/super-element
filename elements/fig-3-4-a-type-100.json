@@ -1,0 +1,113 @@
+{
+  "id": "fig-3-4-a-type-100",
+  "kind": "element_type_primitive",
+  "type_code": "(100)",
+  "source": {
+    "figure": "FIG. 3.4",
+    "page_printed": 68,
+    "part": "a"
+  },
+  "band_height": "B1",
+  "width_symbol": "XL",
+  "coordinate_system": {
+    "x": "right",
+    "y": "up",
+    "units": "relative"
+  },
+  "outline": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1.0
+    ],
+    [
+      0,
+      1.0
+    ]
+  ],
+  "nodes": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 1.0
+    },
+    {
+      "id": 0,
+      "x": 1,
+      "y": 1.0
+    },
+    {
+      "id": 0,
+      "x": 2,
+      "y": 1.0
+    },
+    {
+      "id": 0,
+      "x": 3,
+      "y": 1.0
+    },
+    {
+      "id": 0,
+      "x": 4,
+      "y": 1.0
+    },
+    {
+      "id": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": 0,
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "dimensions": [
+    {
+      "label": "XL",
+      "from": [
+        0,
+        1.45
+      ],
+      "to": [
+        4,
+        1.45
+      ]
+    },
+    {
+      "label": "B1",
+      "from": [
+        4.5,
+        0
+      ],
+      "to": [
+        4.5,
+        1.0
+      ]
+    }
+  ],
+  "semantics_note": "Element-type primitive (100): 5 top nodes, 5 bottom nodes, height B1. Geometry measured from figures/fig-3-4.png at 300 DPI.",
+  "verified": true
+}

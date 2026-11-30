@@ -1,0 +1,52 @@
+# Which license covers which file, in the REUSE format (https://reuse.software/spec-3.3/).
+# The full license texts are in LICENSES/. The decision and its reasons are in
+# docs/decisions/0002-licensing.md.
+#
+# When several entries match a file, the last one wins. So the first entry sets the default,
+# Apache-2.0 for the tooling, and the entries after it mark the thesis-derived content
+# CC-BY-4.0. A new file is Apache-2.0 unless a path below matches it: when you add thesis
+# content somewhere new, add its path here in the same change.
+#
+# The scan (source/Peter-Thesis.pdf) is not in the repository and is covered by no entry here.
+# It is not ours to license: tools/fetch_scan.py downloads it from Concordia University's
+# Spectrum repository.
+
+version = 1
+
+# The tooling: tools/, scripts/, configs, and the project's own docs.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The super-element contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The thesis and everything that reproduces its text, figures, tables or models.
+[[annotations]]
+path = [
+    "thesis/**",
+    "figures/**",
+    "elements/**",
+    "docs/conversion-sample.md",
+    "docs/design/thesis-digitization/ocr-ab/reference/**",
+    "docs/design/thesis-digitization/ocr-ab/rapidocr/*.md",
+    "docs/design/thesis-digitization/ocr-ab/vision-opus/**",
+    "docs/design/thesis-digitization/ocr-ab/vision-sonnet/**",
+    "tests/**.md",
+    "tests/**.json",
+    "source/page-map.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "1978 Hans-Peter Huttelmaier"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Files that mix the two. The README quotes the thesis abstract word for word; the rest of it is
+# the project's own text. The examples/ demo page shows the thesis's content and runs on
+# JavaScript the project wrote.
+[[annotations]]
+path = ["README.md", "examples/**"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "1978 Hans-Peter Huttelmaier",
+    "2026 The super-element contributors",
+]
+SPDX-License-Identifier = "Apache-2.0 AND CC-BY-4.0"

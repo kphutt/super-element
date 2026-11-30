@@ -1,0 +1,768 @@
+"""
+validate_tables.py - phase 3 of the validation system (SE-5): check a numeric table in the
+master against RapidOCR's reading of the table's ground-truth crop, cell by cell.
+
+    python tools/validate_tables.py check FILE --table 4.4 --crop table-4-4   # exit 1 on a FAIL
+    python tools/validate_tables.py read table-4-4                            # RapidOCR reading
+    python tools/validate_tables.py crops OUTDIR [--plants]                   # judge crops
+    python tools/validate_tables.py judge-merge RESULTS.json --model M
+    python tools/validate_tables.py settle                                    # judge -> ledger
+    python tools/validate_tables.py fixtures                                  # acceptance test
+    python tools/validate_tables.py --self-test                               # needs no scan
+
+The fixture is TABLE 4.4: the hand-checked master in docs/conversion-sample.md against
+figures/table-4-4.png, with the files in tests/tables/. `check`, `crops`, `settle` and
+`judge-merge` default to it; give FILE, --table, --crop and the file options for another table.
+The design is docs/design/thesis-digitization/validation.md, phase 3.
+
+The master table. A caption paragraph starting "TABLE n.n" (italics allowed), then the first
+Markdown pipe table after it. Its first row is the header, one cell per printed column, the
+words of a spanning heading repeated in each column it spans. A body cell that parses as a
+number is a number; the first column holds the row's element label, repeated on every row of
+its group, and anything after " — " in it (the links to the models) is ours, not printed.
+
+The reading. RapidOCR on the committed crop, each text segment with its box, committed as JSON
+(tests/tables/rapidocr/ for the fixture). The check groups it by position, never by text:
+  columns  the x-centres of number-shaped segments, clustered; there must be one cluster per
+           numeric column of the master
+  rows     number segments clustered by y; a row with two or more cells is a printed row, and
+           printed rows pair with master rows in order (their count must agree, `rows`)
+  cells    within a row, a segment belongs to the column whose range holds its centre; every
+           cell must equal the master's cell exactly, character for character (`cell`); a
+           one-cell row (a speck read as a digit) is an extra cell the master must answer for
+  header   every segment above the first row and below the caption, given to each column it
+           overlaps; per column, its characters top to bottom must equal the master's header
+           cell with whitespace and the _ of ε_F removed (`header`)
+  caption  the lines from the one starting "TABLE" to the first gap of 1.5 lines, compared by
+           the characters they print with the master's caption (`caption`)
+  labels   the parenthesised labels in the first column, one per row group (`label`)
+
+A disagreement is one FAIL line. The ledger settles it only where the blind judge (phase 2's
+prompt, docs/design/thesis-digitization/judge-prompt.md) read the crop of that cell, header,
+caption or label exactly as the master has it. `check`, `settle` and the self-test need only
+the standard library; `read` and `crops` need the wheels in tools/requirements-ocr-ab.txt.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+import unicodedata
+from difflib import SequenceMatcher
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("validate_prose", ROOT / "tools" / "validate_prose.py")
+vp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(vp)
+
+FIGURES = ROOT / "figures"
+FIXTURES = ROOT / "tests" / "tables"
+JUDGE_PROMPT = vp.JUDGE_PROMPT
+FIXTURE = {"file": ROOT / "docs" / "conversion-sample.md", "table": "4.4", "crop": "table-4-4"}
+MIN_SCORE = vp.MIN_SCORE
+NUMBER = re.compile(r"[-+]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)")
+NUMBERISH = re.compile(r"[-+.:,;'\s]*[0-9][0-9.,:;'\s-]*")   # what a printed number reads as
+COLUMN_GAP = 90         # x-centres further apart than this (3 characters) are two columns
+CONTEXT = 4             # characters of context each side of a caption disagreement
+CROP_PAD = 12           # judge crop padding, px
+CROP_ZOOM = 2
+SPAN_SHARE = 0.25       # a header segment belongs to a column it overlaps by this share
+
+
+class Fail(dict):
+    """One mismatch."""
+
+
+def glyphs(text):
+    """The characters a cell or caption prints: LaTeX Greek letters as their glyphs, then
+    whitespace, $, braces and the script marks _ and ^ removed, NFKC, the minus sign folded."""
+    text = re.sub(r"\\(?:var)?epsilon(?![A-Za-z])", "ε", text)
+    text = re.sub(r"\\[A-Za-z]+", "", text)
+    # Only the minus sign is folded onto the hyphen: the typewriter prints one mark for both.
+    # Dashes are not folded, so an en or em dash where the scan has a hyphen stays a
+    # difference (plant C1, SE-1 issue 15).
+    text = unicodedata.normalize("NFKC", text).replace("−", "-")
+    return "".join(c for c in text if not c.isspace() and c not in "${}_^*")
+
+
+# ----------------------------------------------------------------------------
+# The master table
+# ----------------------------------------------------------------------------
+CAPTION = vp.TABLE_CAPTION  # one definition, so the prose check leaves out what this checks
+
+
+def find_table(text, number):
+    """{caption, header, rows, start, end} for TABLE <number>, or None."""
+    for m in CAPTION.finditer(text):
+        if m.group(2) != number:
+            continue
+        lines = text[m.end():].split("\n")
+        rows, off, started = [], m.end(), False
+        start = end = None
+        for line in lines:
+            off_line = off
+            off += len(line) + 1
+            if line.lstrip().startswith("|"):
+                if not started:
+                    start, started = off_line, True
+                rows.append(line)
+                end = off_line + len(line)
+            elif started:
+                break
+            elif CAPTION.match(line):
+                break
+        if not rows:
+            return None
+        cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
+        body = [r for r in cells[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
+        return {"caption": m.group(1).strip(), "header": cells[0], "rows": body,
+                "start": m.start(), "end": end}
+    return None
+
+
+def label_of(cell):
+    cell = cell.split(" — ")[0]
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    return cell.replace("`", "").strip()
+
+
+def numeric_columns(rows):
+    return [c for c in range(len(rows[0])) if all(NUMBER.fullmatch(r[c]) for r in rows)]
+
+
+# ----------------------------------------------------------------------------
+# The reading: segments grouped by position
+# ----------------------------------------------------------------------------
+def _mid(box, axis):
+    return (box[axis] + box[axis + 2]) / 2
+
+
+def lines_of(segs, height):
+    """Segments grouped into lines by their y-centre, each line sorted by x."""
+    out = []
+    for s in sorted(segs, key=lambda s: _mid(s["box"], 1)):
+        if out and _mid(s["box"], 1) - _mid(out[-1][-1]["box"], 1) <= height / 2:
+            out[-1].append(s)
+        else:
+            out.append([s])
+    return [sorted(line, key=lambda s: s["box"][0]) for line in out]
+
+
+def structure(reading, master):
+    """Group a reading into caption, header, columns, rows and labels. Returns (parts, fails)."""
+    fails = []
+    segs = reading["segments"]
+    h = sorted(s["box"][3] - s["box"][1] for s in segs)[len(segs) // 2] if segs else 50
+    ncols = numeric_columns(master["rows"]) if master["rows"] else []
+    # Caption: from the line holding "TABLE" down to the first gap of 1.5 lines.
+    lines = lines_of(segs, h)
+    cap_lines = []
+    for k, line in enumerate(lines):
+        if any(s["text"].startswith("TABLE") for s in line):
+            cap_lines = [line]
+            for nxt in lines[k + 1:]:
+                if _mid(nxt[0]["box"], 1) - _mid(cap_lines[-1][0]["box"], 1) > 1.5 * h:
+                    break
+                cap_lines.append(nxt)
+            break
+    cap_ids = {id(s) for line in cap_lines for s in line}
+    cap_bottom = max((s["box"][3] for s in cap_ids_segs(cap_lines)), default=0)
+    # Columns: x-centres of number-shaped segments below the caption.
+    nums = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
+            and NUMBERISH.fullmatch(s["text"])]
+    xs = sorted(_mid(s["box"], 0) for s in nums)
+    clusters = []
+    for x in xs:
+        if clusters and x - clusters[-1][-1] <= COLUMN_GAP:
+            clusters[-1].append(x)
+        else:
+            clusters.append([x])
+    # A printed column has a number in most rows; a few specks in a row of the sketch column
+    # do not make one. So a cluster needs numbers in at least half the master's rows.
+    min_size = max(1, (len(master["rows"]) + 1) // 2)
+    centres = [sum(c) / len(c) for c in clusters if len(c) >= min_size]
+    if not ncols:  # guard: no-numbers
+        fails.append(Fail(part="columns", where="-",
+                          detail="the master table has no number column; this check needs one"))
+        return None, fails
+    if len(centres) != len(ncols):  # guard: columns
+        fails.append(Fail(part="columns", where="-",
+                          detail=f"{len(centres)} number columns in the reading, "
+                                 f"{len(ncols)} in the master"))
+        return None, fails
+    bounds = [(centres[k - 1] + centres[k]) / 2 for k in range(1, len(centres))]
+    first_left = centres[0] - (centres[1] - centres[0]) / 2 if len(centres) > 1 \
+        else centres[0] - 3 * COLUMN_GAP
+    col_ranges = []
+    for k in range(len(centres)):
+        lo = first_left if k == 0 else bounds[k - 1]
+        hi = bounds[k] if k < len(bounds) else reading["size"][0]
+        col_ranges.append((lo, hi))
+
+    def col_of(s):
+        x = _mid(s["box"], 0)
+        for k, (lo, hi) in enumerate(col_ranges):
+            if lo <= x < hi:
+                return k
+        return None
+    # Rows: segments inside the number columns, clustered by y.
+    body = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
+            and col_of(s) is not None]
+    grid_rows = []
+    for line in lines_of([s for s in body if NUMBERISH.fullmatch(s["text"])], h):
+        grid_rows.append(line)
+    printed = [r for r in grid_rows if len(r) >= 2]
+    body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
+    # Header: everything between the caption and the first printed row.
+    head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
+            and s["box"][3] < body_top]
+    label_left = col_ranges[0][0]
+    head_cols = {}
+    for s in head:
+        x0, x1 = s["box"][0], s["box"][2]
+        ranges = [(0, label_left)] + col_ranges
+        for k, (lo, hi) in enumerate(ranges):
+            ov = min(x1, hi) - max(x0, lo)
+            if ov > SPAN_SHARE * min(x1 - x0, hi - lo):
+                head_cols.setdefault(k, []).append(s)
+    # Labels: parenthesised text left of the number columns, below the header.
+    labels, cur = [], None
+    for s in sorted((s for s in segs if s["box"][2] <= label_left and s["box"][1] >= body_top
+                     and re.search(r"[()/]", s["text"])), key=lambda s: _mid(s["box"], 1)):
+        if cur is None or s["text"].lstrip().startswith("("):
+            cur = [s]
+            labels.append(cur)
+        else:
+            cur.append(s)
+        if s["text"].rstrip().endswith(")"):
+            cur = None
+    return {"caption": cap_lines, "cols": col_ranges, "col_of": col_of, "rows": grid_rows,
+            "printed": printed, "head": head_cols, "labels": labels, "body_top": body_top,
+            "cap_bottom": cap_bottom, "label_left": label_left, "line_h": h}, fails
+
+
+def cap_ids_segs(cap_lines):
+    return [s for line in cap_lines for s in line]
+
+
+def _text(segs, h):
+    return " / ".join(" ".join(s["text"] for s in line) for line in lines_of(segs, h))
+
+
+def _box(segs):
+    return [min(s["box"][0] for s in segs), min(s["box"][1] for s in segs),
+            max(s["box"][2] for s in segs), max(s["box"][3] for s in segs)]
+
+
+# ----------------------------------------------------------------------------
+# The check
+# ----------------------------------------------------------------------------
+LEDGER_KEYS = {"table", "part", "where", "master", "reading", "scan", "by", "evidence", "reason"}
+
+
+def ledger_fails(ledger):
+    fails = []
+    for n, e in enumerate(ledger.get("settled", [])):
+        if set(e) != LEDGER_KEYS or e.get("scan") != "master":  # guard: ledger-invalid
+            fails.append(Fail(part="ledger", where="-",
+                              detail=f"settled entry {n} is malformed or does not side with the "
+                                     "master (fix the master instead)"))
+    if set(ledger) - {"about", "settled"}:
+        fails.append(Fail(part="ledger", where="-", detail="unknown top-level keys"))
+    return fails
+
+
+def check_table(text, number, reading, ledger):
+    """Check TABLE <number> in a master text against a reading. Returns {fails, items, notes}.
+
+    Each item is one comparison: part, where, master and reading values, the crop pieces the
+    judge reads, and whether it agrees.
+    """
+    fails = ledger_fails(ledger)
+    notes, items = [], []
+    master = find_table(text, number)
+    if master is None:  # guard: no-table
+        return {"fails": fails + [Fail(part="table", where="-",
+                                       detail=f"no TABLE {number} caption and pipe table")],
+                "items": [], "notes": []}
+    if reading is None:  # guard: no-reading
+        return {"fails": fails + [Fail(part="reading", where="-",
+                                       detail="no RapidOCR reading of the crop")],
+                "items": [], "notes": []}
+    parts, f = structure(reading, master)
+    fails += f
+    if parts is None:
+        return {"fails": fails, "items": [], "notes": []}
+    h = parts["line_h"]
+    ncols = numeric_columns(master["rows"])
+    names = master["header"]
+
+    def add(part, where, m, r, pieces, whole=None):
+        """whole: (master, reading) for the whole crop the judge reads, when the item is
+        only a window of it (a caption disagreement)."""
+        items.append({"part": part, "where": where, "master": m, "reading": r,
+                      "pieces": [list(map(int, p)) for p in pieces], "agree": m == r,
+                      "whole": list(whole or (m, r))})
+    # Caption.
+    cap = cap_ids_segs(parts["caption"])
+    mg, rg = glyphs(master["caption"]), glyphs(" ".join(s["text"] for s in cap))
+    if mg != rg:
+        ops = [op for op in SequenceMatcher(None, mg, rg, autojunk=False).get_opcodes()
+               if op[0] != "equal"]
+        for _, a1, a2, b1, b2 in ops:  # guard: caption
+            add("caption", f"at {mg[max(0, a1 - CONTEXT):a1]!r}",
+                mg[max(0, a1 - CONTEXT):a2 + CONTEXT], rg[max(0, b1 - CONTEXT):b2 + CONTEXT],
+                [_box(cap)] if cap else [], whole=(mg, rg))
+    else:
+        add("caption", "-", mg, rg, [_box(cap)] if cap else [])
+    # Header, column by column.
+    for k, name in enumerate(names):
+        col = 0 if k not in ncols else ncols.index(k) + 1
+        segs = parts["head"].get(col, [])
+        rtext = "".join(glyphs(s["text"]) for line in lines_of(segs, h) for s in line)
+        # The judge's crop: each heading that spans past this column, as its own piece, then
+        # the column's own band of the header, below the spanning headings.
+        lo, hi = parts["cols"][col - 1] if col > 0 else (0, parts["label_left"])
+        spanning = [s for s in segs if s["box"][0] < lo - CROP_PAD or s["box"][2] > hi + CROP_PAD]
+        top = max([s["box"][3] for s in spanning], default=parts["cap_bottom"])
+        pieces = [s["box"] for s in sorted(spanning, key=lambda s: s["box"][1])]
+        pieces.append([lo, top, hi, parts["body_top"] - CROP_PAD])
+        add("header", f"column {k + 1}", glyphs(name), rtext, pieces)  # guard: header
+    # Rows and cells.
+    printed = parts["printed"]
+    if len(printed) != len(master["rows"]):  # guard: rows
+        fails.append(Fail(part="rows", where="-",
+                          detail=f"{len(printed)} printed rows in the reading, "
+                                 f"{len(master['rows'])} in the master"))
+    else:
+        k = -1
+        for row in parts["rows"]:
+            if row in printed:
+                k = printed.index(row)
+                mrow = master["rows"][k]
+                y0 = min(s["box"][1] for s in row)
+                y1 = max(s["box"][3] for s in row)
+                for c, mc in enumerate(ncols):
+                    segs = [s for s in row if parts["col_of"](s) == c]
+                    lo, hi = parts["cols"][c]
+                    add("cell", f"row {k + 1}, column {mc + 1}", mrow[mc],  # guard: cell
+                        " ".join(s["text"] for s in segs).strip(), [[lo, y0, hi, y1]])
+            else:
+                for s in row:  # a stray one-cell row: the master has nothing there
+                    c = parts["col_of"](s)
+                    lo, hi = parts["cols"][c]
+                    add("cell", f"after row {k + 1}, column {ncols[c] + 1}", "",  # guard: stray
+                        s["text"], [[lo, s["box"][1], hi, s["box"][3]]])
+    # Labels: one per group of rows.
+    groups = []
+    for r in master["rows"]:
+        lab = label_of(r[0])
+        if not groups or groups[-1] != lab:
+            groups.append(lab)
+    got = [("".join(s["text"] for s in lab), [_box(lab)]) for lab in parts["labels"]]
+    for k in range(max(len(groups), len(got))):
+        m = groups[k] if k < len(groups) else ""
+        r, pieces = got[k] if k < len(got) else ("", [])
+        add("label", f"group {k + 1}", glyphs(m), glyphs(r), pieces)  # guard: label
+    # Settle against the ledger.
+    pins = {(e["table"], e["part"], e["where"], e["master"], e["reading"]): e
+            for e in ledger.get("settled", []) if set(e) == LEDGER_KEYS}
+    used = set()
+    for it in items:
+        it["crop"] = crop_id(reading, it["pieces"]) if it["pieces"] else None
+        if it["agree"]:
+            continue
+        pin = (number, it["part"], it["where"], it["master"], it["reading"])
+        if pin in pins:  # guard: settled
+            used.add(pin)
+            it["settled"] = pins[pin]
+            continue
+        fails.append(Fail(part=it["part"], where=it["where"], master=it["master"],
+                          reading=it["reading"], item=it))
+    for e in ledger.get("settled", []):
+        if set(e) == LEDGER_KEYS and (e["table"], e["part"], e["where"], e["master"],
+                                      e["reading"]) not in used:
+            notes.append(f"stale ledger entry {e['part']} {e['where']}: matches no disagreement")
+    return {"fails": fails, "items": items, "notes": notes}
+
+
+def format_fail(label, number, f):
+    if "master" in f:
+        return (f"FAIL {label} TABLE {number} [{f['part']} {f['where']}] master "
+                f"\"{f['master']}\" vs second reading \"{f['reading']}\"")
+    return f"FAIL {label} TABLE {number} [{f['part']}] {f['detail']}"
+
+
+def report(label, number, res, verbose=False):
+    for f in res["fails"]:
+        print(format_fail(label, number, f))
+    for n in res["notes"]:
+        print(f"NOTE {n}")
+    if verbose:
+        for it in res["items"]:
+            state = "agrees" if it["agree"] else ("settled" if "settled" in it else "open")
+            print(f"ok   [{it['part']} {it['where']}] {it['master']!r}: {state}")
+    print(f"{label} TABLE {number}: {len(res['items'])} comparisons, "
+          f"{sum(1 for i in res['items'] if 'settled' in i)} settled in the ledger, "
+          f"{len(res['fails'])} FAIL")
+    return 1 if res["fails"] else 0  # guard: exit
+
+
+# ----------------------------------------------------------------------------
+# read, crops, judge
+# ----------------------------------------------------------------------------
+def crop_id(reading, pieces):
+    key = json.dumps([reading["crop"], CROP_PAD, CROP_ZOOM, pieces])
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def cmd_read(args):
+    from importlib.metadata import version
+    from PIL import Image
+    from rapidocr import RapidOCR
+    png = FIGURES / f"{args.crop}.png"
+    engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
+    res = engine(str(png))
+    segs, dropped = [], []
+    for quad, text, score in zip(res.boxes, res.txts, res.scores):
+        seg = {"text": text.strip(), "score": round(float(score), 4), "box": vp._box(quad)}
+        (segs if score >= MIN_SCORE and seg["text"] else dropped).append(seg)
+    segs.sort(key=lambda s: (s["box"][1], s["box"][0]))
+    out = {"crop": args.crop, "size": list(Image.open(png).size),
+           "engine": f"rapidocr {version('rapidocr')}, onnxruntime {version('onnxruntime')}, "
+                     f"use_cls off, min_score {MIN_SCORE}",
+           "segments": segs, "dropped": dropped}
+    dest = Path(args.readings) if args.readings else FIXTURES / "rapidocr"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{args.crop}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n",
+                                           encoding="utf-8", newline="\n")
+    print(f"{args.crop}: {len(segs)} segments, {len(dropped)} dropped")
+    return 0
+
+
+def render_crop(item, crop):
+    from PIL import Image
+    page = Image.open(FIGURES / f"{crop}.png").convert("L")
+    parts = []
+    for x0, y0, x1, y1 in item["pieces"]:
+        box = (max(0, x0 - CROP_PAD), max(0, y0 - CROP_PAD), min(page.width, x1 + CROP_PAD),
+               min(page.height, y1 + CROP_PAD))
+        p = page.crop(box)
+        parts.append(p.resize((p.width * CROP_ZOOM, p.height * CROP_ZOOM), Image.LANCZOS))
+    gap = 24
+    out = Image.new("L", (max(p.width for p in parts),
+                          sum(p.height for p in parts) + gap * (len(parts) - 1)), 255)
+    y = 0
+    for p in parts:
+        out.paste(p, (0, y))
+        y += p.height + gap
+    return out
+
+
+def resolve(args):
+    path = Path(args.file).resolve() if getattr(args, "file", None) else FIXTURE["file"]
+    number = getattr(args, "table", None) or FIXTURE["table"]
+    crop = getattr(args, "crop", None) or FIXTURE["crop"]
+    rdir = Path(args.readings) if getattr(args, "readings", None) else FIXTURES / "rapidocr"
+    ledger = Path(args.ledger) if getattr(args, "ledger", None) else FIXTURES / "ledger.json"
+    judge = Path(args.judge) if getattr(args, "judge", None) else FIXTURES / "judge.json"
+    rpath = rdir / f"{crop}.json"
+    reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
+    label = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+    return label, path.read_text(encoding="utf-8"), number, crop, reading, ledger, judge
+
+
+def load_json(path, empty):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else empty
+
+
+def cmd_crops(args):
+    label, text, number, crop, reading, lpath, jpath = resolve(args)
+    masters = [text]
+    if args.plants:
+        masters += [t for _, t in apply_plants(text, number)]
+    judge = load_json(jpath, {"readings": {}})
+    out = Path(args.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    seen = {}
+    for m in masters:
+        for it in check_table(m, number, reading, {"settled": []})["items"]:
+            if it["agree"] or not it["crop"] or it["crop"] in seen:
+                continue
+            if args.all or it["crop"] not in judge["readings"]:
+                seen[it["crop"]] = it
+    for cid, it in seen.items():
+        render_crop(it, crop).save(out / f"{cid}.png")
+    print(f"wrote {len(seen)} crops to {out}")
+    return 0
+
+
+def cmd_judge_merge(args):
+    *_, jpath = resolve(args)
+    judge = load_json(jpath, {"prompt": JUDGE_PROMPT.relative_to(ROOT).as_posix(),
+                              "readings": {}})
+    new = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    sha = hashlib.sha256(JUDGE_PROMPT.read_bytes()).hexdigest()
+    for cid, lines in new.items():
+        judge["readings"][cid] = {"lines": [lines] if isinstance(lines, str) else lines,
+                                  "model": args.model, "prompt_sha256": sha}
+    judge["readings"] = dict(sorted(judge["readings"].items()))
+    jpath.parent.mkdir(parents=True, exist_ok=True)
+    jpath.write_text(json.dumps(judge, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                     newline="\n")
+    print(f"{len(new)} judge readings merged into {jpath.relative_to(ROOT).as_posix()}")
+    return 0
+
+
+def verdict(item, judge):
+    r = judge.get("readings", {}).get(item["crop"]) if item.get("crop") else None
+    if r is None:
+        return None, None
+    got = glyphs("".join(r["lines"]))
+    master, reading = item.get("whole", (item["master"], item["reading"]))
+    if got == glyphs(master):  # guard: judge-master
+        return "master", r["lines"]
+    if got == glyphs(reading):
+        return "reading", r["lines"]
+    return "split", r["lines"]
+
+
+def cmd_settle(args):
+    label, text, number, crop, reading, lpath, jpath = resolve(args)
+    ledger = load_json(lpath, {"settled": []})
+    if ledger_fails(ledger):
+        print("the ledger is malformed; fix it first")
+        return 1
+    judge = load_json(jpath, {"readings": {}})
+    res = check_table(text, number, reading, ledger)
+    added, person = 0, []
+    for f in res["fails"]:
+        it = f.get("item")
+        if it is None:
+            person.append((f, None, None))
+            continue
+        v, lines = verdict(it, judge)
+        if v == "master":
+            ledger["settled"].append({
+                "table": number, "part": it["part"], "where": it["where"],
+                "master": it["master"], "reading": it["reading"], "scan": "master",
+                "by": "blind judge", "evidence": f"crop {it['crop']} read {' / '.join(lines)!r}",
+                "reason": "the judge read the crop exactly as the master has it"})
+            added += 1
+        else:
+            person.append((f, v, lines))
+    lpath.parent.mkdir(parents=True, exist_ok=True)
+    lpath.write_text(json.dumps(ledger, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                     newline="\n")
+    print(f"{added} disagreements settled by the blind judge and written to the ledger")
+    for f, v, lines in person:
+        why = {"reading": "the judge sides with the second reading",
+               "split": "the judge agrees with neither", None: "no judge reading"}[v]
+        print(f"PERSON {format_fail(label, number, f)}: {why}"
+              + (f", judge read {' / '.join(lines)!r}" if lines else ""))
+    print(f"{len(person)} for a person")
+    return 1 if person else 0
+
+
+# ----------------------------------------------------------------------------
+# fixtures: the acceptance test on TABLE 4.4
+# ----------------------------------------------------------------------------
+def apply_plants(text, number):
+    plants = json.loads((FIXTURES / "plants.json").read_text(encoding="utf-8"))["plants"]
+    t = find_table(text, number)
+    a, b = t["start"], t["end"]
+    out = []
+    for p in plants:
+        block = text[a:b]
+        if block.count(p["find"]) != p.get("count", 1):
+            sys.exit(f"error: plant {p['id']}: {p['find']!r} is not {p.get('count', 1)} times "
+                     f"in TABLE {number}")
+        out.append((p, text[:a] + block.replace(p["find"], p["replace"]) + text[b:]))
+    return out
+
+
+def cmd_fixtures(args):
+    label, text, number, crop, reading, lpath, jpath = resolve(args)
+    ledger = load_json(lpath, {"settled": []})
+    judge = load_json(jpath, {"readings": {}})
+    status = 0
+    print(f"## The verified fixture: TABLE {number}")
+    clean = check_table(text, number, reading, ledger)
+    if report(label, number, clean) or clean["notes"]:
+        status = 1
+    raw = check_table(text, number, reading, {"settled": []})
+    tally = {}
+    print("\n## RapidOCR's disagreements with the master, and the judge")
+    print("| Part | Where | Master | RapidOCR | Judge read | Verdict |")
+    print("|---|---|---|---|---|---|")
+    for it in raw["items"]:
+        tally.setdefault(it["part"], [0, 0, 0])
+        tally[it["part"]][0] += 1
+        if it["agree"]:
+            continue
+        tally[it["part"]][1] += 1
+        v, lines = verdict(it, judge)
+        tally[it["part"]][2] += v == "master"
+        if v != "master":
+            status = 1
+        print(f"| {it['part']} | {it['where']} | `{it['master']}` | `{it['reading']}` | "
+              f"{' / '.join(lines) if lines else '(none)'} | {v or 'no judge reading'} |")
+    print("\n| Part | Compared | RapidOCR disagreed | Judge read as the master |")
+    print("|---|---|---|---|")
+    for part, (n, d, j) in tally.items():
+        print(f"| {part} | {n} | {d} | {j} |")
+    print("\n## Planted errors")
+    print("| Plant | What was planted | Flagged | FAIL line | Judge read | Verdict |")
+    print("|---|---|---|---|---|---|")
+    for plant, planted in apply_plants(text, number):
+        res = check_table(planted, number, reading, ledger)
+        base = {format_fail(label, number, f) for f in clean["fails"]}
+        new = [f for f in res["fails"] if format_fail(label, number, f) not in base]
+        line, read, vs = "-", "-", "-"
+        if new:
+            line = format_fail(label, number, new[0])
+            asked = [f for f in new if "item" in f]
+            verdicts = [verdict(f["item"], judge) for f in asked]
+            if any(v in ("master", None) for v, _ in verdicts):
+                status = 1
+            read = " ; ".join(" / ".join(lines) if lines else "(none)" for _, lines in verdicts)
+            vs = ", ".join(sorted({{"master": "CONFIRMED the planted error",
+                                    "reading": "sides with the scan", "split": "split",
+                                    None: "no judge reading"}[v] for v, _ in verdicts})) \
+                or "not asked"
+        else:
+            status = 1
+        print(f"| {plant['id']} | {plant['note']} | {len(new) if new else 'NO'} | `{line}` | "
+              f"{read} | {vs} |")
+    print("\nfixtures " + ("passed" if status == 0 else "FAILED"))
+    return status
+
+
+# ----------------------------------------------------------------------------
+# Self-test
+# ----------------------------------------------------------------------------
+def self_check():
+    """Each fail-closed case must trip its own guard. Deleting a `# guard:` line, or making
+    its condition never true, makes a case here fail."""
+    import contextlib
+    import io
+
+    def must(cond, what):
+        if not cond:
+            sys.exit(f"self-check: {what}")
+    master = ("*TABLE 1.1  SMALL TABLE*\n\n"
+              "| Type | Mode | Mass ε_F | Mass ε_S |\n|---|---|---|---|\n"
+              "| (1,2) — [data](x.json) | 1 | 0.10 | -2.8 |\n"
+              "| (1,2) | 2 | 35.0 | 0.018 |\n"
+              "| (3/4) | 1 | 7.5 | 0.239 |\n")
+
+    def seg(text, x0, y0, x1, y1):
+        return {"text": text, "score": 1.0, "box": [x0, y0, x1, y1]}
+    segs = [seg("TABLE 1.1 SMALL TABLE", 100, 50, 700, 100),
+            seg("Type", 100, 300, 220, 350), seg("Mode", 400, 300, 520, 350),
+            seg("Mass", 650, 250, 1050, 300), seg("εF", 650, 320, 750, 370),
+            seg("εS", 950, 320, 1050, 370)]
+    rows = [("1", "0.10", "-2.8", 500), ("2", "35.0", "0.018", 600), ("1", "7.5", "0.239", 700)]
+    for mode, a, b, y in rows:
+        segs += [seg(mode, 440, y, 480, y + 50), seg(a, 650, y, 760, y + 50),
+                 seg(b, 940, y, 1060, y + 50)]
+    segs += [seg("(1,2)", 100, 800, 250, 850), seg("(3/4)", 100, 900, 250, 950)]
+    reading = {"crop": "synthetic", "size": [1200, 1000], "segments": segs, "dropped": []}
+    empty = {"settled": []}
+    clean = check_table(master, "1.1", reading, empty)
+    must(not clean["fails"], f"the clean synthetic table failed: {clean['fails']}")
+    must(find_table(master, "1.1")["rows"][0][0].startswith("(1,2)"), "find_table is wrong")
+
+    def sub(old, new, text=master, count=1):
+        must(text.count(old) == count, f"bad case text {old!r}")
+        return text.replace(old, new)
+
+    def with_segs(edit):
+        return {**reading, "segments": edit([dict(s) for s in segs])}
+    cases = [  # (case, part, master, reading, ledger)
+        ("cell", "cell", sub("0.239", "0.229"), reading, empty),
+        ("cell-moved", "cell", sub("| 35.0 | 0.018 |", "| 0.018 | 35.0 |"), reading, empty),
+        ("cell-sign", "cell", sub("-2.8", "2.8"), reading, empty),
+        ("header", "header", sub("Mass ε_S", "Masses ε_S"), reading, empty),
+        ("caption", "caption", sub("SMALL TABLE*", "SMALL TABLES*"), reading, empty),
+        ("label", "label", sub("| (3/4) |", "| (3/5) |"), reading, empty),
+        ("rows", "rows", master + "| (3/4) | 2 | 8.1 | 0.006 |\n", reading, empty),
+        ("columns", "columns", master, with_segs(lambda s: [x for x in s
+                                                            if x["text"] not in ("0.10", "35.0", "7.5")]), empty),
+        ("stray", "cell", master, with_segs(lambda s: s + [seg("0", 950, 800, 970, 830)]), empty),
+        ("no-numbers", "columns", sub("| 1 | 0.10 | -2.8 |", "| one | 0.10 | -2.8x |")
+         .replace("| 7.5 |", "| x |").replace("| 35.0 |", "| y |").replace("| 0.10 |", "| z |"),
+         with_segs(lambda s: [x for x in s if not NUMBERISH.fullmatch(x["text"])]), empty),
+        ("no-table", "table", sub("TABLE 1.1", "TABLE 1.2"), reading, empty),
+        ("no-reading", "reading", master, None, empty),
+        ("ledger-invalid", "ledger", master, reading, {"settled": [{"table": "1.1"}]}),
+    ]
+    for case, part, text, rd, led in cases:
+        try:
+            found = check_table(text, "1.1", rd, led)["fails"]
+        except Exception as err:  # a missing guard can also show up as a crash
+            sys.exit(f"self-check: case '{case}' crashed instead of failing cleanly: {err!r}")
+        must(part in {f["part"] for f in found},
+             f"case '{case}' was accepted (failures: {[(f['part'], f.get('detail')) for f in found]})")
+    # settled: a pinned entry settles exactly its disagreement; a change reopens it.
+    broken = sub("0.239", "0.229")
+    it = next(f["item"] for f in check_table(broken, "1.1", reading, empty)["fails"])
+    entry = {"table": "1.1", "part": it["part"], "where": it["where"], "master": it["master"],
+             "reading": it["reading"], "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+    must(not check_table(broken, "1.1", reading, {"settled": [entry]})["fails"],
+         "case 'settled' did not settle its entry")
+    must(check_table(sub("0.229", "0.219", broken), "1.1", reading, {"settled": [entry]})["fails"],
+         "case 'settled': a changed cell stayed settled")
+    # judge-master: the judge settles only on an exact match with the master.
+    for lines, want in ((["0.229"], "master"), (["0.239"], "reading"), (["0.2?9"], "split")):
+        got, _ = verdict(it, {"readings": {it["crop"]: {"lines": lines}}})
+        must(got == want, f"case 'judge-master' read {lines} as {got}, not {want}")
+    # exit
+    for res, want in ((check_table(broken, "1.1", reading, empty), 1), (clean, 0)):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = report("t", "1.1", res)
+        must(code == want, f"case 'exit' exited {code}, not {want}")
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--self-test", action="store_true")
+    sp = ap.add_subparsers(dest="cmd")
+    for name in ("check", "crops", "settle", "judge-merge", "read", "fixtures"):
+        p = sp.add_parser(name)
+        if name == "check":
+            p.add_argument("file", nargs="?")
+            p.add_argument("-v", "--verbose", action="store_true")
+        if name == "crops":
+            p.add_argument("outdir")
+            p.add_argument("--plants", action="store_true")
+            p.add_argument("--all", action="store_true")
+        if name == "judge-merge":
+            p.add_argument("results")
+            p.add_argument("--model", required=True)
+        if name == "read":
+            p.add_argument("crop")
+        if name != "read":
+            p.add_argument("--table")
+            p.add_argument("--crop")
+        p.add_argument("--readings")
+        p.add_argument("--ledger")
+        p.add_argument("--judge")
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")
+    self_check()
+    if args.self_test or not args.cmd:
+        print("self-test passed")
+        return 0
+    if args.cmd == "check":
+        label, text, number, crop, reading, lpath, _ = resolve(args)
+        return report(label, number, check_table(text, number, reading,
+                                                 load_json(lpath, {"settled": []})), args.verbose)
+    return {"crops": cmd_crops, "settle": cmd_settle, "judge-merge": cmd_judge_merge,
+            "read": cmd_read, "fixtures": cmd_fixtures}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

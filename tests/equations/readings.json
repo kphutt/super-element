@@ -1,0 +1,70 @@
+{
+ "prompt": "docs/design/thesis-digitization/equation-prompt.md",
+ "readings": {
+  "020c164c8968f438": {
+   "latex": "\\{\\bar{X}_{1}\\} = [T_{0}]^{T}\\{X_{0}\\} \\tag{2.30c}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "02f16dbf4384c482": {
+   "latex": "m^{\\underline{th}}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1ab2d83bbb746153": {
+   "latex": "[\\bar{M}] = [M_{11}] - [M_{12}][K_{22}]^{-1}[K_{21}] - [K_{12}][K_{22}]^{-1}[M_{21}] + [K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}] \\tag{2.17}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1c4d32bf074e2b2e": {
+   "latex": "[\\bar{M}] = [M_{11}] - [M_{12}][K_{22}]^{-1}[K_{21}] - [K_{12}][K_{22}]^{-1}[M_{21}] + [K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}] \\tag{2.17}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "79f15c6a882e27d9": {
+   "latex": "[\\bar{K}] = [K_{11}] - [K_{12}][K_{22}]^{-1}[K_{21}] \\tag{2.16}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8383edf7ece268f3": {
+   "latex": "m^{\\underline{th}}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "98867667a132f966": {
+   "latex": "[K_{22}] = [\\tilde{L}][\\tilde{L}]^{T} \\tag{3.2}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9dd2a933672cf6f4": {
+   "latex": "[T(0)] = [T] = \\begin{bmatrix} [I] \\\\ -[K_{22}]^{-1}[K_{21}] \\end{bmatrix} \\tag{2.15}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ab35b4631b3ba799": {
+   "latex": "[K_{22}]",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "bc55446c6fc23709": {
+   "latex": "\\begin{aligned} [K_{0}]\\{X_{0}\\} &= \\{P_{0}\\} \\\\ &\\vdots \\\\ [\\bar{K}_{m}]\\{\\bar{X}_{m}\\} &= \\{\\bar{P}_{m}\\} \\end{aligned} \\tag{2.29}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "cf865790cabf0a47": {
+   "latex": "[\\bar{K}_{1}] = [T_{0}]^{T}[K_{0}][T_{0}] \\tag{2.30a}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "d716006f83329c13": {
+   "latex": "\\{\\bar{P}_{1}\\} = [T_{0}]^{T}\\{P_{0}\\} \\tag{2.30b}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "d7fd7f41d3d1912e": {
+   "latex": "[\\bar{K}] = [K_{11}] - [K_{12}][K_{22}]^{-1}[K_{21}] \\tag{2.16}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  }
+ }
+}

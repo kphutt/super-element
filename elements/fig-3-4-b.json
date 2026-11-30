@@ -1,0 +1,169 @@
+{
+  "id": "fig-3-4-b",
+  "kind": "coupled_super_element",
+  "type_code": null,
+  "title": "FIG. 3.4(b) \u2014 coupling in level three (Example 1), level-three element",
+  "source": {
+    "figure": "FIG. 3.4",
+    "page_printed": 68,
+    "part": "b"
+  },
+  "coordinate_system": {
+    "x": "right",
+    "y": "up",
+    "units": "relative"
+  },
+  "outline": [
+    [
+      0,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      5.1
+    ],
+    [
+      0,
+      5.1
+    ]
+  ],
+  "regions": [
+    {
+      "label": "(2)",
+      "bbox": [
+        0,
+        4.1,
+        4,
+        5.1
+      ]
+    },
+    {
+      "label": "(100)",
+      "bbox": [
+        0,
+        3.1,
+        4,
+        4.1
+      ]
+    },
+    {
+      "label": "(210)",
+      "bbox": [
+        0,
+        0,
+        4,
+        3.1
+      ]
+    }
+  ],
+  "mesh_lines": [
+    {
+      "from": [
+        0,
+        4.1
+      ],
+      "to": [
+        4,
+        4.1
+      ],
+      "style": "dashed",
+      "label": "NCOPL(1)=1"
+    },
+    {
+      "from": [
+        0,
+        3.1
+      ],
+      "to": [
+        4,
+        3.1
+      ],
+      "style": "dashed",
+      "label": "NCOPL(2)=2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "label": "1"
+    },
+    {
+      "id": 2,
+      "x": 1,
+      "y": 0,
+      "label": "2"
+    },
+    {
+      "id": 3,
+      "x": 2,
+      "y": 0,
+      "label": "3"
+    },
+    {
+      "id": 4,
+      "x": 3,
+      "y": 0,
+      "label": "4"
+    },
+    {
+      "id": 5,
+      "x": 4,
+      "y": 0,
+      "label": "5"
+    },
+    {
+      "id": 6,
+      "x": 4,
+      "y": 3.1,
+      "label": "6"
+    },
+    {
+      "id": 7,
+      "x": 4,
+      "y": 5.1,
+      "label": "7"
+    },
+    {
+      "id": 8,
+      "x": 0,
+      "y": 5.1,
+      "label": "8"
+    },
+    {
+      "id": 9,
+      "x": 0,
+      "y": 3.1,
+      "label": "9"
+    }
+  ],
+  "axes": {
+    "at": [
+      6.05,
+      -0.05
+    ],
+    "arms": [
+      1.0,
+      1.05
+    ]
+  },
+  "coupling": [
+    {
+      "name": "NCOPL(1)",
+      "value": 1,
+      "interface": "between (2) and (100)"
+    },
+    {
+      "name": "NCOPL(2)",
+      "value": 2,
+      "interface": "between (100) and (210)"
+    }
+  ],
+  "semantics_note": "Node numbering, sub-element regions (2)/(100)/(210), and coupling values NCOPL transcribed from FIG 3.4(b). The B1/B1/B2 band-height markers in the scan belong to part (a), not (b), so they are excluded here. Geometry measured from figures/fig-3-4.png at 300 DPI.",
+  "verified": true
+}

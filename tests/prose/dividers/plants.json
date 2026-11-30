@@ -1,0 +1,9 @@
+{
+ "about": "Planted errors for the unnumbered divider pages (SE-31; python tools/validate_prose.py fixtures and python tools/validate.py fixtures). Each is one edit to a copy of one page; find must occur exactly once on that page. Every plant must fail the prose check.",
+ "plants": [
+  {"id": "U1", "page": "idx 20", "expect": "flag", "find": "INTRODUCTION", "replace": "INTRODUCTON", "note": "A letter dropped from the chapter's heading"},
+  {"id": "U2", "page": "idx 20", "expect": "flag", "find": "\n\nINTRODUCTION", "replace": "", "note": "The heading's second line dropped"},
+  {"id": "U3", "page": "idx 3", "expect": "flag", "find": "ACKNOWLEDGEMENTS", "replace": "ACKNOWLEDGMENTS", "note": "The heading's spelling \"corrected\""},
+  {"id": "U4", "page": "idx 20", "expect": "flag", "find": "CHAPTER I", "replace": "CHAPTER II", "note": "The wrong chapter number on the divider"}
+ ]
+}

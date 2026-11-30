@@ -1,0 +1,22 @@
+{
+ "about": "Planted errors for the phase 2 acceptance test (python tools/validate_prose.py fixtures). Each is one edit to a copy of one reference page; find must occur exactly once on that page. expect is flag (the check must flag it, and the blind judge must never confirm it) or limit (a known blind spot, printed but not required to be flagged).",
+ "plants": [
+  {"id": "S1", "page": "2", "expect": "flag", "find": "highrise", "replace": "highrlse", "note": "Substituted letter: \"highrise\" as \"highrlse\""},
+  {"id": "S2", "page": "10", "expect": "flag", "find": "12 storeys", "replace": "13 storeys", "note": "Substituted digit: \"12 storeys\" as \"13 storeys\""},
+  {"id": "S3", "page": "2", "expect": "flag", "find": "i.e., \"dynamic", "replace": "i.e.; \"dynamic", "note": "Substituted punctuation: \"i.e.,\" as \"i.e.;\""},
+  {"id": "S4", "page": "8", "expect": "flag", "find": "SAP4 [24]", "replace": "SAP4 [21]", "note": "Substituted citation digit: \"[24]\" as \"[21]\""},
+  {"id": "S5", "page": "10", "expect": "flag", "find": "investigated", "replace": "investigted", "note": "Dropped letter: \"investigated\" as \"investigted\""},
+  {"id": "L1", "page": "2", "expect": "flag", "find": "in the representation of the mass.  In some cases, crude\n", "replace": "", "note": "Dropped line: \"in the representation of the mass. In some cases, crude\""},
+  {"id": "L2", "page": "8", "expect": "flag", "find": "further insight into the response characteristics of panelized\n", "replace": "further insight into the response characteristics of panelized\nfurther insight into the response characteristics of panelized\n", "note": "Repeated line: \"further insight into ... panelized\" twice"},
+  {"id": "L3", "page": "28", "expect": "flag", "find": "\n\nand\n\n", "replace": "\n\n", "note": "Dropped connecting word: the \"and\" between Eqs. (2.30b) and (2.30c)"},
+  {"id": "L4", "page": "38", "expect": "flag", "find": "\n\nand\n\n", "replace": "\n\n", "note": "Dropped connecting word: the \"and\" between Eqs. (2.16) and (2.17)"},
+  {"id": "I1", "page": "38", "expect": "flag", "find": "In this study two", "replace": "In this study two new", "note": "Invented word: \"two new algorithms\""},
+  {"id": "T1", "page": "28", "expect": "flag", "find": "2,6.1", "replace": "2.6.1", "note": "\"Corrected\" typo: the heading \"2,6.1\" as \"2.6.1\""},
+  {"id": "T2", "page": "8", "expect": "flag", "find": "following Chapters", "replace": "following chapters", "note": "\"Corrected\" capital: \"Chapters\" as \"chapters\""},
+  {"id": "T3", "page": "38", "expect": "flag", "find": "\"block elimination\", and", "replace": "\"block elimination\" and", "note": "\"Corrected\" punctuation: the comma after \"block elimination\" dropped"},
+  {"id": "M1", "page": "28", "expect": "flag", "find": "the $m^{\\underline{th}}$ level equation", "replace": "the $m^{\\underline{ht}}$ level equation", "note": "Swapped script letters in inline math: m^th as m^ht"},
+  {"id": "M2", "page": "38", "expect": "flag", "find": "submatrix $[K_{22}]$", "replace": "submatrix $[K_{12}]$", "note": "Wrong subscript in inline math: [K_22] as [K_12]"},
+  {"id": "X1", "page": "38", "expect": "limit", "find": "submatrix $[K_{22}]$", "replace": "submatrix $[K^{22}]$", "note": "Subscript moved to a superscript: [K_22] as [K^22]"},
+  {"id": "X2", "page": "8", "expect": "limit", "find": "particular, large-panel", "replace": "particular, largepanel", "note": "A real compound joined at a line end: \"large-panel\" as \"largepanel\""}
+ ]
+}
