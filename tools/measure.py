@@ -38,6 +38,11 @@ How --check decides, per value:
 - Every model in the folder marked "verified": true must have a measurement here.
 - Open circles match both ways: one in the model but not the scan fails, and so does one in
   the scan but not the model.
+- Every model's generated files are what tools/digitize.py makes (tag `regen`): its JSON and SVG
+  byte for byte (a CRLF checkout is read as LF), its preview PNG pixel for pixel except inside
+  the label boxes, since fonts differ from machine to machine. A line edited by hand in the
+  preview, outside a label, fails; a hand edit hidden under a label box does not. Every JSON in
+  the folder needs a model in digitize.py, and every model there needs its three files.
 
 What is checked, per model: every horizontal line (outline edges, mesh and coupling lines, and
 region edges), every vertical line with its span, every node, the open-circle marks, the axis
@@ -438,6 +443,15 @@ def compare(model, got):
     return rows
 
 
+def _digitize():
+    """tools/digitize.py as a module. Importing it writes nothing (its writing is under main)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("digitize", Path(__file__).with_name("digitize.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _fmt(v):
     if isinstance(v, float):
         return f"{v:.3f}"
@@ -450,13 +464,60 @@ def _fmt(v):
 # The verdict: pure functions of the measurements and the files, so the self-test can drive
 # them without the scan, and the output format can never change what is checked.
 # ----------------------------------------------------------------------------
-def evaluate(models, measured, figure_names, crop_ok):
+def regen_failures(generated, committed):
+    """Compare what tools/digitize.py makes with the files on disk.
+
+    generated: {model id: {"json": str, "svg": str, "preview": RGB array, "boxes": [(x0, y0,
+    x1, y1), ...]}}. committed: {model id: {"json": bytes or None, "svg": bytes or None,
+    "preview": RGB array or None}}, for every JSON in the folder. Pure NumPy, so the self-test
+    can drive it. A file name (never a path) is in each failure line.
+    """
+    fails = []
+    for mid in sorted(set(generated) | set(committed)):
+        if mid not in generated:  # guard: regen-no-model
+            fails.append(f"regen: {mid}.json has no model in tools/digitize.py, so nothing "
+                         "can regenerate it")
+            continue
+        if mid not in committed:  # guard: regen-no-files
+            fails.append(f"regen: {mid} is a model in tools/digitize.py with no {mid}.json "
+                         "in the elements folder")
+            continue
+        want, have = generated[mid], committed[mid]
+        for kind in ("json", "svg"):
+            name = f"{mid}.{kind}"
+            raw = have[kind]
+            if raw is None:  # guard: regen-missing
+                fails.append(f"regen: {name} is missing; tools/digitize.py makes it")
+            elif raw.replace(b"\r\n", b"\n") != want[kind].encode("utf-8"):  # guard: regen-text
+                fails.append(f"regen: {name} differs from what tools/digitize.py makes; "
+                             "regenerate it, never hand-edit it")
+        name = f"{mid}.preview.png"
+        img, new = have["preview"], want["preview"]
+        if img is None:  # guard: regen-missing
+            fails.append(f"regen: {name} is missing; tools/digitize.py makes it")
+        elif img.shape != new.shape:  # guard: regen-pixels
+            fails.append(f"regen: {name} is {img.shape[1]}x{img.shape[0]} px, "
+                         f"tools/digitize.py makes {new.shape[1]}x{new.shape[0]}")
+        else:
+            diff = (img != new).any(axis=2)
+            for x0, y0, x1, y1 in want["boxes"]:  # labels: glyphs differ across fonts
+                diff[max(int(y0), 0):max(int(y1) + 1, 0), max(int(x0), 0):max(int(x1) + 1, 0)] = False
+            if diff.any():  # guard: regen-pixels
+                fails.append(f"regen: {name} differs from what tools/digitize.py makes in "
+                             f"{int(diff.sum())} px outside the labels; regenerate it, never "
+                             "hand-edit it")
+    return fails
+
+
+def evaluate(models, measured, figure_names, crop_ok, regen=None):
     """Every check, in one place.
 
     models: {model id: model dict} for every JSON file in the elements folder.
     measured: {model id: measure() result} for every entry in SKETCHES.
     figure_names: the stems of every PNG in figures/.
     crop_ok: {crop name: True if it is the exact page region} for every entry in CROPS.
+    regen: None, or (generated, committed) for regen_failures. tools/validate.py calls this
+    without it, so it does not check the generated files until it passes this too.
     Returns {"checks": {model id: rows}, "failures": [line, ...]}.
     """
     checks, failures = {}, []
@@ -482,7 +543,34 @@ def evaluate(models, measured, figure_names, crop_ok):
         checks[model_id] = rows
         failures += [f"{model_id}: {q}: model {_fmt(w)}, scan {_fmt(h)}"
                      for q, w, h, ok in rows if not ok]
+    if regen is not None:
+        failures += regen_failures(*regen)
     return {"checks": checks, "failures": failures}
+
+
+def load_regen(elements):
+    """(generated, committed) for regen_failures: every digitize.py model against the files in
+    the elements folder. Needs Pillow, so only --check calls it."""
+    import io
+    from PIL import Image
+    dg = _digitize()
+    generated = {}
+    for m in dg.MODELS:
+        boxes = []
+        img = dg.render_preview(m, text_boxes=boxes).convert("RGB")
+        generated[m["id"]] = {"json": dg.json_text(m), "svg": dg.render_svg(m),
+                              "preview": np.array(img), "boxes": boxes}
+
+    def read(path):
+        return path.read_bytes() if path.exists() else None
+    committed = {}
+    for p in sorted(elements.glob("*.json")):
+        png = elements / f"{p.stem}.preview.png"
+        committed[p.stem] = {
+            "json": p.read_bytes(), "svg": read(elements / f"{p.stem}.svg"),
+            "preview": (np.array(Image.open(io.BytesIO(png.read_bytes())).convert("RGB"))
+                        if png.exists() else None)}
+    return generated, committed
 
 
 def finish(result, measured, as_json, verbose=False):
@@ -512,6 +600,66 @@ def finish(result, measured, as_json, verbose=False):
     print("clean" if code == 0 else f"{len(result['failures'])} failure(s): the models or crops "
           "differ from the scan")
     return code
+
+
+def regen_check():
+    """The regen guards, on a real digitize.py model and a synthetic preview. Each case changes
+    one thing in the committed files and must fail with a line naming that file (and no other)."""
+    dg = _digitize()
+    m = dg.MODELS[-1]
+    img = np.zeros((60, 80, 3), np.uint8)
+    img[10:12, 5:70] = 40  # a drawn line
+    text_img = img.copy()
+    text_img[30:36, 20:30] = 200  # "glyphs" inside the label box, as another font draws them
+    gen = {m["id"]: {"json": dg.json_text(m), "svg": dg.render_svg(m), "preview": img,
+                     "boxes": [(18, 28, 32, 40)]}}
+
+    def committed(**change):
+        base = {"json": dg.json_text(m).encode(), "svg": dg.render_svg(m).encode(),
+                "preview": img.copy()}
+        return {m["id"]: {**base, **change}}
+
+    def edited(arr, y, x):
+        arr = arr.copy()
+        arr[y, x] = 255 - arr[y, x]
+        return arr
+    svg = dg.render_svg(m)
+
+    def crlf(text):  # a Windows checkout with core.autocrlf on
+        return text.replace(chr(10), chr(13) + chr(10)).encode()
+    cases = [  # (case, the committed files, the file its failure must name; None = clean)
+        ("clean", committed(), None),
+        ("clean-crlf", committed(json=crlf(dg.json_text(m)), svg=crlf(svg)), None),
+        ("clean-other-font", committed(preview=text_img), None),
+        ("svg-hand-edited", committed(svg=svg.replace("<line", "<line data-x='1'", 1).encode()), "svg"),
+        ("svg-one-char", committed(svg=svg[:-1].encode() + b" "), "svg"),
+        ("json-stale", committed(json=dg.json_text({**m, "verified": not m["verified"]}).encode()),
+         "json"),
+        ("svg-missing", committed(svg=None), "svg"),
+        ("preview-one-pixel", committed(preview=edited(img, 50, 70)), "preview.png"),
+        ("preview-size", committed(preview=img[:, :-1]), "preview.png"),
+        ("preview-missing", committed(preview=None), "preview.png"),
+    ]
+    for case, files, name in cases:
+        found = regen_failures(gen, files)
+        if name is None:
+            if found:
+                sys.exit(f"self-check: regen case '{case}' failed a clean tree: {found}")
+            continue
+        hit = [line for line in found if line.startswith("regen: ") and f"{m['id']}.{name} " in line]
+        if not hit or len(found) != len(hit):
+            sys.exit(f"self-check: regen case '{case}' was not caught as one failure on "
+                     f"{name} (got: {found})")
+    for case, g, c in (("regen-no-model", {}, committed()), ("regen-no-files", gen, {})):
+        found = regen_failures(g, c)
+        if len(found) != 1 or not found[0].startswith("regen: "):
+            sys.exit(f"self-check: regen case '{case}' was not caught (got: {found})")
+    # The verdict itself: evaluate() carries the regen failures, and a clean one adds none.
+    base = dict(models={}, measured={}, figure_names=[], crop_ok={})
+    if evaluate(**base, regen=(gen, committed()))["failures"]:
+        sys.exit("self-check: evaluate failed a clean regen")
+    if not evaluate(**base, regen=(gen, committed(svg=b"x")))["failures"]:
+        sys.exit("self-check: evaluate dropped a regen failure")
 
 
 def self_check():
@@ -572,6 +720,7 @@ def self_check():
         stray = [line for line in found if tag + ":" not in line]
         if stray:
             sys.exit(f"self-check: case '{case}' tripped another guard too: {stray}")
+    regen_check()
     # exit-on-failure: a broken case exits 1 in both output formats, and the JSON says so.
     broken = evaluate(**{**base, "models": {"t": with_mark}})
     for as_json in (False, True):
@@ -616,7 +765,8 @@ def main(argv):
                   for p in sorted(args.elements.glob("*.json"))}
         result = evaluate(models, measured,
                           [p.stem for p in sorted(FIGURES.glob("*.png"))],
-                          {name: crop_matches_png(name, crop) for name, crop in crops.items()})
+                          {name: crop_matches_png(name, crop) for name, crop in crops.items()},
+                          regen=load_regen(args.elements))
         return finish(result, measured, args.json, args.verbose)
 
     if args.json:
