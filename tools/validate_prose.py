@@ -110,7 +110,7 @@ IMAGE = re.compile(r"!\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)\s]+)[^)]*\)")
 # The front matter's lists of tables and figures (SE-32). A list section starts at a heading
 # that is exactly `LIST OF TABLES` or `LIST OF FIGURES` and runs to the next heading or the next
 # unnumbered page's marker. On each page it holds one pipe table, headed as printed
-# (`NUMBER` or `FIGURE`, then `DESCRIPTION`, then `PAGE`), one row per entry: its number (3.1,
+# (LIST_HEADER: NUMBER for tables, FIGURE for figures, then DESCRIPTION and PAGE), one row per entry: its number (3.1,
 # A.1), its description and its page. The cells are prose, compared with the scan; the pipes and
 # the delimiter row print nothing. No row starts with `TABLE`, so no caption rule sees it, and
 # tools/validate.py checks each entry's number and page against the captions and page map.
@@ -122,6 +122,9 @@ LIST_PAGE = re.compile(r"[1-9][0-9]*")
 LIST_DELIMITER = re.compile(r":?-{3,}:?")
 LEADER = re.compile(r"[.·]+")
 LIST_KIND = {"TABLES": "TABLE", "FIGURES": "FIG."}
+# Each list's header row, as the scan prints it (pp. viii, ix and x).
+LIST_HEADER = {"TABLE": ["NUMBER", "DESCRIPTION", "PAGE"],
+               "FIG.": ["FIGURE", "DESCRIPTION", "PAGE"]}
 
 _spec = importlib.util.spec_from_file_location("ocr_ab", ROOT / "tools" / "ocr_ab.py")
 ocr_ab = importlib.util.module_from_spec(_spec)
@@ -437,12 +440,13 @@ def list_sections(text):
                 fail(a, "a list table (… | DESCRIPTION | PAGE) outside a LIST OF TABLES or "
                         "LIST OF FIGURES section")
             continue
-        if not _list_shaped(rows[0]):  # guard: list-header
-            fail(a, f"a pipe table in a list section must be headed as printed: NUMBER or "
-                    f"FIGURE, then DESCRIPTION, then PAGE, not {lines[0].strip()!r}")
+        kind = home[0][2]
+        if rows[0] != LIST_HEADER[kind]:  # guard: list-header
+            want = " | ".join(LIST_HEADER[kind])
+            fail(a, f"a pipe table in a {'figure' if kind == 'FIG.' else 'table'} list must be "
+                    f"headed as printed, | {want} |, not {lines[0].strip()!r}")
             continue
         spans.append((a, b))
-        kind = home[0][2]
         if len(rows) < 2 or rows[1] is None or len(rows[1]) != 3 or not all(
                 LIST_DELIMITER.fullmatch(c) for c in rows[1]):  # guard: list-delimiter
             fail(a, "a list table's second line must be its delimiter row |---|---|---|")
@@ -1845,6 +1849,12 @@ def list_cases():
     cases = [  # (case, the result): each must fail with a `list` FAIL
         ("list-outside", run(edit("## LIST OF TABLES", "LIST OF TABLES"))),
         ("list-header", run(edit("| NUMBER |", "| NO. |").replace("DESCRIPTION", "TITLE"))),
+        # The header is exactly the printed one for its list: NUMBER for tables, FIGURE for
+        # figures; any other first cell fails, even with DESCRIPTION and PAGE after it.
+        ("list-header-no", run(edit("| NUMBER |", "| NO. |"))),
+        ("list-header-x", run(edit("| NUMBER |", "| x |"))),
+        ("list-header-figures", run(edit("LIST OF TABLES", "LIST OF FIGURES"))),
+        ("list-header-tables", run(edit("| NUMBER |", "| FIGURE |"))),
         ("list-delimiter", run(edit("|---|---|---|", "|---|---|"))),
         ("list-row", run(edit("| 3.1 |", "| TABLE 3.1 |"))),
         ("list-row-page", run(edit("| 60 |", "| lx |"))),

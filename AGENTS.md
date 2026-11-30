@@ -47,8 +47,8 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   crop there, on the same page as its marker. A table is never shown by an image link to its
   crop, and every table crop on a page needs its caption and pipe table there.
 - **Lists of tables and figures (front matter only):** a heading `## LIST OF TABLES` or
-  `## LIST OF FIGURES`, then on each page one pipe table headed as printed (`| NUMBER |
-  DESCRIPTION | PAGE |`, or `FIGURE` first), one row per entry: `| 3.4 | Coupling in Level Four
+  `## LIST OF FIGURES`, then on each page one pipe table headed exactly as printed (`| NUMBER |
+  DESCRIPTION | PAGE |` for tables, `| FIGURE | DESCRIPTION | PAGE |` for figures), one row per entry: `| 3.4 | Coupling in Level Four
   ... | 63 |`, the description joined into one cell, a broken word joined, no leader dots. The
   section runs to the next heading or `<!-- page idx N -->` marker and holds nothing else. No
   row starts with `TABLE` or `FIG.`, so the caption rules never see it. The prose check compares

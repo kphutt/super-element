@@ -902,8 +902,8 @@ check the page numbers.
 
 **The rule.** A heading that is exactly `LIST OF TABLES` or `LIST OF FIGURES` opens a list
 section, which runs to the next heading or the next `<!-- page idx N -->` marker. On each page
-it holds one pipe table, headed as printed (`| NUMBER | DESCRIPTION | PAGE |`, or `FIGURE`
-first), with one row per entry: `| 3.4 | Coupling in Level Four (Example 2) numbering of
+it holds one pipe table, headed exactly as printed (`| NUMBER | DESCRIPTION | PAGE |` for tables, as on pp. viii
+and ix; `| FIGURE | DESCRIPTION | PAGE |` for figures, as on p. x), with one row per entry: `| 3.4 | Coupling in Level Four (Example 2) numbering of
 degrees of freedom | 63 |`. The description is joined into one cell, a word broken at a line
 end is joined, and the leader dots are left out. The scan prints no "TABLE" on an entry, and a
 row starts with `|`, so neither caption rule (`TABLE n.n` for tables, `FIG. n.n` for figures)
@@ -918,7 +918,8 @@ can see one. A real caption keeps its meaning everywhere: the caption rules did 
   dots fail, never hide a master error (self-test `list-leader-master`, plant LT7).
 - *The shape, failing closed.* A list table (`... | DESCRIPTION | PAGE`) outside a list
   section, any text or other table inside one (a real caption and table typed there
-  included), a header or delimiter row not as above, a row that is not `| number |
+  included), a header that is not its list's printed one (`| NO. |`, `| x |`, or a figure list headed
+  `| NUMBER |`), a delimiter row not as above, a row that is not `| number |
   description | page |` with a number like `3.1` or `A.1` and an arabic page, and a number
   listed twice each fail as `list`. A list table outside its section also stays a pipe table
   no caption claims, so the table rules fail it too.
@@ -969,7 +970,7 @@ p. 68): the verified pages exit 0 and each plant exits 1.
 **The self-tests.** `validate_prose.py --self-test` adds a synthetic list page with leader
 dots in its reading, which must pass and give its two entries, and a divider after it, which
 must not be read as part of the list; and cases for a list outside its section, a wrong
-header, a wrong delimiter row, `TABLE` in a number, a roman page, text in the section, a number
+header (`NO.`, `x`, `FIGURE` in a list of tables, `NUMBER` in a list of figures), a wrong delimiter row, `TABLE` in a number, a roman page, text in the section, a number
 listed twice, a real caption and table typed into the section, and leader dots typed into the
 master, which must each fail. `validate.py --self-test` adds `list_fails` cases for a clean
 entry, an entry checked by its crop, an unwritten chapter's entry (a note, and a FAIL under
@@ -983,8 +984,9 @@ in its section is not an orphan table, and without its heading is one.
 header, delimiter, row, stray, twice, front matter, page, section, crop, caption page, caption
 missing, unverified), plus the trailing-dot leader, the section ending at a divider, the list
 table kept out of the tables (the rule removed), the list spans reaching the prose check, and
-the table check's claim of a list table. Each time a self-test failed, on the case named for
-that rule: 20 of 20.
+the table check's claim of a list table; and the header guard put back to the looser first
+version (any first cell) and with the two lists' headers swapped. Each time a self-test
+failed, on the case named for that rule: 22 of 22.
 
 ## Decisions
 
