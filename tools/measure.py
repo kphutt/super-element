@@ -566,6 +566,12 @@ def model_stems(names):
     return {n[:-len(suf)] for n in names for suf in GENERATED_SUFFIXES if n.endswith(suf)}
 
 
+def folder_stems(elements):
+    """The model ids of every generated file in the elements folder (a stdlib-only listing, so
+    the self-test can run it on a scratch folder)."""
+    return model_stems(p.name for p in elements.iterdir())
+
+
 def load_regen(elements):
     """(generated, committed) for regen_failures: every digitize.py model (the source of truth)
     against every generated file in the elements folder, orphans included. Needs Pillow, so only
@@ -582,7 +588,7 @@ def load_regen(elements):
 
     def read(path):
         return path.read_bytes() if path.exists() else None
-    stems = model_stems(p.name for p in elements.iterdir())
+    stems = folder_stems(elements)
     committed = {}
     for stem in sorted(stems):
         png = read(elements / (stem + ".preview.png"))
@@ -682,6 +688,12 @@ def regen_check():
             sys.exit(f"self-check: regen case '{case}' was not caught (got: {found})")
     if model_stems(["a.json", "b.svg", "c.preview.png", "d.txt", "e.png"]) != {"a", "b", "c"}:
         sys.exit("self-check: model_stems must see every JSON, SVG and preview, and nothing else")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:  # the real listing: an orphan SVG must be seen
+        for name in ("a.json", "a.svg", "orphan.svg", "lone.preview.png", "notes.txt"):
+            Path(tmp, name).write_bytes(b"")
+        if folder_stems(Path(tmp)) != {"a", "orphan", "lone"}:
+            sys.exit("self-check: folder_stems must list a stem for an SVG or preview with no JSON")
     # The verdict itself: evaluate() carries the regen failures, and a clean one adds none.
     base = dict(models={}, measured={}, figure_names=[], crop_ok={})
     if evaluate(**base, regen=(gen, committed()))["failures"]:
