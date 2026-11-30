@@ -1,9 +1,11 @@
 """
-digitize.py — turn a structured FE-element model (JSON) into an SVG view.
+digitize.py — turn structured FE-element models into JSON, SVG and preview files.
 
-Design: the JSON is the source of truth (nodes, mesh, supports, coupling).
-The SVG is *generated* from it, so the picture can never drift from the data.
-Both are derived artifacts you can regenerate; the PNG crop stays as ground truth.
+Design: the model dicts in MODELS below are the source of truth (nodes, mesh, supports,
+coupling). elements/*.json, *.svg and *.preview.png are all *generated* from them, so the
+picture can never drift from the data, and none of the three is ever edited by hand.
+`python tools/measure.py --check` regenerates them in memory and fails on any difference.
+The PNG crops in figures/ stay as ground truth.
 
 This is the pipeline we'd run across the thesis. Here it builds the 6 sample models.
 """
