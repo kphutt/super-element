@@ -5,6 +5,7 @@ Closed work, newest first. Open work is in [super-element-backlog.md](super-elem
 
 | # | Closed | Item | What wrapped up | Shipped in | Release |
 |---|---|---|---|---|---|
+| <a id="se-4"></a>SE-4 | 2026-11-29 | Convert the chapters into `thesis/NN-*.md` | Split into one row per chapter, SE-40 to SE-49, in the order of the table in `ROADMAP.md`. | `ROADMAP.md`; the rows SE-40 to SE-49 in the backlog | |
 | <a id="se-23"></a>SE-23 | 2026-11-29 | Rewrite the archive evidence | Every archive evidence cell names the file, section or command that shows the row done. | this archive: every evidence cell cites files, not PRs | |
 | <a id="se-16"></a>SE-16 | 2026-11-29 | License decision record and files | The licenses (Apache-2.0 for the tooling, CC BY 4.0 for the thesis-derived content, scan not redistributed) are recorded and the license files exist. | `docs/decisions/0002-licensing.md` | |
 | <a id="se-31"></a>SE-31 | 2026-11-29 | Add a rule for unnumbered pages | The cover and the dividers are page-marked and checked. | `tools/validate.py`; `docs/design/thesis-digitization/validation.md` § Proof for SE-31: pages with no printed number | |
