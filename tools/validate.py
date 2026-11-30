@@ -35,6 +35,11 @@ whole thesis must pass. Per chapter file:
              and the ledger thesis/ledger/<file>.tables.json; a pipe table no caption claims fails
   content    a code block or raw HTML fails (no check reads them yet), and so does an image link
              to a file that is not under figures/ or elements/
+  lists      each entry of the front matter's lists of tables and figures (SE-32): its page must
+             be a printed page in the section its number names, the page of its crop in
+             tools/measure.py CROPS, and the page of its caption in any checked chapter file; an
+             entry whose chapter is checked needs that caption, and one whose chapter is not
+             written yet, with no crop, is a NOTE (a FAIL under --complete)
 And over the tree: tools/measure.py's checks of every crop and model; any file in thesis/,
 figures/ or elements/ that no check reads fails.
 
@@ -363,11 +368,96 @@ def tables_in(tree, label, stem, text, reads):
         f, n = table_fails(where, text, number, reading, ledger)
         fails += f
         notes += n
+    # A list of tables or figures is not a table: the prose check reads it, and list_fails()
+    # checks its entries. Only a list table inside a list section is claimed this way.
+    claimed += vp.list_sections(text)[1]
     for m in PIPE_LINE.finditer(text):
         if not any(a <= m.start() <= b for a, b in claimed):  # guard: table-orphan
             fails.append(f"FAIL {label} p. {page_of(text, m.start())} [table] a pipe table no "
                          "TABLE caption claims, so nothing checks it")
             claimed.append((m.start(), _block_end(text, m.start())))
+    return fails, notes
+
+
+# A figure's caption, as tools/validate_prose.py leaves it: a paragraph starting `FIG. 3.4`.
+FIG_CAPTION = re.compile(r"(?m)^\*?FIG\.\s+((?:[1-9][0-9]*|[A-Z])\.[1-9][0-9]*)\b")
+FRONT_MATTER = "Front matter"
+
+
+def captions_in(label, text):
+    """{(kind, number): [(file label, printed page)]} for every TABLE and FIG. caption."""
+    out = {}
+    for kind, pat, group in (("TABLE", vt.CAPTION, 2), ("FIG.", FIG_CAPTION, 1)):
+        for m in pat.finditer(text):
+            out.setdefault((kind, m.group(group)), []).append((label, page_of(text, m.start())))
+    return out
+
+
+def crop_pages(regions, pmap):
+    """{(kind, number): printed page} for each table-n-n and fig-n-n crop in CROPS."""
+    printed = {p["index"]: p["printed"] for p in pmap["pages"]}
+    out = {}
+    for name, crop in regions["crops"].items():
+        m = re.fullmatch(r"(table|fig)-([0-9]+|[a-z])-([0-9]+)", name)
+        if m:
+            kind = "TABLE" if m.group(1) == "table" else "FIG."
+            out[(kind, f"{m.group(2).upper()}.{m.group(3)}")] = printed.get(crop[0])
+    return out
+
+
+def number_section(number):
+    """The page map section a table or figure number belongs to: 3.1 in Chapter III, A.1 in
+    Appendix A."""
+    head = number.split(".")[0]
+    if not head.isdigit():
+        return f"Appendix {head}"
+    n, out = int(head), ""
+    for value, numeral in ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= value:
+            out, n = out + numeral, n - value
+    return f"Chapter {out}"
+
+
+def list_fails(label, section, entries, captions, page_sections, crops, written, complete):
+    """(FAIL lines, notes) for one chapter file's list of tables and figures (SE-32).
+
+    Each entry's page must be a printed page of the thesis, in the section its number names; it
+    must be the page of the table's or figure's crop, and of its caption in any checked chapter
+    file. An entry whose chapter is checked must find its caption there. One whose chapter is not
+    written yet, with no crop either, is listed in a note, and fails under --complete."""
+    fails, unverified = [], []
+    if entries and section != FRONT_MATTER:  # guard: list-front-matter
+        fails.append(f"FAIL {label} [list] a list of tables or figures outside the front matter")
+    for e in entries:
+        key, page = (e["kind"], e["number"]), e["page"]
+        where = f"{label} p. {e['where']} line {e['line']} {e['kind']} {e['number']}"
+        sec = page_sections.get(page)
+        if sec is None:  # guard: list-page
+            fails.append(f"FAIL {where} [list] page {page} is not a printed page of the thesis")
+            continue
+        if sec != number_section(e["number"]):  # guard: list-section
+            fails.append(f"FAIL {where} [list] page {page} is in {sec}, but "
+                         f"{e['kind']} {e['number']} belongs to {number_section(e['number'])}")
+            continue
+        if key in crops and crops[key] != page:  # guard: list-crop
+            fails.append(f"FAIL {where} [list] listed on p. {page}, but its crop is on "
+                         f"p. {crops[key]}")
+        for file, cap_page in captions.get(key, []):
+            if cap_page != page:  # guard: list-caption-page
+                fails.append(f"FAIL {where} [list] listed on p. {page}, but its caption is on "
+                             f"p. {cap_page} of {file}")
+        if key not in captions and sec in written:  # guard: list-caption-missing
+            fails.append(f"FAIL {where} [list] no {e['kind']} {e['number']} caption in the "
+                         f"checked chapter file for {sec}")
+        elif key not in captions and key not in crops:
+            unverified.append(e["number"])
+    notes = []
+    if unverified and complete:  # guard: list-unverified
+        fails.append(f"FAIL {label} [list] {len(unverified)} entries not cross-checked, their "
+                     f"chapters not written yet: {', '.join(unverified)}")
+    elif unverified:
+        notes.append(f"{label}: {len(unverified)} list entries wait for their chapters to be "
+                     f"written before their pages are cross-checked: {', '.join(unverified)}")
     return fails, notes
 
 
@@ -423,7 +513,7 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
         if chapters and name not in names:  # guard: legacy-unknown
             fails.append(f"FAIL thesis/{name} [legacy] in LEGACY but not a chapter file in "
                          "ROADMAP.md")
-    todo, reads = [], set()
+    todo, reads, written = [], set(), {}
     for name, section, expected in chapters:
         path = tree.thesis / name
         label = f"thesis/{name}"
@@ -447,6 +537,7 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
                             " pinned to its bytes")
             continue
         todo.append((name, path, label, expected))
+        written[section] = name
     texts = {name: path.read_text(encoding="utf-8") for name, path, *_ in todo}
     ocr_dir = tree.thesis.joinpath(*READING_DIR)
     second_path = tree.thesis / "readings" / "equations.json"
@@ -489,6 +580,22 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
         notes += n
         fails += content_fails(tree, path, label, text)
         info.append(f"checked {label}: {len(pages)} pages")
+    # The lists of tables and figures (SE-32), against every checked file's captions, the
+    # crops and the page map.
+    listed = {name: vp.list_sections(texts[name])[0] for name, *_ in todo}
+    if any(listed.values()):
+        pmap = json.loads(tree.page_map.read_text(encoding="utf-8"))
+        crops = crop_pages(vp.crop_regions() if regions is None else regions, pmap)
+        captions = {}
+        for name, path, label, expected in todo:
+            for key, found in captions_in(label, texts[name]).items():
+                captions.setdefault(key, []).extend(found)
+        section_of = {v: k for k, v in written.items()}
+        for name, path, label, expected in todo:
+            f, n = list_fails(label, section_of[name], listed[name], captions, sections, crops,
+                              set(written), complete)
+            fails += f
+            notes += n
     fails += stray_files(tree, reads)
     lines, line = diagrams(tree)
     fails += lines
@@ -645,8 +752,32 @@ def divider_fixture():
     return run, text, plants
 
 
+def list_fixture():
+    """The real list of tables, pp. viii and ix (SE-32): its prose against the scan, and its
+    entries against the page map, the crops in tools/measure.py and the two real captions of
+    the table and figure pages (TABLE 4.4 on p. 97, FIG. 3.4 on p. 68)."""
+    text = vp.list_master()
+    readings = vp.load_readings(vp.LIST_FIXTURES / "rapidocr", vp.LIST_PAGES)
+    ledger, bad = vp.load_ledger(vp.LIST_FIXTURES / "ledger.json")
+    tree = Tree(ROOT)
+    _, by_page, _ = coverage(tree)
+    crops = crop_pages(vp.crop_regions(), json.loads(tree.page_map.read_text(encoding="utf-8")))
+    captions = captions_in("table and figure pages", vp.region_master())
+    label = "list of tables"
+
+    def run(t):
+        entries = vp.list_sections(t)[0]
+        return (prose_fails(label, t, vp.LIST_PAGES, readings, ledger, bad)[0]
+                + list_fails(label, FRONT_MATTER, entries, captions, by_page, crops, set(),
+                             False)[0])
+    plants = [(p["id"], p["note"], True, planted)
+              for p, planted, _ in vp.apply_plants(text, vp.LIST_FIXTURES / "plants.json")]
+    return run, text, plants
+
+
 FIXTURES = {"prose": prose_fixture, "prose-regions": region_fixture,
-            "prose-dividers": divider_fixture, "equations": equation_fixture,
+            "prose-dividers": divider_fixture, "prose-lists": list_fixture,
+            "equations": equation_fixture,
             "tables": table_fixture, "diagrams": diagram_fixture}
 
 
@@ -780,6 +911,40 @@ def no_diagrams(tree):
     return [], "diagrams: synthetic, none"
 
 
+def list_cases(must):
+    """list_fails(): each entry against the page map, the crops and the captions (SE-32)."""
+    pages = {"60": "Chapter III", "96": "Chapter IV", "97": "Chapter IV", "242": "Appendix A"}
+    crops = {("TABLE", "4.4"): "97"}
+    caps = {("TABLE", "3.1"): [("thesis/03-x.md", "60")]}
+
+    def run(number, page, kind="TABLE", written=("Chapter III",), complete=False,
+            section=FRONT_MATTER, captions=caps):
+        entry = {"kind": kind, "number": number, "page": page, "where": "viii", "line": 7}
+        return list_fails("f", section, [entry], captions, pages, crops, set(written), complete)
+    for number, page in (("3.1", "60"), ("4.4", "97")):
+        f, n = run(number, page)
+        must(not f and not n, f"case 'list-clean' {number} p. {page}: {f} {n}")
+    f, n = run("A.1", "242")
+    must(not f and n, f"case 'list-note': an unwritten chapter's entry gave {f} {n}")
+    must(number_section("5.7") == "Chapter V" and number_section("A.1") == "Appendix A",
+         "case 'list-number-section'")
+    for case, needle, res in (
+            ("list-page", "is not a printed page", run("3.1", "999")),
+            ("list-section", "is in Chapter IV, but TABLE 3.1 belongs to Chapter III",
+             run("3.1", "97")),
+            ("list-crop", "but its crop is on p. 97", run("4.4", "96", written=())),
+            ("list-caption-page", "but its caption is on p. 61",
+             run("3.1", "60", captions={("TABLE", "3.1"): [("thesis/03-x.md", "61")]})),
+            ("list-caption-missing", "no TABLE 3.1 caption", run("3.1", "60", captions={})),
+            ("list-unverified", "entries not cross-checked", run("A.1", "242", complete=True)),
+            ("list-front-matter", "outside the front matter", run("3.1", "60",
+                                                                  section="Chapter I"))):
+        must([x for x in res[0] if needle in x], f"case '{case}' was accepted: {res}")
+    # A figure is matched to a FIG. caption, never to a TABLE caption with its number.
+    f, _ = run("3.1", "60", kind="FIG.")
+    must([x for x in f if "no FIG. 3.1 caption" in x], f"case 'list-kind' was accepted: {f}")
+
+
 def self_check():
     """Each fail-closed case must produce its FAIL. Deleting a `# guard:` line, or making its
     condition never true, makes a case here fail."""
@@ -803,6 +968,7 @@ def self_check():
     for g, w in zip(got, want):
         must(g.startswith(w), f"case 'diagram-line': {g!r} does not start {w!r}")
 
+    list_cases(must)
     with tempfile.TemporaryDirectory() as d:
         base = Path(d) / "base"
         tree = build_tree(base)
@@ -961,6 +1127,17 @@ def self_check():
         case(lambda t: (table_tree(t), put("thesis/readings/tables/table-9-9.json", "{}")(t)),
              "table-9-9.json [coverage]")
         case(lambda t: table_tree(t, "0.229"), "TABLE 1.1 [cell row 3, column 4]")
+        # Lists of tables and figures (SE-32): a list table in its section is not an orphan
+        # table, but a list belongs in the front matter; without its section it is a table no
+        # caption claims.
+        lot = ("can be performed here.\n\n## LIST OF TABLES\n\n| NUMBER | DESCRIPTION | PAGE |\n"
+               "|---|---|---|\n| 1.1 | Small | 2 |\n")
+        case(edit_file(ch, "can be performed here.\n", lot), "[list] a list of tables or figures "
+             "outside the front matter")
+        case(edit_file(ch, "can be performed here.\n", lot), None,
+             absent="a pipe table no TABLE caption claims")
+        case(edit_file(ch, "can be performed here.\n", lot.replace("## LIST OF TABLES\n\n", "")),
+             "a pipe table no TABLE caption claims")
         # Content no check reads.
         case(edit_file(ch, "here.", "here.\n\n```\nCALL PANEL\n```\n"), "[content] a code block")
         # Raw HTML, by CommonMark's shapes. (text put after "here", must it fail, where the

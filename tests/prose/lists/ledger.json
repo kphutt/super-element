@@ -1,0 +1,115 @@
+{
+ "settled": [
+  {
+   "page": "viii",
+   "master": "95",
+   "reading": "95,",
+   "before": "verplate",
+   "after": "4.3Modes",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop bca2207be1e1455c read '95'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "viii",
+   "master": "differentpanel",
+   "reading": "aiffer-entpanei",
+   "before": "plateand",
+   "after": "elements",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop db0ce22120dfae2c read 'differ- / ent panel'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "viii",
+   "master": "",
+   "reading": "0",
+   "before": "eplate98",
+   "after": "4.6Frequ",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e850c39e978a5333 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "viii",
+   "master": "4.8",
+   "reading": "FO48",
+   "before": "rwall101",
+   "after": "Modeshap",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 44af64d3b6ad56a1 read ' / 4.8'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "ix",
+   "master": "horizontal",
+   "reading": ".horizontal",
+   "before": "Forcesin",
+   "after": "jointsdu",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 035543418cda1050 read 'horizontal'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "ix",
+   "master": "differentconnector",
+   "reading": "different_connector",
+   "before": "cloadfor",
+   "after": "shearsti",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop dd7b9fd406c29aa6 read 'different connector'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "viii",
+   "master": "",
+   "reading": "!!",
+   "before": "reedom63",
+   "after": "3.5Dynam",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the 300 DPI region right of rows 3.4 and 3.5 shows two thin hand-drawn vertical strokes, off the typed lines",
+   "reason": "the scan supports the master: a pen stroke in the right margin between the page numbers 63 and 64, not a typed character"
+  },
+  {
+   "page": "viii",
+   "master": "shapes-cantilever",
+   "reading": "shapescantilever",
+   "before": "izedmode",
+   "after": "plate954",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the 300 DPI region of row 4.2 shows \"Comparison of normalized mode shapes -\" with a typed hyphen at the end of the line",
+   "reason": "the scan supports the master: the typed hyphen after \"shapes\" that the second reading missed"
+  },
+  {
+   "page": "viii",
+   "master": "964.4Frequencies",
+   "reading": "96Frequencies",
+   "before": "verplate",
+   "after": "andmodes",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the 300 DPI region of rows 4.3 and 4.4 shows the number 4.4 typed in the NUMBER column",
+   "reason": "the scan supports the master: the entry number 4.4 that the second reading missed"
+  },
+  {
+   "page": "ix",
+   "master": "muv",
+   "reading": "μ",
+   "before": "nfactors",
+   "after": "alongstr",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the 300 DPI region of row 5.7 shows mu with a typed subscript v below the line box the judge crop was cut to",
+   "reason": "the scan supports the master: the subscript v under the mu that the second reading missed and the judge crop cut off"
+  }
+ ],
+ "kept": []
+}
