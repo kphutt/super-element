@@ -14,7 +14,7 @@ foundation**; a modern code port and demo apps are downstream of it.
 source/      the original scanned thesis PDF (ground-truth source; not committed, run `python tools/fetch_scan.py` first)
 thesis/      the digitized thesis — one Markdown file per chapter (the master)
 figures/     ground-truth PNG crops of figures and tables (verification)
-elements/    structured finite-element models — JSON (source of truth) + generated SVG + preview
+elements/    structured finite-element models — JSON + SVG + preview, all generated from the models in tools/digitize.py
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
 docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
 tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops)
@@ -48,8 +48,10 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   crop, and every table crop on a page needs its caption and pipe table there.
 - **Ground truth is sacred:** every figure/table keeps its PNG crop; each digitized model
   carries `verified: false` until checked against that crop.
-- **Derived artifacts regenerate from source:** `elements/*.svg` and `*.preview.png` are
-  generated from `*.json` by `tools/digitize.py` — never hand-edit the generated files.
+- **Derived artifacts regenerate from source:** the models (`MODELS` in `tools/digitize.py`)
+  are the source; `elements/*.json`, `*.svg` and `*.preview.png` are generated from them by
+  running `python tools/digitize.py`. Never hand-edit a generated file: `python
+  tools/measure.py --check` fails one that no longer matches its model.
 - **The checks must pass, locally and in CI.** They are this repo's mechanical gate — see below.
   So must `python tools/validate.py`, which needs the scan and runs on every chapter PR.
 - The runtime/port language is not chosen yet; add the language-appropriate checks to

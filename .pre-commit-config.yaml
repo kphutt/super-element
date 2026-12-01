@@ -59,7 +59,8 @@ repos:
   # paths before it applies a filter, so deleting or renaming a file a self-test reads would
   # skip the hook and pass. They need no scan or PDF. What each reads (checked with an audit
   # hook on file opens):
-  #   measure.py             nothing outside the script (synthetic inputs only).
+  #   measure.py             tools/measure.py and tools/digitize.py (one real model; otherwise
+  #                          synthetic inputs).
   #   validate_prose.py      tools/validate_prose.py, tools/ocr_ab.py, tools/measure.py (as text,
   #                          for its CROPS and SKETCHES literals) and the five reference
   #                          pages under docs/design/thesis-digitization/ocr-ab/reference/. Its
