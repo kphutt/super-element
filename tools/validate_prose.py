@@ -30,7 +30,10 @@ punctuation all count. Tables and figures are left out of both sides too (mask_p
 table's caption line and pipe-table lines, and an image link, from the master; from the
 reading, every word whose box lies wholly inside that crop's region on the page, pinned by
 tools/measure.py's CROPS. A figure's caption stays prose on both sides. A table or figure whose
-crop is unknown or on another page fails (`region`). The master is aligned with the RapidOCR reading by edit distance; a
+crop is unknown or on another page fails (`region`). A list of tables or figures in the front
+matter (list_sections()) is prose: only its pipes and delimiter row are left out of the master,
+and its leader dots out of the reading; a list table outside a `LIST OF TABLES` or `LIST OF
+FIGURES` section, or anything else inside one, fails (`list`). The master is aligned with the RapidOCR reading by edit distance; a
 hyphen that ends a reading line inside a word may be dropped for free, since the master joins
 a broken word. Every run of disagreeing characters is widened to the whole words of the
 reading around it, and each such window is one FAIL line, unless the ledger settles it:
@@ -42,7 +45,7 @@ master lacks), `extra` (the master has text the reading lacks), `line` (a readin
 LINE_MIN or more characters is mostly missing from the master: a skipped line), `count` (the
 page's character counts differ by more than COUNT_BAND, with each settled window counted as
 the master has it), `kept` (a typo the ledger keeps on purpose is no longer in the master),
-and `page`/`marker`/`reading`/`ledger`/`region` for the fail-closed structure checks.
+and `page`/`marker`/`reading`/`ledger`/`region`/`list` for the fail-closed structure checks.
 
 The ledger (one JSON file per chapter) holds `settled` entries, each pinning the master text,
 the reading's text and MASTER_CONTEXT characters of master context on each side, so a later
@@ -101,9 +104,34 @@ KINDS = {"numbered", "rotated_listing", "cover", "divider"}
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 # A table's caption paragraph and its pipe-table lines (tools/validate_tables.py checks both),
 # and an image link, whose alt text may hold one level of brackets ("Ref. [41]").
-TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+([0-9]+\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+
+
+def table_crop(number):
+    """The crop name for TABLE <number>: table-4-4, or table-a-1 for an appendix's TABLE A.1."""
+    return "table-" + number.lower().replace(".", "-")
+
+
 PIPE_LINE = re.compile(r"(?m)^[ \t]*\|.*$")
 IMAGE = re.compile(r"!\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)\s]+)[^)]*\)")
+# The front matter's lists of tables and figures (SE-32). A list section starts at a heading
+# that is exactly `LIST OF TABLES` or `LIST OF FIGURES` and runs to the next heading or the next
+# unnumbered page's marker. On each page it holds one pipe table, headed as printed
+# (LIST_HEADER: NUMBER for tables, FIGURE for figures, then DESCRIPTION and PAGE), one row per entry: its number (3.1,
+# A.1), its description and its page. The cells are prose, compared with the scan; the pipes and
+# the delimiter row print nothing. No row starts with `TABLE`, so no caption rule sees it, and
+# tools/validate.py checks each entry's number and page against the captions and page map.
+LIST_HEADING = re.compile(r"(?m)^[ \t]*#{1,6}[ \t]+LIST OF (TABLES|FIGURES)[ \t]*$")
+HEADING = re.compile(r"(?m)^[ \t]*#{1,6}[ \t]")
+UNNUMBERED_MARKER = re.compile(r"<!-- page idx ")
+LIST_NUMBER = re.compile(r"(?:[1-9][0-9]*|[A-Z])\.[1-9][0-9]*")
+LIST_PAGE = re.compile(r"[1-9][0-9]*")
+LIST_DELIMITER = re.compile(r":?-{3,}:?")
+LEADER = re.compile(r"[.·]+")
+LIST_KIND = {"TABLES": "TABLE", "FIGURES": "FIG."}
+# Each list's header row, as the scan prints it (pp. viii, ix and x).
+LIST_HEADER = {"TABLE": ["NUMBER", "DESCRIPTION", "PAGE"],
+               "FIG.": ["FIGURE", "DESCRIPTION", "PAGE"]}
 
 _spec = importlib.util.spec_from_file_location("ocr_ab", ROOT / "tools" / "ocr_ab.py")
 ocr_ab = importlib.util.module_from_spec(_spec)
@@ -229,7 +257,7 @@ def _inside(box, region):
             and box[3] <= region[4])
 
 
-def mask_page(page_text, reading, regions=None):
+def mask_page(page_text, reading, regions=None, lists=()):
     """(page text, reading, [problem]) with every table and figure left out of both sides.
 
     The master: a table's caption line and its pipe-table lines (tools/validate_tables.py
@@ -242,8 +270,8 @@ def mask_page(page_text, reading, regions=None):
     is a problem and nothing of it is left out, so the page fails rather than passes. So is an
     image link to a table's crop (a table is left out only by its caption and pipe table), and
     a table crop on this scan page that no TABLE caption with its pipe table here claims.
+    lists: the (start, end) of each list table on this page, from list_sections().
     """
-    pipes = list(PIPE_LINE.finditer(page_text))
     images = list(IMAGE.finditer(page_text))
     regions = crop_regions() if regions is None else regions
     blank, problems, tables, figures = list(page_text), [], [], []
@@ -262,12 +290,15 @@ def mask_page(page_text, reading, regions=None):
                                    f"page ({reading['pdf_index']})"))
             return None
         return crop
-    blocks = []
-    for m in pipes:
-        if blocks and not page_text[blocks[-1][1]:m.start()].strip():
-            blocks[-1][1] = m.end()
-        else:
-            blocks.append([m.start(), m.end()])
+    # A list of tables or figures (list_sections()) is prose, not a table: only its pipes and
+    # its delimiter row are left out, and its cells are compared like any other text.
+    blocks = [[a, b] for a, b in pipe_blocks(page_text) if (a, b) not in lists]
+    for a, b in lists:  # guard: list-prose
+        for k, line in enumerate(re.finditer(r"[^\n]+", page_text[a:b])):
+            if k == 1:
+                cut(a + line.start(), a + line.end())
+        for m in re.finditer(r"\|", page_text[a:b]):
+            cut(a + m.start(), a + m.end())
     caps = list(TABLE_CAPTION.finditer(page_text))
     for a, b in blocks:
         # Its caption is the last one above it with no other table in between, as
@@ -281,7 +312,7 @@ def mask_page(page_text, reading, regions=None):
                                              "it out of the reading"))
             continue
         number = cap.group(2)
-        crop = region("table-" + number.replace(".", "-"), f"TABLE {number}")
+        crop = region(table_crop(number), f"TABLE {number}")
         if crop is None:
             continue
         cut(cap.start(), cap.end())  # guard: table-master
@@ -307,7 +338,7 @@ def mask_page(page_text, reading, regions=None):
     for name, crop in sorted(regions["crops"].items()):
         if (name.startswith("table-") and crop[0] == reading["pdf_index"]
                 and crop not in tables):  # guard: table-unclaimed
-            number = name[len("table-"):].replace("-", ".")
+            number = name[len("table-"):].replace("-", ".").upper()
             problems.append((name, f"the scan page holds the crop {name}, but no TABLE {number} "
                                    "caption with its pipe table on this page claims it"))
     tops = []
@@ -322,12 +353,31 @@ def mask_page(page_text, reading, regions=None):
             return True
         return any(_inside(box, crop) and (box[1] + box[3]) / 2 < top  # guard: figure-caption
                    for crop, top in tops)
+    # A list's leader, the dots typed between an entry and its page number, is layout: the list
+    # markup leaves it out, so on a page with a list it is left out of the reading too. Only
+    # dots go: a word of nothing but dots, and the dots that end the word before a line's last
+    # word when that word is a page number. Dots typed into the master still fail. The cost: a
+    # period the scan prints at the end of a description, right before the page number (`etc.`,
+    # `Ref.`), is dropped from the reading too, so a master that leaves it out is not caught.
+    leaders = set()
+    if lists:
+        for li, line in enumerate(reading["lines"]):
+            flat = [(si, wi, w[0]) for si, sg in enumerate(line) for wi, w in enumerate(sg["words"])]
+            for k, (si, wi, word) in enumerate(flat):
+                if LEADER.fullmatch(word):  # guard: list-leader
+                    leaders.add((li, si, wi, ""))
+                elif (k == len(flat) - 2 and LIST_PAGE.fullmatch(flat[-1][2])
+                      and re.search(r"\w\.+$", word)):
+                    leaders.add((li, si, wi, word.rstrip(".")))
     lines, changed = [], False
-    for line in reading["lines"]:
+    for li, line in enumerate(reading["lines"]):
         segs = []
-        for sg in line:
-            kept = [w for w in sg["words"] if not drop(w[1])]
-            if len(kept) == len(sg["words"]):
+        for si, sg in enumerate(line):
+            cut_to = {wi: new for l2, s2, wi, new in leaders if (l2, s2) == (li, si)}
+            kept = [[cut_to[wi], w[1]] if wi in cut_to else w
+                    for wi, w in enumerate(sg["words"]) if not drop(w[1])]
+            kept = [w for w in kept if w[0]]
+            if len(kept) == len(sg["words"]) and not cut_to:
                 segs.append(sg)
                 continue
             changed = True
@@ -338,6 +388,113 @@ def mask_page(page_text, reading, regions=None):
         if segs:
             lines.append(segs)
     return "".join(blank), ({**reading, "lines": lines} if changed else reading), problems
+
+
+# ----------------------------------------------------------------------------
+# Lists of tables and figures (SE-32)
+# ----------------------------------------------------------------------------
+def pipe_blocks(text):
+    """[[start, end]] of each run of pipe-table lines with only blank lines between them."""
+    blocks = []
+    for m in PIPE_LINE.finditer(text):
+        if blocks and not text[blocks[-1][1]:m.start()].strip():
+            blocks[-1][1] = m.end()
+        else:
+            blocks.append([m.start(), m.end()])
+    return blocks
+
+
+def _cells(line):
+    """The cells of one pipe-table line, or None when it is not `| a | b | c |`."""
+    line = line.strip()
+    if len(line) < 2 or not (line.startswith("|") and line.endswith("|")):
+        return None
+    return [c.strip() for c in line[1:-1].split("|")]
+
+
+def _list_shaped(header):
+    return header is not None and len(header) == 3 and header[0] != "" and header[1:] == [
+        "DESCRIPTION", "PAGE"]
+
+
+def list_sections(text):
+    """The lists of tables and figures in a chapter file: (entries, spans, [Fail]).
+
+    entries: [{"kind": "TABLE" or "FIG.", "number", "page", "where", "line"}], one per row;
+    where is the page marker's label. spans: [(start, end)] of each list table, which the table
+    rules leave alone and the prose check reads as prose. Fails closed: a list-shaped table
+    outside a list section, any other text or table inside one, a malformed row and a number
+    listed twice each fail (type `list`).
+    """
+    fails, entries, spans = [], [], []
+    marked = COMMENT.sub(lambda m: m.group(0) if MARKER.fullmatch(m.group(0))
+                         else " " * len(m.group(0)), text)
+
+    def fail(offset, detail):
+        fails.append(Fail(page=_page_at(text, offset), type="list", line=_line(text, offset),
+                          detail=detail))
+    sections = []
+    for m in LIST_HEADING.finditer(text):
+        ends = [h.start() for h in HEADING.finditer(text, m.end())][:1]
+        ends += [u.start() for u in UNNUMBERED_MARKER.finditer(marked, m.end())][:1]
+        sections.append((m.end(), min(ends + [len(text)]), LIST_KIND[m.group(1)]))
+    blocks = pipe_blocks(text)
+    for a, b in blocks:
+        lines = [x for x in text[a:b].splitlines() if x.strip()]
+        rows = [_cells(x) for x in lines]
+        home = [s for s in sections if s[0] <= a and b <= s[1]]
+        if not home:
+            if rows and _list_shaped(rows[0]):  # guard: list-outside
+                fail(a, "a list table (… | DESCRIPTION | PAGE) outside a LIST OF TABLES or "
+                        "LIST OF FIGURES section")
+            continue
+        kind = home[0][2]
+        if rows[0] != LIST_HEADER[kind]:  # guard: list-header
+            want = " | ".join(LIST_HEADER[kind])
+            fail(a, f"a pipe table in a {'figure' if kind == 'FIG.' else 'table'} list must be "
+                    f"headed as printed, | {want} |, not {lines[0].strip()!r}")
+            continue
+        spans.append((a, b))
+        if len(rows) < 2 or rows[1] is None or len(rows[1]) != 3 or not all(
+                LIST_DELIMITER.fullmatch(c) for c in rows[1]):  # guard: list-delimiter
+            fail(a, "a list table's second line must be its delimiter row |---|---|---|")
+        nonblank = [(a + lm.start(), lm.group(0)) for lm in re.finditer(r"[^\n]+", text[a:b])
+                    if lm.group(0).strip()]
+        for at, raw in nonblank[2:]:
+            row = _cells(raw)
+            if (row is None or len(row) != 3 or not LIST_NUMBER.fullmatch(row[0]) or not row[1]
+                    or not LIST_PAGE.fullmatch(row[2])):  # guard: list-row
+                fail(at, f"a list row must be | number (3.1, A.1) | description | page |, not "
+                         f"{raw.strip()!r}")
+                continue
+            entries.append({"kind": kind, "number": row[0], "page": row[2],
+                            "where": _page_at(text, at), "line": _line(text, at)})
+    for s0, s1, kind in sections:
+        rest = list(marked[s0:s1])
+        for a, b in spans + [(m.start(), m.end()) for m in MARKER.finditer(marked)]:
+            lo, hi = max(a, s0), min(b, s1)
+            if lo < hi:
+                rest[lo - s0:hi - s0] = " " * (hi - lo)
+        stray = re.search(r"\S", "".join(rest))
+        if stray:  # guard: list-stray
+            fail(s0 + stray.start(), "text in a list section outside its list table: every "
+                                     "entry is a row of the table")
+    seen = set()
+    for e in entries:
+        key = (e["kind"], e["number"])
+        if key in seen:  # guard: list-twice
+            fails.append(Fail(page=e["where"], type="list", line=e["line"],
+                              detail=f"{e['kind']} {e['number']} is listed twice"))
+        seen.add(key)
+    return entries, spans, fails
+
+
+def _page_at(text, offset):
+    """The label of the last page marker before offset, or '-'."""
+    label = "-"
+    for m in MARKER.finditer(text, 0, offset):
+        label = m.group(1)
+    return label
 
 
 # ----------------------------------------------------------------------------
@@ -717,6 +874,8 @@ def check_text(text, expected, readings, ledger, regions=None):
     fails, notes = [], []
     pages, f = parse_pages(text)
     fails += f
+    _, list_spans, f = list_sections(text)
+    fails += f
     for label in expected:
         if label not in pages:  # guard: page-missing
             fails.append(Fail(page=label, type="page", line=1,
@@ -743,7 +902,8 @@ def check_text(text, expected, readings, ledger, regions=None):
             fails.append(Fail(page=label, type="reading", line=_line(text, a),
                               detail="no second reading for this page"))
             continue
-        page_text, reading, problems = mask_page(text[a:b], reading, regions)
+        lists = tuple((s0 - a, s1 - a) for s0, s1 in list_spans if a <= s0 and s1 <= b)
+        page_text, reading, problems = mask_page(text[a:b], reading, regions, lists)
         for what, detail in problems:
             fails.append(Fail(page=label, type="region", line=_line(text, a), detail=detail))
         key = (page_text, json.dumps(reading, sort_keys=True))
@@ -803,7 +963,7 @@ def _words_text(reading, words):
 
 
 def format_fail(label, f):
-    if f["type"] in ("marker", "page", "reading", "count", "ledger", "region"):
+    if f["type"] in ("marker", "page", "reading", "count", "ledger", "region", "list"):
         return f"FAIL {label} p. {f['page']} line {f.get('line', '-')} [{f['type']}] {f['detail']}"
     if f["type"] == "kept":
         return (f"FAIL {label} p. {f['page']} [prose kept] master no longer has "
@@ -891,6 +1051,17 @@ def region_master():
     return reference_master(REGION_FIXTURES, REGION_PAGES)
 
 
+# The real list of tables (SE-32): printed pp. viii and ix, transcribed as printed in the list
+# markup (list_sections()), with their RapidOCR readings, judge readings, ledger and planted
+# errors in tests/prose/lists/.
+LIST_FIXTURES = FIXTURES / "lists"
+LIST_PAGES = ["viii", "ix"]
+
+
+def list_master():
+    return reference_master(LIST_FIXTURES, LIST_PAGES)
+
+
 def resolve(args):
     """(label, text, expected pages, readings dir, ledger path, judge path) for a command."""
     if args.reference:
@@ -921,8 +1092,10 @@ def _box(quad):
     return [int(round(min(xs))), int(round(min(ys))), int(round(max(xs))), int(round(max(ys)))]
 
 
-def read_page(engine, png_path, height):
-    """RapidOCR on one page image: lines of segments, each with its word boxes."""
+def read_page(engine, png_path, height, roman=False):
+    """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
+    prints a lower-case roman page number (the front matter), so a top line that reads as one
+    is dropped as the page number; on any other page such a line (`x`, `ii`) is text."""
     result = engine(str(png_path), return_word_box=True)
     segs, dropped = [], []
     for quad, text, score, words in zip(result.boxes, result.txts, result.scores,
@@ -955,7 +1128,9 @@ def read_page(engine, png_path, height):
     for line in lines:
         line.sort(key=lambda s: s["box"][0])
         text = " ".join(s["text"] for s in line)
-        if line[0]["box"][1] < 0.1 * height and re.fullmatch(r"[\d\s]+", text):
+        # The printed page number: arabic, or a lower-case roman numeral on a front-matter page.
+        number = r"[\d\s]+|[ivxlc]+" if roman else r"[\d\s]+"
+        if line[0]["box"][1] < 0.1 * height and re.fullmatch(number, text):  # guard: roman-body
             dropped += [{**s, "why": "page number"} for s in line]
             continue
         kept.append(line)
@@ -990,7 +1165,8 @@ def cmd_read(args):
         for label in labels:
             pix = doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
             pix.save(tmp)
-            lines, dropped = read_page(engine, tmp, pix.height)
+            lines, dropped = read_page(engine, tmp, pix.height,
+                                       roman=bool(re.fullmatch(r"[ivxlc]+", label)))
             out = {"page": label, "pdf_index": index[label], "dpi": DPI,
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
@@ -1260,6 +1436,8 @@ def cmd_fixtures(args):
     status |= region_fixtures()
     print("\n## Unnumbered divider pages (SE-31)")
     status |= divider_fixtures()
+    print("\n## The list of tables (SE-32)")
+    status |= list_fixtures()
     print("\nfixtures " + ("passed" if status == 0 else "FAILED"))
     return status
 
@@ -1321,6 +1499,28 @@ def divider_fixtures():
     return status
 
 
+def list_fixtures():
+    """pp. viii and ix must pass with their ledger, and every planted error must fail."""
+    text = list_master()
+    readings = load_readings(LIST_FIXTURES / "rapidocr", LIST_PAGES)
+    ledger, bad = load_ledger(LIST_FIXTURES / "ledger.json")
+    status = 1 if bad else 0
+    clean = check_text(text, LIST_PAGES, readings, ledger)
+    if report("list of tables", clean) or clean["notes"]:
+        status = 1
+    print("| Plant | Page | What was planted | Flagged | First FAIL line |")
+    print("|---|---|---|---|---|")
+    for plant, planted, _ in apply_plants(text, LIST_FIXTURES / "plants.json"):
+        res = check_text(planted, LIST_PAGES, readings, ledger)
+        if not res["fails"]:
+            status = 1
+        shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
+        line = format_fail("list of tables", shown[0]) if shown else "-"
+        print(f"| {plant['id']} | {plant['page']} | {plant['note']} | "
+              f"{'yes' if res['fails'] else 'NO'} | `{line}` |")
+    return status
+
+
 # ----------------------------------------------------------------------------
 # Self-test: every guard on synthetic inputs, no scan and no committed reading needed
 # ----------------------------------------------------------------------------
@@ -1348,6 +1548,19 @@ def self_check():
     """
     import contextlib
     import io
+    from types import SimpleNamespace
+
+    # read_page: a top line reading as a roman numeral is the page number only on a roman page.
+    def stub(_path, return_word_box=True):
+        quad = [[100, 10], [120, 10], [120, 30], [100, 30]]
+        return SimpleNamespace(boxes=[quad], txts=["x"], scores=[0.99],
+                               word_results=[[("x", 0.99, quad)]])
+    _, dropped = read_page(stub, "p.png", 1000, roman=False)
+    if dropped:
+        sys.exit(f"self-check: case 'roman-body': a body page dropped {dropped}")
+    _, dropped = read_page(stub, "p.png", 1000, roman=True)
+    if [d["why"] for d in dropped] != ["page number"]:
+        sys.exit(f"self-check: case 'roman-front': a roman page kept its number: {dropped}")
     lines1 = ["The purpose of this study is the develop-", "ment of a versatile procedure",
               "for rectangular structural patterns which", "includes a generation of mass."]
     lines2 = ["Thus a more economical analysis can be", "performed for [K22] here."]
@@ -1514,6 +1727,7 @@ def self_check():
             sys.exit(f"self-check: case '{case}' was {'accepted' if must_fail else 'flagged'}"
                      f" ({[(f['type'], f.get('reading')) for f in found]})")
     region_cases()
+    list_cases()
     # exit: a FAIL exits 1, a clean result 0.
     for res, want in ((check_text(broken, ["1", "2"], readings, empty), 1), (clean, 0)):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -1618,6 +1832,72 @@ def region_cases():
                         "evidence": "t", "reason": "t"}], "kept": []}
     if check_text(page, ["4"], {"4": boxed_reading(specks)}, led, REGIONS)["fails"]:
         sys.exit("self-check: case 'count-settled': settled specks still failed the count")
+
+
+# A synthetic list of tables (SE-32): its heading, its table, and a reading with leader dots,
+# both as words of their own and on the end of the word before a page number.
+LIST_MASTER_SYN = ("## LIST OF TABLES\n\n| NUMBER | DESCRIPTION | PAGE |\n|---|---|---|\n"
+                   "| 3.1 | Growth patterns | 60 |\n| 3.2 | Level One elements | 61 |\n")
+LIST_ROWS = [("LIST OF TABLES", [600, 100, 1020, 140]),
+             ("NUMBER DESCRIPTION PAGE", [150, 200, 1950, 240]),
+             ("3.1 Growth patterns . . . . 60", [150, 300, 1950, 340]),
+             ("3.2 Level One elements.... 61", [150, 400, 1950, 440])]
+NO_REGIONS = {"crops": {}, "models": {}}
+
+
+def list_cases():
+    """A list of tables is prose, not a table, and only inside its section (SE-32)."""
+    empty = {"settled": [], "kept": []}
+    divider = synthetic_reading(["CHAPTER I"])
+
+    def run(master=LIST_MASTER_SYN, after=""):
+        pages = ["viii"] + (["idx 9"] if after else [])
+        readings = {"viii": boxed_reading(LIST_ROWS), "idx 9": divider}
+        return check_text(f"<!-- page viii -->\n\n{master}" + after, pages, readings, empty,
+                          NO_REGIONS)
+
+    def edit(old, new):
+        if LIST_MASTER_SYN.count(old) != 1:
+            sys.exit(f"self-check: bad list case text {old!r}")
+        return LIST_MASTER_SYN.replace(old, new)
+    # list-prose and list-leader: the list is compared as prose, pipes and leader dots aside.
+    clean = run()
+    if clean["fails"] or clean["windows"]:
+        sys.exit(f"self-check: case 'list-clean' failed: {clean['fails'] or clean['windows']}")
+    entries, spans, _ = list_sections(LIST_MASTER_SYN)
+    if [(e["kind"], e["number"], e["page"]) for e in entries] != [("TABLE", "3.1", "60"),
+                                                                  ("TABLE", "3.2", "61")]:
+        sys.exit(f"self-check: case 'list-entries' read {entries}")
+    # The section ends at the next unnumbered page's marker: a divider after it is not stray.
+    if run(after="<!-- page idx 9 -->\n\nCHAPTER I\n")["fails"]:
+        sys.exit("self-check: case 'list-end' read the next divider as part of the list")
+    cases = [  # (case, the result): each must fail with a `list` FAIL
+        ("list-outside", run(edit("## LIST OF TABLES", "LIST OF TABLES"))),
+        ("list-header", run(edit("| NUMBER |", "| NO. |").replace("DESCRIPTION", "TITLE"))),
+        # The header is exactly the printed one for its list: NUMBER for tables, FIGURE for
+        # figures; any other first cell fails, even with DESCRIPTION and PAGE after it.
+        ("list-header-no", run(edit("| NUMBER |", "| NO. |"))),
+        ("list-header-x", run(edit("| NUMBER |", "| x |"))),
+        ("list-header-figures", run(edit("LIST OF TABLES", "LIST OF FIGURES"))),
+        ("list-header-tables", run(edit("| NUMBER |", "| FIGURE |"))),
+        ("list-delimiter", run(edit("|---|---|---|", "|---|---|"))),
+        ("list-row", run(edit("| 3.1 |", "| TABLE 3.1 |"))),
+        ("list-row-page", run(edit("| 60 |", "| lx |"))),
+        ("list-stray", run(LIST_MASTER_SYN + "\n3.3 Joint forces 62\n")),
+        ("list-twice", run(edit("| 3.2 |", "| 3.1 |"))),
+        # A real caption and table typed into a list section is not a list entry: it fails.
+        ("list-caption", run(LIST_MASTER_SYN + "\nTABLE 3.3  JOINTS\n\n| a | b |\n|---|---|\n")),
+    ]
+    for case, res in cases:
+        types = {f["type"] for f in res["fails"]}
+        if "list" not in types:
+            sys.exit(f"self-check: case '{case}' did not fail as a list: {types or 'no FAIL'}")
+        if types - {"list", "region", "changed", "extra", "missing", "line", "count"}:
+            sys.exit(f"self-check: case '{case}' tripped another guard too: {types}")
+    # Leader dots typed into the master still fail: only the reading's leader is left out.
+    dots = {f["type"] for f in run(edit("| Growth patterns |", "| Growth patterns . . |"))["fails"]}
+    if "extra" not in dots:
+        sys.exit(f"self-check: case 'list-leader-master' was accepted: {dots}")
 
 
 def load_ledger_data(data):

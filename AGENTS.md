@@ -46,6 +46,15 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   crop's place on the page from `CROPS` in `tools/measure.py`, so a table or figure needs its
   crop there, on the same page as its marker. A table is never shown by an image link to its
   crop, and every table crop on a page needs its caption and pipe table there.
+- **Lists of tables and figures (front matter only):** a heading `## LIST OF TABLES` or
+  `## LIST OF FIGURES`, then on each page one pipe table headed exactly as printed (`| NUMBER |
+  DESCRIPTION | PAGE |` for tables, `| FIGURE | DESCRIPTION | PAGE |` for figures), one row per entry: `| 3.4 | Coupling in Level Four
+  ... | 63 |`, the description joined into one cell, a broken word joined, no leader dots. The
+  section runs to the next heading or `<!-- page idx N -->` marker and holds nothing else. No
+  row starts with `TABLE` or `FIG.`, so the caption rules never see it. The prose check compares
+  the cells with the scan, and `tools/validate.py` checks each entry's number and page against
+  the page map, the crops and the real captions. A list table outside such a section, text in
+  the section outside its table, a malformed row or a number listed twice fails.
 - **Ground truth is sacred:** every figure/table keeps its PNG crop; each digitized model
   carries `verified: false` until checked against that crop.
 - **Derived artifacts regenerate from source:** the models (`MODELS` in `tools/digitize.py`)

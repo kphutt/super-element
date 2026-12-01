@@ -601,6 +601,7 @@ Then, for every chapter file that exists:
 | Equations | `validate_equations.py`'s check, every time, so a cross-reference is checked even in a file with no formula; the index of equations is built from every other checked chapter file | a file with a formula but no `thesis/readings/equations.json` or no ledger `thesis/ledger/<file>.equations.json` |
 | Tables | `validate_tables.py`'s check for each "TABLE n.n" caption, against `thesis/readings/tables/table-n-n.json` | no crop `figures/table-n-n.png`, no reading, no ledger `thesis/ledger/<file>.tables.json`, a caption used twice, a pipe table no caption claims |
 | Content | nothing reads it yet | a code block, raw HTML, an image link to a file not under `figures/` or `elements/` |
+| Lists of tables and figures | each entry's number and page against the page map, the crops in `tools/measure.py` `CROPS` and every checked file's captions ([SE-32](#proof-for-se-32-the-lists-of-tables-and-figures)) | a page that is not printed, a page outside the section the number names, a page other than the crop's or caption's, no caption in a checked chapter, a list outside the front matter; an entry whose chapter is not written yet is a NOTE, and a FAIL under `--complete` |
 
 Raw HTML has the shapes of [CommonMark 0.31 §6.6](https://spec.commonmark.org/0.31.2/#raw-html):
 an open tag (`<`, an ASCII letter, then letters, digits or `-`, then whitespace, `/` or `>`), a
@@ -659,6 +660,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 | Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |
 | Prose, with a table or figure | pp. 68 and 97 (`prose-regions`, added by SE-30) | 0 | 6 (`tests/prose/regions/plants.json`) | 1 |
 | Prose, unnumbered dividers | PDF indexes 3 and 20 (`prose-dividers`, added by SE-31) | 0 | 4 (`tests/prose/dividers/plants.json`) | 1 |
+| Prose and lists, the list of tables | pp. viii and ix (`prose-lists`, added by SE-32) | 0 | 9 (`tests/prose/lists/plants.json`) | 1 |
 
 Phase 2's two known limits, X1 and X2, exit 0 as before (X1 is caught by the equation check,
 plant I1). One case at a time, with its own exit code:
@@ -890,6 +892,104 @@ for numbered pages; and the unknown-kind check. Each time a self-test failed: 7 
 version also skipped the printed-number check for an unnumbered label; the mutation check showed
 that skip could never matter, so it was removed.
 
+## Proof for SE-32: the lists of tables and figures
+
+The front matter lists the thesis's tables (pp. viii and ix) and figures (pp. x to xv) in
+three columns: the number, the description and the page, with leader dots between. Before this
+rule nothing said how to write them. Written one entry per line as "TABLE 3.1 ... 60", each
+line would be read as a table caption with no table; written any other way, nothing would
+check the page numbers.
+
+**The rule.** A heading that is exactly `LIST OF TABLES` or `LIST OF FIGURES` opens a list
+section, which runs to the next heading or the next `<!-- page idx N -->` marker. On each page
+it holds one pipe table, headed exactly as printed (`| NUMBER | DESCRIPTION | PAGE |` for tables, as on pp. viii
+and ix; `| FIGURE | DESCRIPTION | PAGE |` for figures, as on p. x), with one row per entry: `| 3.4 | Coupling in Level Four (Example 2) numbering of
+degrees of freedom | 63 |`. The description is joined into one cell, a word broken at a line
+end is joined, and the leader dots are left out. The scan prints no "TABLE" on an entry, and a
+row starts with `|`, so neither caption rule (`TABLE n.n` for tables, `FIG. n.n` for figures)
+can see one. A real caption keeps its meaning everywhere: the caption rules did not change.
+
+**What is checked.**
+
+- *The text, against the scan.* The prose check reads a list table as prose: only its pipes
+  and its delimiter row are left out of the master, and only the leader out of the reading (a
+  reading word of nothing but dots, and the dots ending the word before a line's last word
+  when that word is a page number). Dots typed into the master still fail (self-test
+  `list-leader-master`, plant LT7). The cost: a period the scan prints at the end of a
+  description, right before the page number (`etc.`, `Ref.`), is dropped from the reading too,
+  so a master that leaves it out is not caught.
+- *The shape, failing closed.* A list table (`... | DESCRIPTION | PAGE`) outside a list
+  section, any text or other table inside one (a real caption and table typed there
+  included), a header that is not its list's printed one (`| NO. |`, `| x |`, or a figure list headed
+  `| NUMBER |`), a delimiter row not as above, a row that is not `| number |
+  description | page |` with a number like `3.1` or `A.1` and an arabic page, and a number
+  listed twice each fail as `list`. A list table outside its section also stays a pipe table
+  no caption claims, so the table rules fail it too.
+- *Each entry, against the rest of the thesis* (`tools/validate.py`). Its page must be a
+  printed page of the page map, in the section its number names (3.1 in Chapter III, A.1 in
+  Appendix A); it must be the page of the table's or figure's crop in `CROPS`, and of its
+  caption in any checked chapter file. An entry whose chapter file is checked must find its
+  caption there. An entry whose chapter is not written yet, and which has no crop, cannot be
+  cross-checked: it is listed in one NOTE per file, and fails under `--complete`. A list
+  belongs in the front matter; one in any other file fails.
+
+**On the real pages.** [`tests/prose/lists/`](../../../tests/prose/lists/) holds pp. viii and
+ix, the whole list of tables (22 entries), transcribed as printed in this markup, with their
+RapidOCR readings (`validate_prose.py read --pages viii,ix`), the blind judge's readings, a
+ledger and nine plants. RapidOCR left most leaders out already; it read the roman page numbers
+"viii" and "ix" as text, which `read` now drops like an arabic page number. The check found 11
+disagreements: specks ("!!", "0", "FO"), a missed entry number (4.4) and hyphen, "aiffer-" and
+"panei", a subscript lost from $\mu_v$, and leader dots. The judge read 6 exactly as the master,
+which settled them, and the leader rule removed one more. The judge read the other 4 otherwise:
+its crop is cut to the reading's words, so it leaves out what RapidOCR missed (the "-", the
+"4.4", the subscript v), and it read a pen stroke ("!!") as `?`. The agent that built this
+fixture read those 4 from a wider 300 DPI region and settled them as `by: agent`. Then both
+pages pass: 0 FAIL.
+
+Each entry's page was also checked against the scan itself: RapidOCR on each listed page and
+its two neighbours found the caption "TABLE n.n" on the listed page for all 22 (TABLE 4.6 runs
+on to p. 100, and the list gives its first page). So the printed list of tables agrees with
+the thesis, and the cross-check will not fail a faithful transcription of it.
+
+| Plant | Page | What was planted | FAIL lines |
+|---|---|---|---|
+| LT1 | viii | TABLE 4.4's page as 96 | `[prose changed] master "96" vs second reading "97"`, `TABLE 4.4 [list] listed on p. 96, but its crop is on p. 97`, and the same for its caption |
+| LT2 | viii | 4.4 renumbered 4.3 | `[list] TABLE 4.3 is listed twice` |
+| LT3 | ix | An entry typed as a paragraph under the table | `[list] text in a list section outside its list table` |
+| LT4 | viii | The heading made plain text | `[list] a list table ... outside a LIST OF TABLES or LIST OF FIGURES section`, on both pages |
+| LT5 | viii | A letter dropped from a description | `[prose missing] master "pattern" vs second reading "patterns"` |
+| LT6 | viii | A whole entry dropped | `[prose line] master "" vs second reading "3.3 Level Two elements 62"` |
+| LT7 | viii | Leader dots typed into the master | `[prose extra] master "patterns . . . . \| 60" vs second reading "patterns 60"` |
+| LT8 | viii | "TABLE" added to an entry's number | `[list] a list row must be \| number (3.1, A.1) \| description \| page \|` |
+| LT9 | ix | A page past the end of the thesis | `[prose changed] master "342" vs second reading "242"`, `TABLE A.1 [list] page 342 is not a printed page of the thesis` |
+
+All nine flagged. `python tools/validate_prose.py fixtures` prints this table from the prose
+check; `python tools/validate.py fixtures` runs the same pages and plants as the `prose-lists`
+case, through `prose_fails` and the entry cross-check (`list_fails`), with the real page map,
+the real `CROPS` and the two real captions of the SE-30 pages (TABLE 4.4 on p. 97, FIG. 3.4 on
+p. 68): the verified pages exit 0 and each plant exits 1.
+
+**The self-tests.** `validate_prose.py --self-test` adds a synthetic list page with leader
+dots in its reading, which must pass and give its two entries, and a divider after it, which
+must not be read as part of the list; and cases for a list outside its section, a wrong
+header (`NO.`, `x`, `FIGURE` in a list of tables, `NUMBER` in a list of figures), a wrong delimiter row, `TABLE` in a number, a roman page, text in the section, a number
+listed twice, a real caption and table typed into the section, and leader dots typed into the
+master, which must each fail. `validate.py --self-test` adds `list_fails` cases for a clean
+entry, an entry checked by its crop, an unwritten chapter's entry (a note, and a FAIL under
+`--complete`), a page not in the page map, a page in the wrong section, a page off its crop, a
+page off its caption, a caption missing from a checked chapter, a figure entry matched only to
+FIG. captions, and a list outside the front matter; and synthetic-tree cases where a list table
+in its section is not an orphan table, and without its heading is one.
+
+**Mutation check.** Each new rule was broken in turn and both self-tests run each time: the 15
+`# guard: list-...` conditions made never true (the prose of a list, the leader, outside,
+header, delimiter, row, stray, twice, front matter, page, section, crop, caption page, caption
+missing, unverified), plus the trailing-dot leader, the section ending at a divider, the list
+table kept out of the tables (the rule removed), the list spans reaching the prose check, and
+the table check's claim of a list table; and the header guard put back to the looser first
+version (any first cell) and with the two lists' headers swapped. Each time a self-test
+failed, on the case named for that rule: 22 of 22.
+
 ## Decisions
 
 2026-11-29 — ground truth for prose is two independent readings that must agree, the vision master and a committed RapidOCR reading, with the hand-checked pages as the test of the check — data: `docs/design/thesis-digitization/ocr-ab.md` → RapidOCR 89 wrong characters in 4,373, 55 of them in displayed equations, so outside equations it flags a few spots per page
@@ -958,6 +1058,12 @@ that skip could never matter, so it was removed.
 
 2026-11-29 — a divider page is checked by the prose check, which on that page compares just its heading — data: `python tools/validate_prose.py fixtures` → on PDF pages 3 and 20 RapidOCR read both headings exactly, the only disagreements were two specks, both settled, and all 4 planted heading errors fail
 
+2026-11-29 — the lists of tables and figures are a pipe table per page under a `LIST OF TABLES` or `LIST OF FIGURES` heading, headed and numbered as printed, read as prose, with each entry's number and page checked against the page map, the crops and the captions — data: printed pp. viii and ix (PDF indexes 11 and 12) → the entries print no "TABLE", in three columns NUMBER, DESCRIPTION, PAGE; in this markup the check gave 11 disagreements and 0 FAIL once settled, and RapidOCR found each of the 22 tables' captions on its listed page
+
+2026-11-29 — a list's leader dots are left out of the master and out of the reading — data: `python tools/validate_prose.py fixtures` → RapidOCR read the leaders as nothing on most rows and as one or a few dots on others, and the judge read 11 dots where RapidOCR read one; leaving them out of both sides removed those windows, and plant LT7 (dots typed into the master) still fails
+
+2026-11-29 — a list entry whose chapter is not written yet, with no crop, is a NOTE, and a FAIL under `--complete` — judgment call (it cannot be checked against a caption that does not exist yet, and failing it would block the front matter's conversion, SE-40, until every chapter is written; its text is still checked against the scan)
+
 ## Limits and open findings
 
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
@@ -996,9 +1102,16 @@ that skip could never matter, so it was removed.
   only its heading, so that is all that is compared there; a divider's heading is not yet
   checked against the table of contents (phase 5's headings check). The marker carries the PDF
   index, so a page map rebuilt with a different index would move every such marker.
-- **The front matter's list of tables.** A line starting "TABLE 4.4" is read as a table's
-  caption, so the list, transcribed one table per line, would fail as captions with no table.
-  It needs a rule when SE-4 transcribes it.
+- **The front matter's lists of tables and figures (closed by SE-32).** They are pipe tables
+  in a list section, read as prose, with each entry cross-checked. What is left: an entry is
+  cross-checked against its caption only once its chapter is written, so until then only the
+  prose check, the page map and any crop hold its page (a NOTE lists the rest, and `--complete`
+  fails them). The list of figures was not checked against the scan the way the list of tables
+  was, so if the thesis lists a figure on a page other than its caption's, a faithful
+  transcription would fail the cross-check with no way to keep it; that would need a rule like a
+  `kept` entry. An inline formula in an entry ($k_v = 10^n$) needs the equation check's second
+  reading too. The list is not checked for completeness (a caption with no entry), since the
+  prose check already fails a dropped row.
 - **Not checked by `validate.py`:** that `elements/*.svg` and `*.preview.png` regenerate from
   their JSON (only that the JSON exists), and a stale ledger entry, which is a NOTE, as in the
   three tools.
