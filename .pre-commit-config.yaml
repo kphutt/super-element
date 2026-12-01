@@ -59,7 +59,8 @@ repos:
   # paths before it applies a filter, so deleting or renaming a file a self-test reads would
   # skip the hook and pass. They need no scan or PDF. What each reads (checked with an audit
   # hook on file opens):
-  #   measure.py             nothing outside the script (synthetic inputs only).
+  #   measure.py             tools/measure.py and tools/digitize.py (one real model; otherwise
+  #                          synthetic inputs).
   #   validate_prose.py      tools/validate_prose.py, tools/ocr_ab.py, tools/measure.py (as text,
   #                          for its CROPS and SKETCHES literals) and the five reference
   #                          pages under docs/design/thesis-digitization/ocr-ab/reference/. Its
@@ -73,6 +74,8 @@ repos:
   #                          the real chapter list and page map agree, and that each LEGACY file
   #                          still matches its pin. The full `python tools/validate.py` needs the
   #                          scan, so it is not a hook: every chapter PR runs it (AGENTS.md).
+  #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
+  #                          makes no network call and reads no other file).
   #
   # `measure.py` imports NumPy at module level, so its hook builds an environment with NumPy.
   # Its other imports (Pillow, PyMuPDF) sit inside functions the self-test never calls, so they
@@ -120,6 +123,14 @@ repos:
       - id: validate-self-test
         name: validate.py self-test
         entry: python tools/validate.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: apply-repo-settings-self-test
+        name: apply_repo_settings.py self-test
+        entry: python scripts/apply_repo_settings.py --self-test
         language: python
         always_run: true
         pass_filenames: false
