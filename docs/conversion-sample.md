@@ -137,13 +137,13 @@ Data: [`type-2`](../elements/fig-3-4-a-type-2.json) · [`type-100`](../elements/
 - **Data (generated from its model in `tools/digitize.py`):** [`fig-3-4-b.json`](../elements/fig-3-4-b.json) — 9 numbered
   nodes with coordinates measured from the scan, the three sub-element regions `(2)/(100)/(210)`, and the
   coupling values `NCOPL(1)=1`, `NCOPL(2)=2`. This is what a simulation ingests.
-- **Vector view:** [`fig-3-4-b.svg`](../elements/fig-3-4-b.svg) — generated *from* the JSON,
+- **Vector view:** [`fig-3-4-b.svg`](../elements/fig-3-4-b.svg) — generated from the same model as the JSON,
   so it can't drift from the data. Renders in any browser / HTML / PDF output.
 - The preview PNG above is just a viewable thumbnail of that SVG.
 
 > Decision: a diagram for a *simulation* isn't really a picture — it's a mesh + boundary
 > conditions. So we keep the PNG as ground truth **and** lift the content into structured
-> JSON (AI- and solver-ready), with an SVG view auto-generated from it. The JSON carries
+> JSON (AI- and solver-ready), with an SVG view auto-generated from the same model. The JSON carries
 > `verified: false` until the geometry is checked against the PNG. All four FIG. 3.4 models
 > are now `verified: true`: their geometry was measured from the scan and overlaid on it.
 
@@ -181,7 +181,7 @@ ground truth. Element-type label repeated per row so every row is self-describin
 | (3,100,110,110/1,2,2) | 3 | -2.8 | 0.018 | 21.7 | 0.222 |
 | (3,100,110,110/1,2,2) | 4 | -2.7 | 0.022 | 38.3 | 0.147 |
 
-Digitized element sketches (vector views auto-generated from the JSON models):
+Digitized element sketches (vector views auto-generated from the models in `tools/digitize.py`):
 
 | `(100,101/2)` | `(3,100,110,110/1,2,2)` |
 |---|---|
