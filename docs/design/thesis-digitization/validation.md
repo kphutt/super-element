@@ -914,8 +914,10 @@ can see one. A real caption keeps its meaning everywhere: the caption rules did 
 - *The text, against the scan.* The prose check reads a list table as prose: only its pipes
   and its delimiter row are left out of the master, and only the leader out of the reading (a
   reading word of nothing but dots, and the dots ending the word before a line's last word
-  when that word is a page number). Leaving reading text out can only make a master that has
-  dots fail, never hide a master error (self-test `list-leader-master`, plant LT7).
+  when that word is a page number). Dots typed into the master still fail (self-test
+  `list-leader-master`, plant LT7). The cost: a period the scan prints at the end of a
+  description, right before the page number (`etc.`, `Ref.`), is dropped from the reading too,
+  so a master that leaves it out is not caught.
 - *The shape, failing closed.* A list table (`... | DESCRIPTION | PAGE`) outside a list
   section, any text or other table inside one (a real caption and table typed there
   included), a header that is not its list's printed one (`| NO. |`, `| x |`, or a figure list headed

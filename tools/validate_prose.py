@@ -349,8 +349,9 @@ def mask_page(page_text, reading, regions=None, lists=()):
     # A list's leader, the dots typed between an entry and its page number, is layout: the list
     # markup leaves it out, so on a page with a list it is left out of the reading too. Only
     # dots go: a word of nothing but dots, and the dots that end the word before a line's last
-    # word when that word is a page number. Leaving out reading text can only make a master
-    # that has the dots fail, never hide a master error.
+    # word when that word is a page number. Dots typed into the master still fail. The cost: a
+    # period the scan prints at the end of a description, right before the page number (`etc.`,
+    # `Ref.`), is dropped from the reading too, so a master that leaves it out is not caught.
     leaders = set()
     if lists:
         for li, line in enumerate(reading["lines"]):
