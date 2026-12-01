@@ -14,7 +14,7 @@ foundation**; a modern code port and demo apps are downstream of it.
 source/      the original scanned thesis PDF (ground-truth source; not committed, run `python tools/fetch_scan.py` first)
 thesis/      the digitized thesis — one Markdown file per chapter (the master)
 figures/     ground-truth PNG crops of figures and tables (verification)
-elements/    structured finite-element models — JSON (source of truth) + generated SVG + preview
+elements/    structured finite-element models — JSON + SVG + preview, all generated from the models in tools/digitize.py
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
 docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
 tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops)
@@ -46,10 +46,21 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   crop's place on the page from `CROPS` in `tools/measure.py`, so a table or figure needs its
   crop there, on the same page as its marker. A table is never shown by an image link to its
   crop, and every table crop on a page needs its caption and pipe table there.
+- **Lists of tables and figures (front matter only):** a heading `## LIST OF TABLES` or
+  `## LIST OF FIGURES`, then on each page one pipe table headed exactly as printed (`| NUMBER |
+  DESCRIPTION | PAGE |` for tables, `| FIGURE | DESCRIPTION | PAGE |` for figures), one row per entry: `| 3.4 | Coupling in Level Four
+  ... | 63 |`, the description joined into one cell, a broken word joined, no leader dots. The
+  section runs to the next heading or `<!-- page idx N -->` marker and holds nothing else. No
+  row starts with `TABLE` or `FIG.`, so the caption rules never see it. The prose check compares
+  the cells with the scan, and `tools/validate.py` checks each entry's number and page against
+  the page map, the crops and the real captions. A list table outside such a section, text in
+  the section outside its table, a malformed row or a number listed twice fails.
 - **Ground truth is sacred:** every figure/table keeps its PNG crop; each digitized model
   carries `verified: false` until checked against that crop.
-- **Derived artifacts regenerate from source:** `elements/*.svg` and `*.preview.png` are
-  generated from `*.json` by `tools/digitize.py` — never hand-edit the generated files.
+- **Derived artifacts regenerate from source:** the models (`MODELS` in `tools/digitize.py`)
+  are the source; `elements/*.json`, `*.svg` and `*.preview.png` are generated from them by
+  running `python tools/digitize.py`. Never hand-edit a generated file: `python
+  tools/measure.py --check` fails one that no longer matches its model.
 - **The checks must pass, locally and in CI.** They are this repo's mechanical gate — see below.
   So must `python tools/validate.py`, which needs the scan and runs on every chapter PR.
 - The runtime/port language is not chosen yet; add the language-appropriate checks to
@@ -68,6 +79,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **push** | `gitleaks` over the **full git history** | Catches anything the commit stage never saw — a `--no-verify` bypass, or a clone whose hooks were never installed. CI checks out the full history for the same scan. |
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
 | **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py` and `validate.py` | Each check's fail-closed guards, on synthetic inputs, with no scan; about a second each. |
+| **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 
 ### The validation command: every chapter PR runs it
 
