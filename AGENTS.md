@@ -70,6 +70,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **push** | `gitleaks` over the **full git history** | Catches anything the commit stage never saw — a `--no-verify` bypass, or a clone whose hooks were never installed. CI checks out the full history for the same scan. |
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
 | **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py` and `validate.py` | Each check's fail-closed guards, on synthetic inputs, with no scan; about a second each. |
+| **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 
 ### The validation command: every chapter PR runs it
 
