@@ -1085,8 +1085,10 @@ def _box(quad):
     return [int(round(min(xs))), int(round(min(ys))), int(round(max(xs))), int(round(max(ys)))]
 
 
-def read_page(engine, png_path, height):
-    """RapidOCR on one page image: lines of segments, each with its word boxes."""
+def read_page(engine, png_path, height, roman=False):
+    """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
+    prints a lower-case roman page number (the front matter), so a top line that reads as one
+    is dropped as the page number; on any other page such a line (`x`, `ii`) is text."""
     result = engine(str(png_path), return_word_box=True)
     segs, dropped = [], []
     for quad, text, score, words in zip(result.boxes, result.txts, result.scores,
@@ -1119,8 +1121,9 @@ def read_page(engine, png_path, height):
     for line in lines:
         line.sort(key=lambda s: s["box"][0])
         text = " ".join(s["text"] for s in line)
-        # The printed page number: arabic, or a lower-case roman numeral in the front matter.
-        if line[0]["box"][1] < 0.1 * height and re.fullmatch(r"[\d\s]+|[ivxlc]+", text):
+        # The printed page number: arabic, or a lower-case roman numeral on a front-matter page.
+        number = r"[\d\s]+|[ivxlc]+" if roman else r"[\d\s]+"
+        if line[0]["box"][1] < 0.1 * height and re.fullmatch(number, text):  # guard: roman-body
             dropped += [{**s, "why": "page number"} for s in line]
             continue
         kept.append(line)
@@ -1155,7 +1158,8 @@ def cmd_read(args):
         for label in labels:
             pix = doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
             pix.save(tmp)
-            lines, dropped = read_page(engine, tmp, pix.height)
+            lines, dropped = read_page(engine, tmp, pix.height,
+                                       roman=bool(re.fullmatch(r"[ivxlc]+", label)))
             out = {"page": label, "pdf_index": index[label], "dpi": DPI,
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
@@ -1537,6 +1541,19 @@ def self_check():
     """
     import contextlib
     import io
+    from types import SimpleNamespace
+
+    # read_page: a top line reading as a roman numeral is the page number only on a roman page.
+    def stub(_path, return_word_box=True):
+        quad = [[100, 10], [120, 10], [120, 30], [100, 30]]
+        return SimpleNamespace(boxes=[quad], txts=["x"], scores=[0.99],
+                               word_results=[[("x", 0.99, quad)]])
+    _, dropped = read_page(stub, "p.png", 1000, roman=False)
+    if dropped:
+        sys.exit(f"self-check: case 'roman-body': a body page dropped {dropped}")
+    _, dropped = read_page(stub, "p.png", 1000, roman=True)
+    if [d["why"] for d in dropped] != ["page number"]:
+        sys.exit(f"self-check: case 'roman-front': a roman page kept its number: {dropped}")
     lines1 = ["The purpose of this study is the develop-", "ment of a versatile procedure",
               "for rectangular structural patterns which", "includes a generation of mass."]
     lines2 = ["Thus a more economical analysis can be", "performed for [K22] here."]

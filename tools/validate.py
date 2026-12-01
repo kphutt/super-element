@@ -380,7 +380,10 @@ def tables_in(tree, label, stem, text, reads):
 
 
 # A figure's caption, as tools/validate_prose.py leaves it: a paragraph starting `FIG. 3.4`.
-FIG_CAPTION = re.compile(r"(?m)^\*?FIG\.\s+((?:[1-9][0-9]*|[A-Z])\.[1-9][0-9]*)\b")
+# Masters keep the printed line breaks, so a body line wrapped to start with `FIG. 3.4` is not
+# a caption: only a line at the start of the file, after a blank line or after a page marker.
+FIG_CAPTION = re.compile(r"(?:\A|(?<=\n\n)|(?<=-->\n))\*?FIG\.\s+"
+                         r"((?:[1-9][0-9]*|[A-Z])\.[1-9][0-9]*)\b")
 FRONT_MATTER = "Front matter"
 
 
@@ -940,6 +943,12 @@ def list_cases(must):
             ("list-front-matter", "outside the front matter", run("3.1", "60",
                                                                   section="Chapter I"))):
         must([x for x in res[0] if needle in x], f"case '{case}' was accepted: {res}")
+    # A body line wrapped to start with `FIG. 3.4` is not a second caption.
+    text = ("<!-- page 68 -->\n\nFIG. 3.4  COUPLING IN LEVEL THREE\n\n<!-- page 70 -->\n"
+            "FIG. 3.5  NEXT\n\nThe coupling is shown in\nFIG. 3.4 for the level three case.\n")
+    got = captions_in("c", text)
+    must(got == {("FIG.", "3.4"): [("c", "68")], ("FIG.", "3.5"): [("c", "70")]},
+         f"case 'fig-caption-wrapped': {got}")
     # A figure is matched to a FIG. caption, never to a TABLE caption with its number.
     f, _ = run("3.1", "60", kind="FIG.")
     must([x for x in f if "no FIG. 3.1 caption" in x], f"case 'list-kind' was accepted: {f}")
