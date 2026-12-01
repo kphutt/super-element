@@ -358,7 +358,7 @@ def tables_in(tree, label, stem, text, reads):
         t = vt.find_table(text, number)
         if t:
             claimed.append((t["start"], t["end"]))
-        crop = "table-" + number.replace(".", "-")
+        crop = vp.table_crop(number)
         if not (tree.figures / f"{crop}.png").exists():  # guard: table-crop
             fails.append(f"FAIL {where} TABLE {number} [table] no crop figures/{crop}.png to "
                          "check it against")
@@ -945,6 +945,12 @@ def list_cases(must):
             ("list-front-matter", "outside the front matter", run("3.1", "60",
                                                                   section="Chapter I"))):
         must([x for x in res[0] if needle in x], f"case '{case}' was accepted: {res}")
+    # An appendix table: its caption is found, and its crop is named in lower case.
+    got = captions_in("c", "<!-- page 242 -->\n\nTABLE A.1  OPERATION COUNT\n\n"
+                           "| a |\n|---|\n| 1 |\n")
+    must(got == {("TABLE", "A.1"): [("c", "242")]}, f"case 'table-caption-appendix': {got}")
+    must(vp.table_crop("A.1") == "table-a-1" and vp.table_crop("4.4") == "table-4-4",
+         "case 'table-crop-appendix'")
     # A body line wrapped to start with `FIG. 3.4` is not a second caption.
     text = ("<!-- page 68 -->\n\nFIG. 3.4  COUPLING IN LEVEL THREE\n\n<!-- page 70 -->\n"
             "FIG. 3.5  NEXT\n\nThe coupling is shown in\nFIG. 3.4 for the level three case.\n")

@@ -104,7 +104,14 @@ KINDS = {"numbered", "rotated_listing", "cover", "divider"}
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 # A table's caption paragraph and its pipe-table lines (tools/validate_tables.py checks both),
 # and an image link, whose alt text may hold one level of brackets ("Ref. [41]").
-TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+([0-9]+\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+
+
+def table_crop(number):
+    """The crop name for TABLE <number>: table-4-4, or table-a-1 for an appendix's TABLE A.1."""
+    return "table-" + number.lower().replace(".", "-")
+
+
 PIPE_LINE = re.compile(r"(?m)^[ \t]*\|.*$")
 IMAGE = re.compile(r"!\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(([^)\s]+)[^)]*\)")
 # The front matter's lists of tables and figures (SE-32). A list section starts at a heading
@@ -305,7 +312,7 @@ def mask_page(page_text, reading, regions=None, lists=()):
                                              "it out of the reading"))
             continue
         number = cap.group(2)
-        crop = region("table-" + number.replace(".", "-"), f"TABLE {number}")
+        crop = region(table_crop(number), f"TABLE {number}")
         if crop is None:
             continue
         cut(cap.start(), cap.end())  # guard: table-master
@@ -331,7 +338,7 @@ def mask_page(page_text, reading, regions=None, lists=()):
     for name, crop in sorted(regions["crops"].items()):
         if (name.startswith("table-") and crop[0] == reading["pdf_index"]
                 and crop not in tables):  # guard: table-unclaimed
-            number = name[len("table-"):].replace("-", ".")
+            number = name[len("table-"):].replace("-", ".").upper()
             problems.append((name, f"the scan page holds the crop {name}, but no TABLE {number} "
                                    "caption with its pipe table on this page claims it"))
     tops = []
