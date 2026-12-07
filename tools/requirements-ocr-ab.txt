@@ -12,7 +12,7 @@
 # output of (give the cutoff as a UTC timestamp; a bare date let a later file through):
 #   uv pip compile <the four top-level pins> --generate-hashes --universal --python-version 3.12 \
 #     --no-annotate --no-header --only-binary :all: --exclude-newer <UTC timestamp 7 days ago>
-# Top-level pins: pymupdf==1.28.2 pillow==13.0.0 rapidocr==3.10.0 onnxruntime==1.32.0
+# Top-level pins: pymupdf==2.2 pillow==13.0.0 rapidocr==3.10.0 onnxruntime==1.32.0
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e
@@ -439,7 +439,7 @@ pyclipper==1.4.0 \
     --hash=sha256:f2a50c22c3a78cb4e48347ecf06930f61ce98cf9252f2e292aa025471e9d75b1 \
     --hash=sha256:f3672dbafbb458f1b96e1ee3e610d174acb5ace5bd2ed5d1252603bb797f2fc6 \
     --hash=sha256:fd24849d2b94ec749ceac7c34c9f01010d23b6e9d9216cf2238b8481160e703d
-pymupdf==1.28.2 \
+pymupdf==2.2 \
     --hash=sha256:2e1b574c0fd2cb238021033fd3c0f9c4388816638df064e4bfb56d9d81736dc8 \
     --hash=sha256:3050a233dde1211efe89ada74e2add6238436434159f46097a1423aad2842545 \
     --hash=sha256:397d6715c1f0df7548a92d0afd8ce370fc48fa47aeefac16be2bc04a16a8227f \
