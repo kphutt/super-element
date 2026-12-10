@@ -54,10 +54,11 @@ the cost of the chapter pass. Outputs are in [`ocr-ab/vision-opus/`](ocr-ab/visi
 bundled inside the wheel). Installed wheels-only into a throwaway environment from
 [`tools/requirements-ocr-ab.txt`](../../../tools/requirements-ocr-ab.txt), which pins every
 package by hash with a 7-day cutoff: every file of every pin, model weights included, was
-uploaded to PyPI before 2026-11-22T00:00:00Z. That was checked on 2026-11-29 against PyPI's
-upload times, and every pinned digest is one PyPI publishes. (A first pin, made with a bare
-date as the cutoff, let in charset-normalizer 3.5.3 from 2026-11-23; it is now 3.5.2, from
-2026-09-30. RapidOCR's output from a fresh hash-checked install is identical.) Its output is
+uploaded to PyPI before 2026-11-23T03:00:00Z. That was checked on 2026-11-30 against PyPI's
+upload times, and every pinned digest is one PyPI publishes. (A first pin, made on 2026-11-29
+with a bare date as the cutoff, let in charset-normalizer 3.5.3 from 2026-11-23 through; a second
+pin, with a cutoff of 2026-11-22T00:00:00Z, went back to 3.5.2, from 2026-09-30, and the
+current pin is 3.5.3 again. RapidOCR's output from a fresh hash-checked install is identical.) Its output is
 in [`ocr-ab/rapidocr/`](ocr-ab/rapidocr/).
 
 `tools/ocr_ab.py` adds the minimum any local pipeline would need: group boxes into lines,
