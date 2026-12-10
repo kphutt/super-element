@@ -1,0 +1,14 @@
+{
+ "about": "Planted errors for the list of tables, printed pp. viii and ix (SE-32; python tools/validate_prose.py fixtures and python tools/validate.py fixtures). Each is one edit to a copy of one page; find must occur exactly once on that page. Every plant must fail.",
+ "plants": [
+  {"id": "LT1", "page": "viii", "expect": "flag", "find": "panel elements | 97 |", "replace": "panel elements | 96 |", "note": "The wrong page for TABLE 4.4, whose crop and caption are on p. 97"},
+  {"id": "LT2", "page": "viii", "expect": "flag", "find": "| 4.4 |", "replace": "| 4.3 |", "note": "An entry renumbered, so TABLE 4.3 is listed twice"},
+  {"id": "LT3", "page": "ix", "expect": "flag", "find": "| A.1 | Operation count and storage requirement for block eliminations | 242 |", "replace": "\nA.1 Operation count and storage requirement for block eliminations 242", "note": "An entry typed as a paragraph under the list table: it would escape the page cross-check"},
+  {"id": "LT4", "page": "viii", "expect": "flag", "find": "## LIST OF TABLES", "replace": "LIST OF TABLES", "note": "The heading made plain text: no list section, so both list tables stand outside one"},
+  {"id": "LT5", "page": "viii", "expect": "flag", "find": "Growth patterns", "replace": "Growth pattern", "note": "A letter dropped from a description"},
+  {"id": "LT6", "page": "viii", "expect": "flag", "find": "| 3.3 | Level Two elements | 62 |\n", "replace": "", "note": "A whole entry dropped"},
+  {"id": "LT7", "page": "viii", "expect": "flag", "find": "| Growth patterns |", "replace": "| Growth patterns . . . . |", "note": "The leader dots typed into the master, which the list markup leaves out"},
+  {"id": "LT8", "page": "viii", "expect": "flag", "find": "| 3.1 |", "replace": "| TABLE 3.1 |", "note": "The word TABLE added to an entry's number"},
+  {"id": "LT9", "page": "ix", "expect": "flag", "find": "| 242 |", "replace": "| 342 |", "note": "A page number past the end of the thesis"}
+ ]
+}

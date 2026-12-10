@@ -1,16 +1,17 @@
 """
-digitize.py — turn a structured FE-element model (JSON) into an SVG view.
+digitize.py — turn structured FE-element models into JSON, SVG and preview files.
 
-Design: the JSON is the source of truth (nodes, mesh, supports, coupling).
-The SVG is *generated* from it, so the picture can never drift from the data.
-Both are derived artifacts you can regenerate; the PNG crop stays as ground truth.
+Design: the model dicts in MODELS below are the source of truth (nodes, mesh, supports,
+coupling). elements/*.json, *.svg and *.preview.png are all *generated* from them, so the
+picture can never drift from the data, and none of the three is ever edited by hand.
+`python tools/measure.py --check` regenerates them in memory and fails on any difference.
+The PNG crops in figures/ stay as ground truth.
 
 This is the pipeline we'd run across the thesis. Here it builds the 6 sample models.
 """
 import json, os
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "elements")
-os.makedirs(OUT, exist_ok=True)
 
 
 # ----------------------------------------------------------------------------
@@ -136,9 +137,13 @@ def render_svg(m, scale=64, margin=44):
     return "\n".join(s)
 
 
-def render_preview(m, scale=64, margin=44):
+def render_preview(m, scale=64, margin=44, text_boxes=None):
     """A raster preview from the SAME model — viewable in any Markdown renderer.
-    (The .svg is the deliverable; this just guarantees a visible thumbnail.)"""
+    (The .svg is the deliverable; this just guarantees a visible thumbnail.)
+
+    text_boxes: if a list, each label's rough pixel box (x0, y0, x1, y1) is appended. Glyph
+    shapes differ from one machine's fonts to the next, so tools/measure.py skips these boxes
+    when it compares a regenerated preview with the committed one."""
     from PIL import Image, ImageDraw, ImageFont
     W, H, X, Y, ccx, ccy, math = _bounds(m, scale, margin)
     W, H = int(W), int(H)
@@ -151,6 +156,11 @@ def render_preview(m, scale=64, margin=44):
 
     def halo(xy, content, fill, anchor="la", f=None):  # white outline for legibility
         f = f or font; x, y = xy
+        if text_boxes is not None:  # generous: covers any font's glyphs and the 2 px halo
+            w = 14 * len(str(content)) + 8
+            x0 = x - w / 2 if anchor[0] == "m" else x
+            y0 = y - 15 if anchor[1] == "m" else y
+            text_boxes.append((x0 - 4, y0 - 4, x0 + w + 4, y0 + 34))
         for ox in range(-2, 3):
             for oy in range(-2, 3):
                 dr.text((x + ox, y + oy), content, fill="white", anchor=anchor, font=f)
@@ -206,10 +216,16 @@ def render_preview(m, scale=64, margin=44):
     return img
 
 
+def json_text(m):
+    """The exact text of a model's JSON file (no trailing newline)."""
+    return json.dumps(m, indent=2)
+
+
 def write(m):
-    with open(os.path.join(OUT, m["id"] + ".json"), "w", newline="\n") as f:
-        json.dump(m, f, indent=2)
-    with open(os.path.join(OUT, m["id"] + ".svg"), "w", newline="\n") as f:
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, m["id"] + ".json"), "w", newline="\n", encoding="utf-8") as f:
+        f.write(json_text(m))
+    with open(os.path.join(OUT, m["id"] + ".svg"), "w", newline="\n", encoding="utf-8") as f:
         f.write(render_svg(m))
     render_preview(m).save(os.path.join(OUT, m["id"] + ".preview.png"))
     print("wrote", m["id"] + ".json + .svg + .preview.png")
@@ -417,6 +433,9 @@ type210 = {
     "verified": True,
 }
 
-for m in (elem1, elem2, fig34, type2, type100, type210):
-    write(m)
-print("done")
+MODELS = (elem1, elem2, fig34, type2, type100, type210)
+
+if __name__ == "__main__":
+    for m in MODELS:
+        write(m)
+    print("done")
