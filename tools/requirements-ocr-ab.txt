@@ -6,9 +6,9 @@
 # Install into a throwaway environment, wheels only:
 #   pip install --only-binary=:all: --require-hashes -r tools/requirements-ocr-ab.txt
 # RapidOCR's model weights ship inside its wheel, so this hash also pins the weights. Pinned on
-# 2026-11-30 with a 7-day cutoff: every file of every pin was uploaded to PyPI before
-# 2026-11-23T03:00:00Z, checked against PyPI's upload times, and every digest below is one PyPI
-# publishes. After a hand edit to a version, replace everything below this header with the
+# 2026-11-30 with a 7-day cutoff, moved on 2026-12-10 to take packaging 26.4: every file of
+# every pin was uploaded to PyPI before 2026-11-24T00:00:00Z, checked against PyPI's upload
+# times, and every digest below is one PyPI publishes. After a hand edit to a version, replace everything below this header with the
 # output of (give the cutoff as a UTC timestamp; a bare date let a later file through):
 #   uv pip compile <the four top-level pins> --generate-hashes --universal --python-version 3.12 \
 #     --no-annotate --no-header --only-binary :all: --exclude-newer <UTC timestamp 7 days ago>
