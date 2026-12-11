@@ -180,7 +180,8 @@ The backlog step, run after merges as its own small PR, one sync PR open at a ti
    from every Rows cell.
 6. Run `python scripts/check_backlog.py super-element SE`; it must print `clean`. Then scan the
    three files for local paths, personal data, tracker links and unfixed security issues.
-7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with `Closes: none, a backlog sync that finishes no row`.
+7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with
+   `Closes: none, a backlog sync that finishes no row`.
    If it adds, changes, reorders or finishes a feature, its body starts with a "Features for
    review" list: each feature, what changed and why. The body also says that
    `scripts/check_backlog.py` matches the backlogs kit's copy at kit commit `<sha>`, and that a
