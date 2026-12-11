@@ -1,8 +1,23 @@
 {
  "prompt": "docs/design/thesis-digitization/equation-prompt.md",
  "readings": {
+  "02575bbb2ddbbff0": {
+   "latex": "Values",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "049361f26efac1a6": {
+   "latex": "residual",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "0c4944ec32ffba76": {
    "latex": "\\{\\sigma\\} = [S]\\{u\\}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "135fdb821422fac1": {
+   "latex": "kip/ft^{2}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -16,8 +31,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "1fed64e414631505": {
+   "latex": "kg/cm^{3}).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "21e42c51e1c78c64": {
+   "latex": "\\varepsilon_{p}'",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "220733e9d782d622": {
    "latex": "n^{2}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "279a5ee3725f74c6": {
+   "latex": "kN/m^{2})",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -41,8 +71,28 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "35222023e2c1f668": {
+   "latex": "stress \\sigma_{y}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "3aa93b1c7ff18e34": {
    "latex": "[K] = \\begin{bmatrix} [K_{11}] & [K_{12}] \\\\ [K_{21}] & [K_{22}] \\end{bmatrix} \\tag{3.1a}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3bacab40fcf6bb8b": {
+   "latex": "kg/cm^{3}),",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3bbd165f653be839": {
+   "latex": "for",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3e068152fcf26b7a": {
+   "latex": "i",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -51,13 +101,28 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "4234c01d0a58975f": {
+   "latex": "MN/m^{2}),",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "4614844766d89e18": {
    "latex": "2(2^{NSP}-1)",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "462609ad745b149c": {
+   "latex": "sec^{2}/ft^{4}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "47d0630f7c76816d": {
    "latex": "\\sigma_{xy}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "48d7179acf53495b": {
+   "latex": "kips-sec^{2}/in^{4}(0.00785",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -71,8 +136,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "4f99124bfccd3783": {
+   "latex": "for \\varepsilon_{p'}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "4fc49331d7b8cf91": {
    "latex": "[M_{12}]",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "51bc9fde4e9c3c10": {
+   "latex": "frequencies",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "522c2feba79ff076": {
+   "latex": "MN/m^{2}),",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -86,8 +166,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "5c42ed7cbff3347b": {
+   "latex": "kips/ft^{2}(2.76",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5fbf327329d1f6b5": {
+   "latex": "kg/cm^{3}).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "6508df008510bb7d": {
    "latex": "[\\tilde{L}]^{T}[Y] = [R] \\tag{3.5}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6a6f7641c1ff1e9b": {
+   "latex": "\\omega_{E} and \\omega_{A} are frequencies obtained from [41]",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -126,8 +221,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "81e27d8f95b49194": {
+   "latex": "MN/m^{2})",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "87a898a0791f63c9": {
+   "latex": "MN/m^{2}),",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "87cfb93bee5885e9": {
    "latex": "[\\sigma_{m}]",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8b6d775d475ce478": {
+   "latex": "kips/ft^{2}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -136,8 +246,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "9345c473a9faa04f": {
+   "latex": "\\{\\phi_{E}\\}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "98867667a132f966": {
    "latex": "[K_{22}] = [\\tilde{L}][\\tilde{L}]^{T} \\tag{3.2}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9dbb5d6be3c9f447": {
+   "latex": "MN/m^{2}),",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9e95e062ba7bcd06": {
+   "latex": "\\varepsilon_{P} = \\frac{T_{E}-T_{A}}{T_{A}} x 100 \\tag{4.4}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -166,6 +291,16 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "abb048bebe79b297": {
+   "latex": "kips-sec^{2}/ft^{4}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ad255bbbd9d362bf": {
+   "latex": "x 10",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "b48efee3f3d21730": {
    "latex": "[S] = [[S_{1}]\\{w\\}] \\tag{3.17}",
    "model": "claude-opus-5-5",
@@ -178,6 +313,11 @@
   },
   "c990bbcfb1c2164e": {
    "latex": "[\\bar{M}] = [M_{11}] - \\frac{1}{k_{nn}} \\{h\\}\\{g\\}^{T} - \\frac{1}{k_{nn}} \\{g\\}\\{h\\}^{T} + + \\frac{m_{nn}}{k_{nn}} \\{g\\}\\{g\\}^{T} \\tag{3.10}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "cf641a83ec765710": {
+   "latex": "\\varepsilon_{?}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -198,6 +338,11 @@
   },
   "e0fcc84d1764617d": {
    "latex": "n^{2} + (n-r)r",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e5756d582921ead9": {
+   "latex": "MN/m^{2})",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },

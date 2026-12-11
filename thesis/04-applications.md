@@ -158,7 +158,7 @@ The 5-storey shear wall shown in Fig. 4.4 is analyzed using the three different 
 
 Differences in the periods of vibration with respect to the full finite element model, presented for the first 12 modes, are expressed as
 
-$$\varepsilon_P = \frac{T_E-T_A}{T_A} \text{ x } 100 , \tag{4.4}$$
+$$\varepsilon_P = \frac{T_E-T_A}{T_A} \text{ x } 100 \tag{4.4}$$
 
 with $T_E$ and $T_A$ representing the periods of the full model and of the models using panel elements, respectively. Values for $\varepsilon_p$, derived for homogeneous mass distribution, are shown in Table 4.7. Differences become quite large for higher modes, increasing from Model A to C. Thus, a lumped mass representa-
 
@@ -298,7 +298,7 @@ TABLE 4.2  COMPARISON OF NORMALIZED MODE SHAPES - CANTILEVER PLATE
 
 TABLE 4.3  MODE SHAPES COMPARED TO REF. [41] - CANTILEVER PLATE
 
-| Mode | ε_S Consistent Mass | ε_S Lumped Mass CASE A |
+| Mode | ε_s Consistent Mass | ε_s Lumped Mass CASE A |
 |---|---|---|
 | 1 | 0.001 | 0.005 |
 | 2 | 0.011 | 0.026 |
@@ -309,7 +309,7 @@ TABLE 4.3  MODE SHAPES COMPARED TO REF. [41] - CANTILEVER PLATE
 
 TABLE 4.4  FREQUENCIES AND MODE SHAPES COMPARED TO REF. [41] - CANTILEVER PLATE AND DIFFERENT PANEL ELEMENTS
 
-| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_S | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_S |
+| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_s | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_s |
 |---|---|---|---|---|---|
 | (100,101/2) — [data](../elements/elem-100-101-2.json) · [svg](../elements/elem-100-101-2.svg) | 1 | 0.10 | 0.002 | 7.5 | 0.007 |
 | (100,101/2) | 2 | -0.30 | 0.003 | 35.0 | 0.018 |
@@ -335,7 +335,7 @@ TABLE 4.5  COMPARISON OF FREQUENCIES - FREE-FREE PLATE
 
 TABLE 4.6  FREQUENCIES AND MODE SHAPES COMPARED TO REF. [41] - CANTILEVER PLATE AS PANEL ASSEMBLIES
 
-| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_S | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_S |
+| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_s | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_s |
 |---|---|---|---|---|---|
 | 2 x (1,101/1,1) | 1 | 0.3 | 0.0008 | 5.4 | 0.005 |
 | 2 x (1,101/1,1) | 2 | 0.1 | 0.005 | 23.4 | 0.003 |
@@ -350,7 +350,7 @@ TABLE 4.6  FREQUENCIES AND MODE SHAPES COMPARED TO REF. [41] - CANTILEVER PLATE 
 
 TABLE 4.6 (continued)
 
-| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_S | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_S |
+| Panel Element Type | Mode | Consistent Mass ε_F | Consistent Mass ε_s | Lumped Mass CASE A ε_F | Lumped Mass CASE A ε_s |
 |---|---|---|---|---|---|
 | 4 x (1,101/2,2) | 1 | 0.2 | 0.001 | 2.1 | 0.002 |
 | 4 x (1,101/2,2) | 2 | 0.08 | 0.004 | 14.1 | 0.003 |
@@ -388,7 +388,7 @@ TABLE 4.7  NATURAL PERIODS COMPARED TO FULL FINITE ELEMENT MODEL - HOMOGENEOUS S
 
 TABLE 4.8  MODE SHAPES COMPARED TO FULL FINITE ELEMENT MODEL - SINGLE BAY SHEAR WALL WITH CONCENTRATED FLOOR MASSES
 
-| Mode | ε_S MODEL A | ε_S MODEL B | ε_S MODEL C |
+| Mode | ε_s MODEL A | ε_s MODEL B | ε_s MODEL C |
 |---|---|---|---|
 | 1 | 0.0001 | 0.0001 | 0.0002 |
 | 2 | 0.0025 | 0.0029 | 0.0043 |

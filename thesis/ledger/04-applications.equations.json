@@ -1,0 +1,16 @@
+{
+ "settled": [
+  {
+   "page": "85",
+   "kind": "inline",
+   "tag": "$\\{\\phi_E\\}$",
+   "master": "{φ_{E}}",
+   "reading": "{φ_{E}",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9345c473a9faa04f read '\\\\{\\\\phi_{E}\\\\}'",
+   "reason": "the judge read the crop exactly as the master has it"
+  }
+ ],
+ "kept": []
+}

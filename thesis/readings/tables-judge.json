@@ -37,6 +37,15 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "076010ffc9ecc45e": {
+   "lines": [
+    "TABLE 4.4 FREQUENCIES AND MODE SHAPES COMPARED TO",
+    "REF. [41] - CANTILEVER PLATE AND DIFFERENT",
+    "PANEL ELEMENTS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "082d8615b2fbb745": {
    "lines": [
     "-3"
@@ -51,6 +60,30 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "0a076a0136884830": {
+   "lines": [
+    "Consistent Mass",
+    "$\\varepsilon_{S}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0a1ad16dd1713d98": {
+   "lines": [
+    "TABLE 4.8 MODE SHAPES COMPARED TO FULL FINITE ELEMENT",
+    "MODEL - SINGLE BAY SHEAR WALL WITH CONCEN-",
+    "TRATED FLOOR MASSES"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0a99ab91a3468376": {
+   "lines": [
+    "8500"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "0ebef4c10734c693": {
    "lines": [
     ""
@@ -61,6 +94,13 @@
   "12c5cea54237ccdd": {
    "lines": [
     "?8"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "15e9323b8e256ab9": {
+   "lines": [
+    "5"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -81,9 +121,51 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "1b7ce3b53ff14c17": {
+   "lines": [
+    "Lumped Mass",
+    "E CASE",
+    "B"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "1bb17db7883df12b": {
    "lines": [
     "O Eliminated Nodes"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1c387ec21aeed044": {
+   "lines": [
+    "Lumped Mass",
+    "CASE A",
+    "$\\varepsilon_{S}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1e73cbb8bb7393cb": {
+   "lines": [
+    "E CASE",
+    "D"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "202acde25fe532aa": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2051aaa45fd0bbb9": {
+   "lines": [
+    "Lumped Mass",
+    "E CASE",
+    "C"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -95,9 +177,33 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "2451b0c1e87c6838": {
+   "lines": [
+    "3302"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2a0fe0a8b20621de": {
+   "lines": [
+    "Lumped",
+    "Mass",
+    "(CASE A)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "2bcfa5f48516d8eb": {
    "lines": [
     "7"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "323baa643237a5bc": {
+   "lines": [
+    "Consistent Mass",
+    "$\\varepsilon_{F}$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -123,9 +229,23 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "383223191015a079": {
+   "lines": [
+    "0.007"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "38b33f08b084fe09": {
    "lines": [
     "$\\geq$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3931a4f80d01d9cc": {
+   "lines": [
+    "3"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -151,6 +271,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "3c70d74b843f647b": {
+   "lines": [
+    "MODEL C"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "3ec0950f30f1c7ad": {
    "lines": [
     "for B1"
@@ -165,9 +292,56 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "43d6ffebef63d6e2": {
+   "lines": [
+    "Consis-",
+    "Lumped Mass",
+    "CASE",
+    "A"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "44de8f81bb773fc2": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "45236e0eaf5c4c29": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "467b91a0360c80f4": {
+   "lines": [
+    "0.126"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "493f06d0beb4d21c": {
+   "lines": [
+    "Panel Element",
+    "Type"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4a08ceee610f360d": {
+   "lines": [
+    "Consistent Mass",
+    "$\\varepsilon_{S}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5197a479a211f6e8": {
+   "lines": [
+    "Ref. [41]"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -179,9 +353,68 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "54d993320f56ae85": {
+   "lines": [
+    "Lumped Mass",
+    "CASE A",
+    "$\\varepsilon_{F}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "579bb053a042de4c": {
+   "lines": [
+    "Consistent Mass",
+    "$\\varepsilon_{S}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5a9ebc5e76a153c6": {
+   "lines": [
+    "$\\varepsilon_{p}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5c00c66d9498aaa6": {
+   "lines": [
+    "Consis-",
+    "tent",
+    "Mass"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5e4908acb109e684": {
+   "lines": [
+    "Lumped",
+    "Mass",
+    "CASE A"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5ea37af824363f56": {
+   "lines": [
+    "Period",
+    "c)",
+    "USING PANEL",
+    "ELEMENTS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5f37d2e422b34706": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "64635eafeaf67dba": {
+   "lines": [
+    "MODEL, A"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -214,9 +447,31 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "6a266a86953ed08f": {
+   "lines": [
+    "0.087"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6fd29937c917f968": {
+   "lines": [
+    "4 x (1,101/2,2)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "72f0d6e77f79bc92": {
    "lines": [
     "(200)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "736a6d2c923c65ec": {
+   "lines": [
+    "TABLE 4.2 COMPARISON OF NORMALIZED MODE SHAPES",
+    "CANTILEVER PLATE"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -228,6 +483,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "7b4114c2c0af6025": {
+   "lines": [
+    "0.3"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "7d83c8bbbb74fa8d": {
    "lines": [
     "NOTE:"
@@ -235,9 +497,32 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "807c3a8b51474786": {
+   "lines": [
+    "Consis-",
+    "tent",
+    "Mass"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "80fd62f4c566d32e": {
    "lines": [
     "ELEMENTS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8235cdd7af3f7677": {
+   "lines": [
+    "0.0067"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8e1c98331c45113e": {
+   "lines": [
+    "15.6"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -259,6 +544,14 @@
   "8faa0b6317f0564e": {
    "lines": [
     "TABLE 3.5 DYNAMIC STORAGE ARRAYS FOR MATRICES"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "93d7229570a2aaec": {
+   "lines": [
+    "$\\varepsilon_{p}$",
+    "MODEL B"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -287,6 +580,48 @@
   "9c1353a432d82aa0": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9ccbcc28e003237f": {
+   "lines": [
+    "0.0364"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9d0bfd99f289d0ef": {
+   "lines": [
+    "0.2"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9dc3ce09d5079d70": {
+   "lines": [
+    "Frequencies",
+    "(cps)",
+    "Ref. [44]"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a033ff9b03e326ad": {
+   "lines": [
+    "Frequencies",
+    "(cps)",
+    "Consis-",
+    "tent",
+    "Mass"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "aadd6633298333af": {
+   "lines": [
+    "TABLE 4.3 MODE SHAPES COMPARED TO REF. [41] -",
+    "CANTILEVER PLATE"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -330,6 +665,26 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "b9e23b00f8d8ca43": {
+   "lines": [
+    "Frequencies",
+    "(cps)",
+    "Consis-",
+    "tent",
+    "Mass"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ba59364cb8a6aa13": {
+   "lines": [
+    "Lumped Mass",
+    "CASE A",
+    "$\\varepsilon_{S}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "bae08b2b5573c81a": {
    "lines": [
     "3 Stages"
@@ -354,6 +709,16 @@
   "c0878ee2eb5f0bd4": {
    "lines": [
     "8"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c09ddb859be54a84": {
+   "lines": [
+    "$\\varepsilon_{S}$",
+    "Consis-",
+    "tent",
+    "Mass"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -386,9 +751,65 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "ca9e777475496527": {
+   "lines": [
+    "MODEL A"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cc14ff89a7887b6e": {
+   "lines": [
+    "0.020"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cd45d9f3a76deae6": {
+   "lines": [
+    "0.004"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d7eb0df07cd1c221": {
+   "lines": [
+    "1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d9dcbfbce8896e54": {
+   "lines": [
+    "8 x (101)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "dbf5a1aaecd3dc7b": {
    "lines": [
     "16"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e79eb110c295682d": {
+   "lines": [
+    "0?0160"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e8d526aa552ba25c": {
+   "lines": [
+    "MODEL C"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "eb7aa71a8b404a5b": {
+   "lines": [
+    "4"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -400,10 +821,27 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "f196e5f78cc60a6b": {
+   "lines": [
+    "Lumped Mass",
+    "CASE A",
+    "$\\varepsilon_{F}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "f58a0d1137eb6f05": {
    "lines": [
     "Element",
     "(2)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f68ec76a3d79aef8": {
+   "lines": [
+    "Consistent Mass",
+    "$\\varepsilon_{F}$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -418,6 +856,15 @@
   "fd5f2f96d5f74656": {
    "lines": [
     "?tions"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd89e8deb944fb29": {
+   "lines": [
+    "Consis-",
+    "tent",
+    "Mass"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
