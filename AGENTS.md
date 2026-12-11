@@ -40,7 +40,12 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   number as `\tag{2.16}` (an equation restated later keeps its first number and must print the
   same); a numeric table is a caption paragraph starting `TABLE 4.4`, then a pipe table whose
   header has one cell per printed column, repeating a spanning heading's words in each column
-  it spans. `tools/validate_equations.py` and `tools/validate_tables.py` rely on both. A figure
+  it spans. A table with no number column takes the same shape and is checked by its words: a
+spanning heading's words, which open each cell it spans (alone or before a sub-heading),
+count once, an image link in a cell prints nothing, and a
+box around each element sketch goes in `SKETCH_REGIONS` in `tools/validate_tables.py`, in the
+reading's pixels; a table printed sideways is read with `read <crop> --rotate 90`.
+`tools/validate_equations.py` and `tools/validate_tables.py` rely on both. A figure
   is an image link to its crop in `figures/`, then its caption (`FIG. 3.4 ...`) as plain prose.
   The prose check leaves each table (caption and pipe rows) and each image link out, using the
   crop's place on the page from `CROPS` in `tools/measure.py`, so a table or figure needs its

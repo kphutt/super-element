@@ -461,6 +461,27 @@ bottom, must equal the master's header cell; the caption and each group's elemen
 compared by the characters they print. A disagreement names the row and column by number, so
 renaming a header does not reopen settled cells.
 
+A table with no number column (TABLES 3.1, 3.2, 3.3 and 3.5) is checked by its words instead
+(SE-55). The caption is compared as above. Then the master's words, its header with a
+spanning heading counted once (the words a header cell opens with that also open the cell
+left of it, whether the heading is the whole cell or sits over sub-headings) and every body
+cell, an image link printing nothing, are
+compared with the words RapidOCR read below the caption, both ways, as multisets: a word the
+master has and the reading lacks fails, and so does a word the reading has and the master
+lacks. Words are split at spaces and compared by the characters they print. A segment lying
+wholly inside a box listed for its crop in `SKETCH_REGIONS` (in `validate_tables.py`, in the
+reading's own pixels) is left out, so specks inside an element sketch do not fail the check;
+a speck outside every box must be settled like any other word. Each segment with a word
+either way becomes one item, offered to the judge as the master would print that segment: an
+extra word is swapped for the missing word most like it, if the two share at least half
+their characters, and dropped otherwise, so a speck is offered as nothing. A missing word no
+segment answers for is an item with no crop. Items settle through the ledger by their pin,
+as cells do. Where a word sits is not checked.
+
+A table printed sideways is read upright: `read <crop> --rotate 90` turns the crop clockwise
+by 90, 180 or 270 degrees before RapidOCR reads it, and stores the turn in the reading, so
+judge crops are cut from the same upright image. The crop PNG stays as printed.
+
 ### Results on the real pages
 
 Equations. 13 formulas on the fixture pages: 10 displayed equations (pp. 20, 28 and 38) and 3
@@ -564,15 +585,30 @@ entry on a page no checked file holds, which must fail (and pass when another fi
 the ledger holds that page); a ledger entry settling only its pinned equation; the judge
 settling only on an exact match; and the exit code.
 
-`python tools/validate_tables.py --self-test` runs 14 guards on a synthetic table: a changed
+`python tools/validate_tables.py --self-test` checks, on a synthetic table: a changed
 digit, a moved cell, a lost sign, a header, a caption, a label, a row count, a missing column,
-a table with no number column, a stray cell, no table, no reading, a malformed ledger entry,
-a pinned entry settling only its cell, the judge's exact match, and the exit code.
+a stray cell, no table, no reading, a malformed ledger entry, a pinned entry settling only its
+cell, the judge's exact match, and the exit code. Then, on a synthetic table with no number
+column (SE-55): its words matching, with a page number above the caption and a speck inside
+its sketch box, must pass; a word changed, dropped or added, and a speck outside the box or
+on its edge, must fail; misread words are offered to the judge as the master prints them, a
+speck as nothing, and settle through the ledger; a missing word no segment answers for is
+one item with its count; one extra word is one item; and a master word answers for one
+misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id.
+
+`python tools/validate_tables.py sideways` needs the RapidOCR wheels, so it is not in the
+self-test. It draws a small text-only table, turns it sideways, and runs `read` on it: with
+`--rotate 90` it must pass and the stored size must be the upright one; with `--rotate 0` it
+must fail; and a judge crop of one word, cut from the upright image, must read as that word.
 
 Each guard was disabled in turn in a scratch copy (an `if` made false, a loop given nothing,
-a statement removed) and each time the self-test failed: 25 of 25 and 14 of 14. The same run
+a statement removed) and each time the self-test failed: 25 of 25 and, for the phase 3 table
+guards, 14 of 14. The same run
 on `validate_prose.py`, whose alignment phase 3 reuses through a new `page_alignment()`,
 still catches 20 of 20, and its fixtures still pass.
+
+SE-55's word check and `--rotate` were hand-mutated the same way: 72 mutations of its
+changed lines, all caught by the self-test or by `sideways`.
 
 ## Proof for phase 4
 
@@ -1157,7 +1193,24 @@ failed, on the case named for that rule: 22 of 22.
 - **Tables: layout assumptions.** A number column needs a number in at least half the rows; a
   printed row needs two cells, and a row where RapidOCR read only one would be taken for a
   stray, so the row count fails. Both fail the check rather than pass it. A table split over
-  two pages is not handled yet, and a table with no number column fails as unchecked.
+  two pages is not handled yet.
+- **Tables with no number column: word position is not checked** (SE-55). Words are compared
+  as multisets, so a word moved to another cell, or two cells swapped, passes. This was
+  accepted for TABLES 3.1, 3.2, 3.3 and 3.5, whose words are labels and remarks, not
+  numbers.
+- **Tables with no number column: a sketch box hides everything in it.** A word RapidOCR
+  reads wholly inside a `SKETCH_REGIONS` box is not checked, so a box must hold only the
+  sketch. On TABLE 3.5 the sketches' upside-down inner labels read as garbage and need one.
+- **Tables with no number column: merges go to a person.** RapidOCR sometimes merges two
+  words ("3.Stages") or splits one; the judge is offered one word's swap at a time, so such a
+  segment cannot match the master and must be settled by a person. Pairing is greedy, top to
+  bottom, so a garbled segment can take a missing word another segment needed; that only
+  changes what the judge is offered, and the check still fails until each item settles.
+- **Tables with no number column: two header cells that open with the same word** count
+  that word once, as a spanning heading. If the scan prints it in both, the check fails and a
+  person settles it; it never passes wrongly.
+- **Tables: `--rotate` is tested only with the wheels.** The `sideways` command runs RapidOCR,
+  so pre-commit does not run it; the self-test covers the turn and the option without it.
 - **Tables: header judge crops.** A column's crop holds the heading spanning it and the
   column's own band, which can show a sliver of the neighbouring heading; the judge prompt
   says to ignore slivers, and on TABLE 4.4 it did.
