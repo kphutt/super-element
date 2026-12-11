@@ -455,7 +455,13 @@ column it spans (the shape TABLE 4.4 already has in the conversion sample). The 
 reading is grouped by position, never by text: number columns are clusters of x-centres that
 have a number in at least half the rows (so the "1" and "7" specks among the element sketches
 do not make a column); printed rows are clusters by y with two or more cells, paired with
-master rows in order; a one-cell row is a stray the master must answer for. Every cell must
+master rows in order; a one-cell row is a stray the master must answer for. Where the
+master's first column numbers its rows (TABLE 3.4), a printed row must also have a cell in
+that column, and a row lying wholly above the first printed row is left to the header check,
+so digits printed over the headings ("ND = 2") and specks above the box are header text, not
+rows. On the master side, a number column's body cells are all numbers or blank, with at
+least one number, and a blank cell is compared as blank; when the first column is a number
+column, the cell check compares it and no element label is checked. Every cell must
 equal the master's exactly, sign and decimal mark included. Each column's header text, top to
 bottom, must equal the master's header cell; the caption and each group's element label are
 compared by the characters they print. A disagreement names the row and column by number, so
@@ -1194,6 +1200,19 @@ failed, on the case named for that rule: 22 of 22.
   printed row needs two cells, and a row where RapidOCR read only one would be taken for a
   stray, so the row count fails. Both fail the check rather than pass it. A table split over
   two pages is not handled yet.
+- **Tables: a blank master cell is compared as blank** (SE-43). A number column may leave
+  cells blank, as TABLE 3.4 does in rows 13 to 18. A value the master drops as a blank shows
+  only if RapidOCR reads it, as a stray cell.
+- **Tables that number their rows: the edge between header and body** (SE-43). A grid row
+  with no cell in the number column is not a printed row, and a row wholly above the first
+  printed row is compared as header text, not as a stray cell. A mark there passes if the
+  master's header holds the same characters. A row that reaches into the body is still a
+  stray. A printed row whose number RapidOCR lost is not counted, so the row count fails.
+- **Tables that number their rows: no label check** (SE-43). The first column is compared
+  by the cell check instead.
+- **Tables: a ledger entry for a table no caption claims is reported nowhere** (SE-43). The
+  stale-entry note lists only the checked table's own entries. Such an entry cannot settle
+  anything.
 - **Tables with no number column: word position is not checked** (SE-55). Words are compared
   as multisets, so a word moved to another cell, or two cells swapped, passes. This was
   accepted for TABLES 3.1, 3.2, 3.3 and 3.5, whose words are labels and remarks, not

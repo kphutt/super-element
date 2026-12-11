@@ -382,8 +382,9 @@ def tables_in(tree, label, stem, text, reads):
 # A figure's caption, as tools/validate_prose.py leaves it: a paragraph starting `FIG. 3.4`.
 # Masters keep the printed line breaks, so a body line wrapped to start with `FIG. 3.4` is not
 # a caption: only a line at the start of the file, after a blank line (spaces allowed, as in
-# BLOCK_BREAK) or after a page marker. The page is read at the caption, group `cap`.
-FIG_CAPTION = re.compile(r"(?:\A|\n[ \t]*\n|-->[ \t]*\n)(?P<cap>\*?FIG\.\s+"
+# BLOCK_BREAK) or after a page marker. The page is read at the caption, group `cap`. The space
+# after `FIG.` may be missing, as the typist left it out of `FIG.3.6` on p. 70.
+FIG_CAPTION = re.compile(r"(?:\A|\n[ \t]*\n|-->[ \t]*\n)(?P<cap>\*?FIG\.\s*"
                          r"((?:[1-9][0-9]*|[A-Z])\.[1-9][0-9]*)\b)")
 FRONT_MATTER = "Front matter"
 
@@ -962,9 +963,10 @@ def list_cases(must):
     must(got == {("FIG.", "3.4"): [("c", "68")], ("FIG.", "3.5"): [("c", "70")]},
          f"case 'fig-caption-wrapped': {got}")
     # A caption after a line of spaces, or after a marker with a trailing space, still counts,
-    # and on its own page; two captions in a row both count.
+    # and on its own page; two captions in a row both count, the second with no space after
+    # `FIG.` as printed on p. 70.
     text = ("<!-- page 68 -->\n\nSome text.\n   \nFIG. 3.4  ONE\n\n<!-- page 70 --> \n"
-            "FIG. 3.5  TWO\n\nFIG. 3.6  THREE\n")
+            "FIG. 3.5  TWO\n\nFIG.3.6  THREE\n")
     got = captions_in("c", text)
     must(got == {("FIG.", "3.4"): [("c", "68")], ("FIG.", "3.5"): [("c", "70")],
                  ("FIG.", "3.6"): [("c", "70")]}, f"case 'fig-caption-space': {got}")

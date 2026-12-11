@@ -86,7 +86,12 @@ TURNS = (0, 90, 180, 270)  # `read --rotate`: degrees clockwise that turn the cr
 # Where the sketches sit in a word-checked table's crop, in the reading's pixels (after any
 # --rotate): crop name -> [(left, top, right, bottom)]. A reading segment wholly inside one is a
 # mark in a drawing, not a word of the table (the way the prose check leaves out a crop).
-SKETCH_REGIONS = {}
+SKETCH_REGIONS = {
+    "table-3-1": [(0, 276, 1860, 2278)],                       # the growth-pattern sketches
+    "table-3-2": [(700, 275, 1300, 1850)],                     # the element sketches
+    "table-3-3": [(0, 330, 700, 1210), (0, 1280, 700, 2150)],  # the element sketches
+    "table-3-5": [(270, 550, 520, 1770)],                      # the storage bar's side labels
+}
 
 
 class Fail(dict):
@@ -147,7 +152,10 @@ def label_of(cell):
 
 
 def numeric_columns(rows):
-    return [c for c in range(len(rows[0])) if all(NUMBER.fullmatch(r[c]) for r in rows)]
+    """The number columns: every body cell a number or blank, and at least one a number. TABLE
+    3.4 prints no ND = 2 numbers in rows 13 to 18; a column of sketches alone stays a word one."""
+    return [c for c in range(len(rows[0])) if any(r[c] for r in rows)
+            and all(not r[c] or NUMBER.fullmatch(r[c]) for r in rows)]
 
 
 # ----------------------------------------------------------------------------
@@ -229,8 +237,16 @@ def structure(reading, master):
     grid_rows = []
     for line in lines_of([s for s in body if NUMBERISH.fullmatch(s["text"])], h):
         grid_rows.append(line)
-    printed = [r for r in grid_rows if len(r) >= 2]
+    # A printed row has two cells; where the master numbers its rows (TABLE 3.4), one of them is
+    # the row's number, so digits in the header ("ND = 2") and specks above it are not a row.
+    numbered = ncols[0] == 0
+    printed = [r for r in grid_rows if len(r) >= 2
+               and (not numbered or any(col_of(s) == 0 for s in r))]  # guard: numbered-row
     body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
+    # Rows wholly above the first printed row are the header's, which the header check
+    # compares; a row that reaches into the body stays, so a mark there is still a stray.
+    grid_rows = [r for r in grid_rows
+                 if not numbered or max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
     # Header: everything between the caption and the first printed row.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and s["box"][3] < body_top]
@@ -427,9 +443,10 @@ def check_table(text, number, reading, ledger):
                     lo, hi = parts["cols"][c]
                     add("cell", f"after row {k + 1}, column {ncols[c] + 1}", "",  # guard: stray
                         s["text"], [[lo, s["box"][1], hi, s["box"][3]]])
-    # Labels: one per group of rows.
+    # Labels: one per group of rows, unless the first column is itself a number column (TABLE
+    # 3.4 numbers its rows), whose cells the cell check has compared.
     groups = []
-    for r in master["rows"]:
+    for r in (master["rows"] if 0 not in ncols else []):
         lab = label_of(r[0])
         if not groups or groups[-1] != lab:
             groups.append(lab)
@@ -458,8 +475,8 @@ def settle(number, reading, ledger, items, fails, notes):
         fails.append(Fail(part=it["part"], where=it["where"], master=it["master"],
                           reading=it["reading"], item=it))
     for e in ledger.get("settled", []):
-        if set(e) == LEDGER_KEYS and (e["table"], e["part"], e["where"], e["master"],
-                                      e["reading"]) not in used:
+        if set(e) == LEDGER_KEYS and e["table"] == number and (  # guard: other-table
+                e["table"], e["part"], e["where"], e["master"], e["reading"]) not in used:
             notes.append(f"stale ledger entry {e['part']} {e['where']}: matches no disagreement")
     return {"fails": fails, "items": items, "notes": notes}
 
@@ -866,6 +883,48 @@ def self_check():
         with contextlib.redirect_stdout(io.StringIO()):
             code = report("t", "1.1", res)
         must(code == want, f"case 'exit' exited {code}, not {want}")
+    # blank: a number column may leave a cell blank; a column with no number is not one.
+    must(numeric_columns([["1", "", "x", ""], ["2", "5", "", ""]]) == [0, 1],
+         "case 'blank' found the wrong number columns")
+    # numbered-rows: a first column of row numbers is a number column, with no label check.
+    numbered = ("TABLE 1.2  NUMBERED ROWS\n\n| No. | A | B |\n|---|---|---|\n"
+                "| 1 | 11 | |\n| 2 | 12 | -7 |\n")
+    nsegs = [seg("TABLE 1.2 NUMBERED ROWS", 100, 50, 700, 100), seg("No.", 100, 300, 200, 350),
+             seg("A", 430, 300, 470, 350), seg("B", 730, 300, 770, 350)]
+    for no, a, b, y in (("1", "11", "", 500), ("2", "12", "-7", 600)):
+        nsegs += [seg(no, 130, y, 170, y + 50), seg(a, 420, y, 480, y + 50)]
+        nsegs += [seg(b, 720, y, 780, y + 50)] if b else []
+    nread = {"crop": "synthetic-numbered", "size": [1000, 800], "segments": nsegs, "dropped": []}
+    got = check_table(numbered, "1.2", nread, empty)["fails"]
+    must(not got, f"case 'numbered-rows' failed: {[(f['part'], f.get('where')) for f in got]}")
+    # numbered-row, header-rows: a row of digits over the headings (TABLE 3.4's "ND = 2" and
+    # "ND = 3") is neither a printed row nor cells; the header check still reads the digits.
+    hsegs = nsegs + [seg("2", 435, 230, 465, 270), seg("3", 735, 230, 765, 270)]
+    hnum = numbered.replace("| No. | A | B |", "| No. | 2 A | 3 B |")
+    got = check_table(hnum, "1.2", {**nread, "segments": hsegs}, empty)["fails"]
+    must(not got, f"case 'numbered-row'/'header-rows' failed: "
+                  f"{[(f['part'], f.get('where')) for f in got]}")
+    # straddle: a stray that starts above the first printed row and runs into it, or ends
+    # just where it starts, is a cell disagreement, not dropped between header and body.
+    for bottom in (510, 500):
+        strad = {**nread, "segments": nsegs + [seg("9", 735, 430, 765, bottom)]}
+        got = check_table(numbered, "1.2", strad, empty)["fails"]
+        must(any(f.get("reading") == "9" for f in got),
+             f"case 'straddle' dropped a stray ending at y {bottom}: "
+             f"{[(f['part'], f.get('where')) for f in got]}")
+    # header-rows-unnumbered: in a table that does not number its rows, a one-cell row wholly
+    # above the first printed row is still a stray cell, even when the header prints its digit.
+    unum = sub("| Type | Mode | Mass ε_F | Mass ε_S |", "| Type | Mode | Mass ε_F 9 | Mass ε_S |")
+    got = check_table(unum, "1.1", with_segs(lambda ss: ss + [seg("9", 690, 400, 720, 440)]),
+                      empty)["fails"]
+    must(any(f.get("reading") == "9" and f["part"] == "cell" for f in got),
+         f"case 'header-rows-unnumbered' dropped the stray: "
+         f"{[(f['part'], f.get('where')) for f in got]}")
+    # other-table: an entry for another table in the same ledger is not stale here.
+    other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
+             "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+    must(not check_table(master, "1.1", reading, {"settled": [other]})["notes"],
+         "case 'other-table' called another table's entry stale")
     try:
         SKETCH_REGIONS["synthetic-words"] = [(100, 400, 400, 700)]
         words_check(must, seg, empty)

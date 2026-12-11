@@ -81,7 +81,20 @@ LINE_FILL = 0.25     # a row (column) is part of a line when its longest ink run
 # (PDF index, left, top, width, height). The size is pinned here, not read from the PNG, so a
 # crop that was clipped or replaced fails the check.
 CROPS = {
+    "table-3-1": (82, 400, 470, 1860, 2545),    # printed p. 60
+    "table-3-2": (83, 360, 500, 1830, 2430),    # printed p. 61
+    "table-3-3": (84, 440, 490, 1760, 2485),    # printed p. 62
+    "table-3-4": (85, 400, 510, 1800, 2210),    # printed p. 63
+    "table-3-5": (86, 380, 420, 1830, 2560),    # printed p. 64, printed sideways
+    "fig-3-1": (87, 640, 860, 1230, 720),       # printed p. 65
+    "fig-3-2": (88, 440, 1110, 1760, 830),      # printed p. 66
+    "fig-3-3": (89, 280, 870, 1920, 720),       # printed p. 67
     "fig-3-4": (90, 127, 891, 2244, 1485),      # printed p. 68
+    "fig-3-5": (91, 470, 1060, 1690, 740),      # printed p. 69
+    "fig-3-6": (92, 440, 960, 1580, 740),       # printed p. 70
+    "fig-3-7": (93, 690, 930, 1210, 720),       # printed p. 71
+    "fig-3-8": (94, 590, 840, 1030, 770),       # printed p. 72
+    "fig-3-9": (95, 480, 850, 1520, 810),       # printed p. 73
     "table-4-4": (120, 331, 478, 1938, 2119),   # printed p. 97
     "blot-vi-5-4-2": (8, 640, 2075, 1610, 85),  # printed p. vi: the word a blot hides
     "fig-2-1": (54, 500, 600, 1650, 2360),      # printed p. 33
