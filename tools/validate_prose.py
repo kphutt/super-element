@@ -1970,6 +1970,12 @@ def region_cases():
     clean = run()
     if clean["fails"] or clean["windows"]:
         sys.exit(f"self-check: the page with a table and a figure failed: {clean['fails']}")
+    # model-link: a model-drawing link goes in the table's label cell after " — ", beside the
+    # table's own links, and the prose check leaves the whole pipe table out, link included
+    # (SE-37, the 2026-12-10 Decision in the notes file).
+    linked = run(edit("| 1.5 | 2.5 |", "| 1.5 — [data](x.json) · [svg](x.svg) | 2.5 |"))
+    if linked["fails"] or linked["windows"]:
+        sys.exit(f"self-check: case 'model-link': a label-cell link failed: {linked['fails']}")
     other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
     cases = [  # (case, the FAIL types it may produce, the result)
         ("region-dropped-prose", {"line", "missing", "count"},
@@ -1989,6 +1995,10 @@ def region_cases():
             "TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n",
             "| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\nTABLE 1.1  SMALL\n"))),
         ("image-crop", {"region"}, run(edit("fig-1-1.png", "fig-9-9.png"))),
+        # model-previews: a second table of preview images, with no TABLE caption of its own,
+        # is a pipe table with no caption above it, whatever the captioned table above it.
+        ("model-previews", {"region"}, run(REGION_MASTER
+                                           + "\n| ![e1](../elements/e1.preview.png) |\n|---|\n")),
         # A table crop is left out only by its caption and pipe table. The caption and rows
         # deleted with an image link to the table's crop kept must fail; so must the image link
         # beside an intact table; and a table crop on the page that nothing claims, even where
