@@ -163,7 +163,7 @@
    "reading": "ω_{?}",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop 568c21ef47fb4f21 is cut from RapidOCR's boxes and cuts the subscript at its bottom edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows omega with subscript p in `omega1 to omegap`",
+   "evidence": "crop 6c5c9b1e332cfcc8 is cut from RapidOCR's boxes and cuts the subscript at its bottom edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows omega with subscript p in `omega1 to omegap`",
    "reason": "the crop missed the subscript; the page shows the master"
   },
   {

@@ -534,11 +534,14 @@ def ocr_glyphs(text):
     return [g[0] for g in master_glyphs(text)]
 
 
-def master_glyphs(text):
+def master_glyphs(text, names=None):
     """[(char, kind, start, end)] for a Markdown master, with source offsets.
 
     The same characters and kinds as tools/ocr_ab.py glyphs() (the self-test holds it to
-    that), plus HTML comments dropped. kind is word, punct, inline or display.
+    that), plus HTML comments dropped. kind is word, punct, inline or display. names:
+    {LaTeX command: glyph}, such as {"sigma": "σ"}, printed as that glyph inside a formula
+    instead of as the command's letters; tools/validate_equations.py passes its Greek
+    letters, so that a formula is found by the letter RapidOCR reads.
     """
     blank = list(text)
     pats = (COMMENT, re.compile(r"(?m)^[ \t]*#+[ \t]*"), re.compile(r"(?m)^[ \t]*>[ \t]?"))
@@ -551,7 +554,11 @@ def master_glyphs(text):
         display, inline, prose = m.groups()
         if prose is None:
             kind = "display" if display is not None else "inline"
-            for c in _norm(ocr_ab.latex_glyphs(display if display is not None else inline)):
+            tex = display if display is not None else inline
+            if names:
+                tex = re.sub(r"\\([A-Za-z]+)",  # guard: names
+                             lambda n: names.get(n.group(1), n.group(0)), tex)
+            for c in _norm(ocr_ab.latex_glyphs(tex)):
                 out.append((c, kind, m.start(), m.end()))
             continue
         i, base = 0, m.start(3)
@@ -752,14 +759,15 @@ def compare_page(page_text, offset, reading):
     return windows, (prose_master, prose_reading)
 
 
-def page_alignment(page_text, offset, reading):
+def page_alignment(page_text, offset, reading, names=None):
     """(master glyphs, reading glyphs, ops, display lines) for one page.
 
     A reading line is a display line when most of its glyphs align with displayed maths, or
     when absorb_scripts() takes it as one of an equation's scripts. tools/validate_equations.py
-    uses the same alignment to find where each formula is on the page.
+    uses the same alignment to find where each formula is on the page, with names, its
+    Greek letters (master_glyphs).
     """
-    mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text)]
+    mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text, names)]
     rg = reading_glyphs(reading)
     ops = align(mg, rg)
     on_display = {}

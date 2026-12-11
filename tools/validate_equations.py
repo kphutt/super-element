@@ -310,7 +310,7 @@ def locate(page_text, reading):
     misread out of the equation. An inline formula is the union of the reading words its
     glyphs align with.
     """
-    mg, rg, ops, _ = vp.page_alignment(page_text, 0, reading)
+    mg, rg, ops, _ = vp.page_alignment(page_text, 0, reading, GREEK)  # guard: greek
     forms = formulas(page_text)
     owner = {}
     for n, (kind, tex, a, b) in enumerate(forms):

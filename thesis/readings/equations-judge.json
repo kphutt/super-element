@@ -136,6 +136,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "4d742e0f9d5cbee5": {
+   "latex": "\\epsilon_{p},",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "4f99124bfccd3783": {
    "latex": "for \\varepsilon_{p'}",
    "model": "claude-opus-5-5",
@@ -358,6 +363,16 @@
   },
   "f4b1509458b62af6": {
    "latex": "\\sigma_{x}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f82fdea2310c6ca5": {
+   "latex": "\\text{and shear stresses } \\sigma_{xy},",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fa24a06c39239541": {
+   "latex": "\\epsilon_{p},",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
