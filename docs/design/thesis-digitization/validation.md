@@ -463,7 +463,9 @@ renaming a header does not reopen settled cells.
 
 A table with no number column (TABLES 3.1, 3.2, 3.3 and 3.5) is checked by its words instead
 (SE-55). The caption is compared as above. Then the master's words, its header with a
-spanning heading counted once and every body cell, an image link printing nothing, are
+spanning heading counted once (the words a header cell opens with that also open the cell
+left of it, whether the heading is the whole cell or sits over sub-headings) and every body
+cell, an image link printing nothing, are
 compared with the words RapidOCR read below the caption, both ways, as multisets: a word the
 master has and the reading lacks fails, and so does a word the reading has and the master
 lacks. Words are split at spaces and compared by the characters they print. A segment lying
@@ -592,7 +594,7 @@ its sketch box, must pass; a word changed, dropped or added, and a speck outside
 on its edge, must fail; misread words are offered to the judge as the master prints them, a
 speck as nothing, and settle through the ledger; a missing word no segment answers for is
 one item with its count; one extra word is one item; and a master word answers for one
-misread only. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270.
+misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270.
 
 `python tools/validate_tables.py sideways` needs the RapidOCR wheels, so it is not in the
 self-test. It draws a small text-only table, turns it sideways, and runs `read` on it: with
@@ -600,9 +602,13 @@ self-test. It draws a small text-only table, turns it sideways, and runs `read` 
 must fail; and a judge crop of one word, cut from the upright image, must read as that word.
 
 Each guard was disabled in turn in a scratch copy (an `if` made false, a loop given nothing,
-a statement removed) and each time the self-test failed: 25 of 25 and 14 of 14. The same run
+a statement removed) and each time the self-test failed: 25 of 25 and, for the phase 3 table
+guards, 14 of 14. The same run
 on `validate_prose.py`, whose alignment phase 3 reuses through a new `page_alignment()`,
 still catches 20 of 20, and its fixtures still pass.
+
+SE-55's word check and `--rotate` were hand-mutated the same way: 69 mutations of its
+changed lines, all caught by the self-test or by `sideways`.
 
 ## Proof for phase 4
 
@@ -1200,6 +1206,9 @@ failed, on the case named for that rule: 22 of 22.
   segment cannot match the master and must be settled by a person. Pairing is greedy, top to
   bottom, so a garbled segment can take a missing word another segment needed; that only
   changes what the judge is offered, and the check still fails until each item settles.
+- **Tables with no number column: two header cells that open with the same word** count
+  that word once, as a spanning heading. If the scan prints it in both, the check fails and a
+  person settles it; it never passes wrongly.
 - **Tables: `--rotate` is tested only with the wheels.** The `sideways` command runs RapidOCR,
   so pre-commit does not run it; the self-test covers the turn and the option without it.
 - **Tables: header judge crops.** A column's crop holds the heading spanning it and the

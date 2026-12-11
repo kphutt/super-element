@@ -278,13 +278,20 @@ def words(text):
 
 
 def master_words(master):
-    """The words of a master pipe table: the header, a cell repeating the one left of it (a
-    spanning heading) counted once, then every body cell. An image link prints nothing, a link
-    prints its text, and " — " and after is ours, as in the first column (label_of)."""
-    head = master["header"]
-    cells = [c for k, c in enumerate(head) if k == 0 or c != head[k - 1]]
-    cells += [c for r in master["rows"] for c in r]
-    return [w for c in cells for w in words(label_of(re.sub(r"!\[[^\]]*\]\([^)]*\)", "", c)))]
+    """The words of a master pipe table: the header, the words a cell opens with that also
+    open the cell left of it (a spanning heading, whole or over sub-headings) counted once,
+    then every body cell. An image link prints nothing, a link prints its text, and " — " and
+    after is ours, as in the first column (label_of)."""
+    def cell(c):
+        return words(label_of(re.sub(r"!\[[^\]]*\]\([^)]*\)", "", c)))
+    out, left = [], []
+    for ws in map(cell, master["header"]):
+        n = 0
+        while n < min(len(ws), len(left)) and ws[n] == left[n]:
+            n += 1
+        out += ws[n:]
+        left = ws
+    return out + [w for r in master["rows"] for c in r for w in cell(c)]
 
 
 def word_items(master, reading, parts, add):
@@ -940,6 +947,12 @@ def words_check(must, seg, empty):
     res = check(edit("| element B1 |", "| element B1 retained retained |"))
     must(items(res) == [("not read", "retained retained", "")] and not res["items"][-1]["pieces"],
          f"case 'word-missing' gave {items(res)}")
+    # A spanning heading over sub-headings: its words open each cell and print once.
+    two = edit("| TYPE | DOUBLE PROGRESSION | DOUBLE PROGRESSION | TYPE |",
+               "| TYPE | DOUBLE PROGRESSION START | DOUBLE PROGRESSION END | TYPE |")
+    rd = {**reading, "segments": segs + [seg("START", 300, 260, 450, 300),
+                                         seg("END", 600, 260, 700, 300)]}
+    must(not check(two, rd)["fails"], "case 'word-span' failed")
     # One extra word is one item, and a master word answers for one misread only.
     one = edit("DOUBLE PROGRESSION | TYPE |", "DOUBLE PROGRESSION | |")
     must(items(check(one)) == [("at (100, 200)", "", "TYPE")], "case 'word-count' failed")

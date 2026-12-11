@@ -41,7 +41,8 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   same); a numeric table is a caption paragraph starting `TABLE 4.4`, then a pipe table whose
   header has one cell per printed column, repeating a spanning heading's words in each column
   it spans. A table with no number column takes the same shape and is checked by its words: a
-spanning heading's repeated words count once, an image link in a cell prints nothing, and a
+spanning heading's words, which open each cell it spans (alone or before a sub-heading),
+count once, an image link in a cell prints nothing, and a
 box around each element sketch goes in `SKETCH_REGIONS` in `tools/validate_tables.py`, in the
 reading's pixels; a table printed sideways is read with `read <crop> --rotate 90`.
 `tools/validate_equations.py` and `tools/validate_tables.py` rely on both. A figure
