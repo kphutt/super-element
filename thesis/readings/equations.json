@@ -756,6 +756,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "98629deaf165a679": {
+   "latex": "\\sigma_{y}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "98867667a132f966": {
    "latex": "[K_{22}] = [\\tilde{L}][\\tilde{L}]^{T} \\tag{3.2}",
    "model": "claude-opus-5-5",
@@ -798,6 +803,11 @@
   },
   "a02a6731dc9a75f7": {
    "latex": "O\\bar{B} = OB/n^{3} = \\frac{3}{2} z - z^{2} - \\frac{1}{3} z^{3} \\tag{3.13}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a0fda7eb68cd5db5": {
+   "latex": "\\sigma_{xy}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
