@@ -5,6 +5,8 @@ Closed work, newest first. Open work is in [super-element-backlog.md](super-elem
 
 | # | Closed | Item | What wrapped up | Shipped in | Release |
 |---|---|---|---|---|---|
+| <a id="se-43"></a>SE-43 | 2026-12-10 | Convert Chapter III into `thesis/03-panel-super-element.md` | `thesis/03-panel-super-element.md` holds Chapter III, printed pages 34 to 73 with its divider, and `python tools/validate.py` prints `clean` with the scan in place. | #26, beee5a34da675f4d64903a2ec00dcd85f4d73848 | |
+| <a id="se-55"></a>SE-55 | 2026-12-10 | Check tables with no number column by their words | `python tools/validate_tables.py` compares the words in a no-number table's crop with its pipe table both ways, leaves out specks inside a sketch box, and reads a sideways table with `read --rotate`. | #25, 3c2549840a202de86b9d8e76b2580bdd231ab048 | |
 | <a id="se-42"></a>SE-42 | 2026-12-10 | Convert Chapter II into `thesis/02-equilibrium-equations.md` | `thesis/02-equilibrium-equations.md` holds Chapter II, printed pages 11 to 33 with its divider, and `python tools/validate.py` prints `clean` with the scan in place. | #22, 412a3dd50efebabd2f9e1f5ec1de4afb07291ab9 | |
 | <a id="se-41"></a>SE-41 | 2026-12-10 | Convert Chapter I into `thesis/01-introduction.md` | `thesis/01-introduction.md` holds Chapter I, printed pages 1 to 10 with its divider, and `python tools/validate.py` prints `clean` with the scan in place. | #21, 3388b81ac978d6f30662a0bd4503f219515c0b9c | |
 | <a id="se-40"></a>SE-40 | 2026-12-10 | Convert the front matter into `thesis/00-front-matter.md` | `thesis/00-front-matter.md` holds the contents and both lists, `LEGACY` is empty, and `python tools/validate.py` prints `clean` with the scan in place. | #18, ca831e085c924eab1d4d5f58a566beeb02d718ee | |
