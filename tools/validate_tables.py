@@ -147,7 +147,10 @@ def label_of(cell):
 
 
 def numeric_columns(rows):
-    return [c for c in range(len(rows[0])) if all(NUMBER.fullmatch(r[c]) for r in rows)]
+    """The number columns: every body cell a number or blank, and at least one a number. TABLE
+    3.4 prints no ND = 2 numbers in rows 13 to 18; a column of sketches alone stays a word one."""
+    return [c for c in range(len(rows[0])) if any(r[c] for r in rows)
+            and all(not r[c] or NUMBER.fullmatch(r[c]) for r in rows)]
 
 
 # ----------------------------------------------------------------------------
@@ -427,9 +430,10 @@ def check_table(text, number, reading, ledger):
                     lo, hi = parts["cols"][c]
                     add("cell", f"after row {k + 1}, column {ncols[c] + 1}", "",  # guard: stray
                         s["text"], [[lo, s["box"][1], hi, s["box"][3]]])
-    # Labels: one per group of rows.
+    # Labels: one per group of rows, unless the first column is itself a number column (TABLE
+    # 3.4 numbers its rows), whose cells the cell check has compared.
     groups = []
-    for r in master["rows"]:
+    for r in (master["rows"] if 0 not in ncols else []):
         lab = label_of(r[0])
         if not groups or groups[-1] != lab:
             groups.append(lab)
@@ -866,6 +870,20 @@ def self_check():
         with contextlib.redirect_stdout(io.StringIO()):
             code = report("t", "1.1", res)
         must(code == want, f"case 'exit' exited {code}, not {want}")
+    # blank: a number column may leave a cell blank; a column with no number is not one.
+    must(numeric_columns([["1", "", "x", ""], ["2", "5", "", ""]]) == [0, 1],
+         "case 'blank' found the wrong number columns")
+    # numbered-rows: a first column of row numbers is a number column, with no label check.
+    numbered = ("TABLE 1.2  NUMBERED ROWS\n\n| No. | A | B |\n|---|---|---|\n"
+                "| 1 | 11 | |\n| 2 | 12 | -7 |\n")
+    nsegs = [seg("TABLE 1.2 NUMBERED ROWS", 100, 50, 700, 100), seg("No.", 100, 300, 200, 350),
+             seg("A", 430, 300, 470, 350), seg("B", 730, 300, 770, 350)]
+    for no, a, b, y in (("1", "11", "", 500), ("2", "12", "-7", 600)):
+        nsegs += [seg(no, 130, y, 170, y + 50), seg(a, 420, y, 480, y + 50)]
+        nsegs += [seg(b, 720, y, 780, y + 50)] if b else []
+    nread = {"crop": "synthetic-numbered", "size": [1000, 800], "segments": nsegs, "dropped": []}
+    got = check_table(numbered, "1.2", nread, empty)["fails"]
+    must(not got, f"case 'numbered-rows' failed: {[(f['part'], f.get('where')) for f in got]}")
     try:
         SKETCH_REGIONS["synthetic-words"] = [(100, 400, 400, 700)]
         words_check(must, seg, empty)
