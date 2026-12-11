@@ -246,7 +246,7 @@ def structure(reading, master):
     # Rows wholly above the first printed row are the header's, which the header check
     # compares; a row that reaches into the body stays, so a mark there is still a stray.
     grid_rows = [r for r in grid_rows
-                 if max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
+                 if not numbered or max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
     # Header: everything between the caption and the first printed row.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and s["box"][3] < body_top]
@@ -912,6 +912,14 @@ def self_check():
         must(any(f.get("reading") == "9" for f in got),
              f"case 'straddle' dropped a stray ending at y {bottom}: "
              f"{[(f['part'], f.get('where')) for f in got]}")
+    # header-rows-unnumbered: in a table that does not number its rows, a one-cell row wholly
+    # above the first printed row is still a stray cell, even when the header prints its digit.
+    unum = sub("| Type | Mode | Mass ε_F | Mass ε_S |", "| Type | Mode | Mass ε_F 9 | Mass ε_S |")
+    got = check_table(unum, "1.1", with_segs(lambda ss: ss + [seg("9", 690, 400, 720, 440)]),
+                      empty)["fails"]
+    must(any(f.get("reading") == "9" and f["part"] == "cell" for f in got),
+         f"case 'header-rows-unnumbered' dropped the stray: "
+         f"{[(f['part'], f.get('where')) for f in got]}")
     # other-table: an entry for another table in the same ledger is not stale here.
     other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
              "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
