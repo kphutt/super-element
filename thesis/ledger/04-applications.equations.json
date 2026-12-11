@@ -1,0 +1,313 @@
+{
+ "settled": [
+  {
+   "page": "85",
+   "kind": "inline",
+   "tag": "$\\{\\phi_E\\}$",
+   "master": "{φ_{E}}",
+   "reading": "{φ_{E}",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9345c473a9faa04f read '\\\\{\\\\phi_{E}\\\\}'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$\\varepsilon_p$",
+   "master": "ε_{p}",
+   "reading": "ε_{P}^{′}",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop fa24a06c39239541 read '\\\\epsilon_{p},'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "88",
+   "kind": "inline",
+   "tag": "$\\varepsilon_p$",
+   "master": "ε_{p}",
+   "reading": "ε_{p}^{′}",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 4d742e0f9d5cbee5 read '\\\\epsilon_{p},'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "77",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 522c2feba79ff076 holds the whole unit round the superscript; the second reading `\\text{MN/m}^{2}),` and the judge `MN/m^{2}),` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "77",
+   "kind": "inline",
+   "tag": "$10^{-6}$",
+   "master": "10^{-6}",
+   "reading": "x10",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop ad255bbbd9d362bf ends at the top of the 10 and cuts off its raised exponent; second and judge both read `x 10`. A wider crop of the line (300 DPI, p. 77) shows `x 10` with a raised `-6` after it, as the master has it",
+   "reason": "the crop cut off the exponent"
+  },
+  {
+   "page": "77",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kips-sec^{2}/in^{4}(0.00785",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 48d7179acf53495b holds the whole unit round the superscript; the second reading `\\text{kips-sec}^{2}/\\text{in}^{4}(0.00785` and the judge `kips-sec^{2}/in^{4}(0.00785` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "77",
+   "kind": "inline",
+   "tag": "$^4$",
+   "master": "^{4}",
+   "reading": "kips-sec^{2}/in^{4}(0.00785",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 48d7179acf53495b holds the whole unit round the superscript; the second reading `\\text{kips-sec}^{2}/\\text{in}^{4}(0.00785` and the judge `kips-sec^{2}/in^{4}(0.00785` read the superscript 4 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "77",
+   "kind": "inline",
+   "tag": "$^3$",
+   "master": "^{3}",
+   "reading": "kg/cm^{3})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5fbf327329d1f6b5 holds the whole unit round the superscript; the second reading `\\text{kg/cm}^{3}).` and the judge `kg/cm^{3}).` read the superscript 3 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "81",
+   "kind": "inline",
+   "tag": "$\\omega_i^2 = \\mu_i-\\alpha$",
+   "master": "ω_{i}^{2}=μ_{i}-α",
+   "reading": "μ_{i}-α",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop db355b8ebf58debe holds only `\\mu_{i}-\\alpha.`, which the second reading has exactly; RapidOCR could not read the `\\omega` with its stacked `2` and `i` (a band re-read of it meets the lowered `i`, so it is dropped), so the crop starts at the mu. The page at 300 DPI shows `\\omega` with `2` above and `i` below, then `= \\mu_i-\\alpha.`, as the master has it",
+   "reason": "the crop holds only the tail of the formula, which matches"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kips/ft^{2}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 8b6d775d475ce478 holds the whole unit round the superscript; the second reading `kips/ft^{2}` and the judge `kips/ft^{2}` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 4234c01d0a58975f holds the whole unit round the superscript; the second reading `\\text{MN/m}^{2}),` and the judge `MN/m^{2}),` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "sec^{2}/ft^{4}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 462609ad745b149c holds the whole unit round the superscript; the second reading `\\text{sec}^{2}/\\text{ft}^{4}` and the judge `sec^{2}/ft^{4}` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$^4$",
+   "master": "^{4}",
+   "reading": "sec^{2}/ft^{4}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 462609ad745b149c holds the whole unit round the superscript; the second reading `\\text{sec}^{2}/\\text{ft}^{4}` and the judge `sec^{2}/ft^{4}` read the superscript 4 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "84",
+   "kind": "inline",
+   "tag": "$^3$",
+   "master": "^{3}",
+   "reading": "kg/cm^{3})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 1fed64e414631505 holds the whole unit round the superscript; the second reading `\\text{kg/cm}^{3}).` and the judge `kg/cm^{3}).` read the superscript 3 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "85",
+   "kind": "inline",
+   "tag": "$\\varepsilon_p$",
+   "master": "ε_{p}",
+   "reading": "ε_{p}_{^{′}}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 21e42c51e1c78c64: the mark after the lowered `p` runs from just above the epsilon's baseline to below it, a comma typed on the line's baseline beside the lowered subscript, not a prime; the master keeps the comma in the prose after the formula. The same mark on pp. 84 and 88 (crops fa24a06c39239541, 4d742e0f9d5cbee5) the judge read as a comma",
+   "reason": "a comma after the formula, read as a prime"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kips/ft^{2}(2.76",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5c42ed7cbff3347b holds the whole unit round the superscript; the second reading `\\text{kips/ft}^{2}(2.76` and the judge `kips/ft^{2}(2.76` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 87a898a0791f63c9 holds the whole unit round the superscript; the second reading `MN/m^{2})` and the judge `MN/m^{2}),` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kips-sec^{2}/ft^{4}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop abb048bebe79b297 holds the whole unit round the superscript; the second reading `kips-sec^{2}/ft^{4}` and the judge `kips-sec^{2}/ft^{4}` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$^4$",
+   "master": "^{4}",
+   "reading": "kips-sec^{2}/ft^{4}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop abb048bebe79b297 holds the whole unit round the superscript; the second reading `kips-sec^{2}/ft^{4}` and the judge `kips-sec^{2}/ft^{4}` read the superscript 4 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$^3$",
+   "master": "^{3}",
+   "reading": "kg/cm^{3})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 3bacab40fcf6bb8b holds the whole unit round the superscript; the second reading `\\text{kg/cm}^{3}),` and the judge `kg/cm^{3}),` read the superscript 3 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "89",
+   "kind": "inline",
+   "tag": "$m^2$",
+   "master": "m^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 9dbb5d6be3c9f447 holds the whole unit round the superscript; the second reading `MN/m^{2})` and the judge `MN/m^{2}),` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "90",
+   "kind": "inline",
+   "tag": "$m^2$",
+   "master": "m^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 81e27d8f95b49194 holds the whole unit round the superscript; the second reading `MN/m^{2})` and the judge `MN/m^{2})` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "90",
+   "kind": "inline",
+   "tag": "$\\sigma_{xy}$",
+   "master": "σ_{xy}",
+   "reading": "andshearstressesσ_{xy}^{′}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f82fdea2310c6ca5 holds the words `and shear stresses` before the formula, which the master has as prose; the mark after the lowered `xy` sits on the line's baseline, a comma, which the master has in the prose after the formula (judge: `\\sigma_{xy},`)",
+   "reason": "the crop holds the prose words and the comma round the formula"
+  },
+  {
+   "page": "113",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kip/ft^{2}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 135fdb821422fac1 holds the whole unit round the superscript; the second reading `\\text{kip/ft}^{2}` and the judge `kip/ft^{2}` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "113",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "kN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 279a5ee3725f74c6 holds the whole unit round the superscript; the second reading `\\text{kN/m}^{2})` and the judge `kN/m^{2})` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "115",
+   "kind": "inline",
+   "tag": "$^2$",
+   "master": "^{2}",
+   "reading": "MN/m^{2})",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop e5756d582921ead9 holds the whole unit round the superscript; the second reading `MN/m^{2})` and the judge `MN/m^{2})` read the superscript 2 where the master has it, and the letters round it are the unit the master writes as prose next to the formula",
+   "reason": "the crop holds the unit round the superscript"
+  },
+  {
+   "page": "77",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "",
+   "reading": "(2,07)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR's `(2,07` is the prose `(2.07 x 10^5` that ends a line at the right margin of p. 77 (line at y 915-980), the start of a unit conversion, not an equation number; the page prints no equation number",
+   "reason": "a unit conversion in the prose at the right margin"
+  },
+  {
+   "page": "89",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "",
+   "reading": "(0.305)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR's `(0.305)` is the prose `(0.305 m).` ending a line of p. 89 (y 1208-1274), a unit conversion, not an equation number; the page prints no equation number",
+   "reason": "a unit conversion in the prose at the right margin"
+  }
+ ],
+ "kept": []
+}

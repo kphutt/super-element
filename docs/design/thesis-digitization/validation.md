@@ -461,10 +461,15 @@ The master table is a caption paragraph starting "TABLE n.n" and the first pipe 
 it, its header one cell per printed column, the words of a spanning heading repeated in each
 column it spans (the shape TABLE 4.4 already has in the conversion sample). The RapidOCR
 reading is grouped by position, never by text: number columns are clusters of x-centres that
-have a number in at least half the rows (so the "1" and "7" specks among the element sketches
-do not make a column); printed rows are clusters by y with two or more cells, paired with
-master rows in order; a one-cell row is a stray the master must answer for. Where the
-master's first column numbers its rows (TABLE 3.4), a printed row must also have a cell in
+have a number in at least half the rows the master's sparsest number column fills (so the "1"
+and "7" specks among the element sketches do not make a column, while TABLE 4.2's mode
+column, one number per group of six rows, does); printed rows are clusters by y with two or more cells, paired with
+master rows in order; a one-cell row is a stray the master must answer for. A column the
+master fills in under half its rows (TABLE 4.2's mode numbers, printed once per group,
+between its rows) does not group the rows: the other number columns do, and each of its
+values joins the last row starting above it, with a quarter line of slack. A segment wholly
+inside a `SKETCH_REGIONS` box is left out here too (TABLE 4.2's node-numbering key). Where the
+master's first column numbers every row (TABLE 3.4), a printed row must also have a cell in
 that column, and a row lying wholly above the first printed row is left to the header check,
 so digits printed over the headings ("ND = 2") and specks above the box are header text, not
 rows. On the master side, a number column's body cells are all numbers or blank, with at
@@ -495,6 +500,18 @@ as cells do. Where a word sits is not checked.
 A table printed sideways is read upright: `read <crop> --rotate 90` turns the crop clockwise
 by 90, 180 or 270 degrees before RapidOCR reads it, and stores the turn in the reading, so
 judge crops are cut from the same upright image. The crop PNG stays as printed.
+
+Where RapidOCR runs narrow columns together (TABLE 4.1 read "34.0|34.0|34.062.0" as one
+segment), `read <crop> --cuts TOP:X1,X2,...` reads the band above TOP whole and the part
+below it in strips cut at the xs, each padded with white, and puts every box back in the
+crop's frame. The cuts are stored in the reading, so a re-read can repeat them.
+
+A table continued on another page prints a caption of its own there, `TABLE 4.6
+(continued)`, over the rest of its rows. The master writes that caption as printed, then the
+continued rows as a pipe table with the same header. That part is checked as a table of its
+own, keyed `4.6 (continued)`, against its own crop `table-4-6-continued`, with its own
+reading; only a caption that is exactly `TABLE n.n (continued)` is one. The lists of tables
+name only the first part, so the continued caption is not a list entry.
 
 ### Results on the real pages
 
@@ -597,7 +614,8 @@ reading; a formula it cannot find; an equation whose line RapidOCR misread, foun
 number; a missing page; a kept oddity removed; a malformed ledger entry; a settled or kept
 entry on a page no checked file holds, which must fail (and pass when another file sharing
 the ledger holds that page); a ledger entry settling only its pinned equation; the judge
-settling only on an exact match; and the exit code.
+settling only on an exact match; the exit code; and (SE-44) a crop of `$\sigma_y$` that
+must not take in the word before it, which fails when the alignment spells the Greek out.
 
 `python tools/validate_tables.py --self-test` checks, on a synthetic table: a changed
 digit, a moved cell, a lost sign, a header, a caption, a label, a row count, a missing column,
@@ -608,7 +626,11 @@ its sketch box, must pass; a word changed, dropped or added, and a speck outside
 on its edge, must fail; misread words are offered to the judge as the master prints them, a
 speck as nothing, and settle through the ledger; a missing word no segment answers for is
 one item with its count; one extra word is one item; and a master word answers for one
-misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id. SE-58: `crops`, `settle` and `judge-merge` act on a
+misread only; a spanning heading over sub-headings prints its words once. SE-44 adds
+TABLE 4.2's shape, a mode number printed once per group of three rows with a sketch key to
+the right, which must pass, also with a mode number typed a little above its row; a stray
+mode number above the first row, which must fail as a cell and not crash; `--cuts` strips,
+boxes and parsing; and a continued part found apart from the first. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id. SE-58: `crops`, `settle` and `judge-merge` act on a
 chapter file and paths outside the repo (a planted wrong cell writes its crop and its ledger
 entry; `judge-merge --judge` outside the repo exits 0), and `validate_equations.py merge`
 prints an outside path the same way.
@@ -1152,9 +1174,12 @@ failed, on the case named for that rule: 22 of 22.
   left out of both sides by its crop's region. What is left: the labels inside a figure are
   checked by no text reading yet (phase 5, and `measure.py` measures only geometry); a figure
   caption is found in the reading by a line starting `FIG`, so a caption RapidOCR misreads
-  there fails as a false alarm; a table split over two pages, or a figure with no crop in
-  `CROPS`, fails as `region` until it has one; and `validate_equations.py` still aligns the
-  whole page to find a formula, table and all.
+  there fails as a false alarm; a table continued on another page needs its own continued
+  caption and crop (SE-44), and a figure with no crop in `CROPS` fails as `region` until it
+  has one; and `validate_equations.py` still aligns the whole page to find a formula, table
+  and all. It aligns a formula's Greek letters as the glyphs RapidOCR reads (`σ`, not the
+  letters of `\sigma`, SE-44), so the crop of `$\sigma_y$` does not take in the word before
+  it; the prose check still spells them out.
 - **Pages with no printed number (closed by SE-31).** The cover and the 16 dividers are
   marked `<!-- page idx N -->` and checked by the prose check like any page. A divider holds
   only its heading, so that is all that is compared there; a divider's heading is not yet
@@ -1210,8 +1235,16 @@ failed, on the case named for that rule: 22 of 22.
   and "7") is ignored, since the sketches are checked by `measure.py`.
 - **Tables: layout assumptions.** A number column needs a number in at least half the rows; a
   printed row needs two cells, and a row where RapidOCR read only one would be taken for a
-  stray, so the row count fails. Both fail the check rather than pass it. A table split over
-  two pages is not handled yet.
+  stray, so the row count fails. Both fail the check rather than pass it. A table continued
+  on another page is checked part by part (SE-44).
+- **Tables: two neighbouring labels that print the same are one group** (SE-44). TABLE 4.6
+  (continued) prints `4 x (1,101/2,2)` over two groups of rows in turn; the label check
+  merges them, so its group numbers after them are off by one and the third label is
+  compared with the second. The items fail and are settled by a person with the scan; a
+  label check that keeps equal neighbours apart is open.
+- **Tables: a sparse column's value joins the row above it** (SE-44). A value of a column
+  filled in under half its rows is put in the last row starting above it. A value printed
+  far below its row is compared in the wrong row and fails.
 - **Tables: a blank master cell is compared as blank** (SE-43). A number column may leave
   cells blank, as TABLE 3.4 does in rows 13 to 18. A value the master drops as a blank shows
   only if RapidOCR reads it, as a stray cell.

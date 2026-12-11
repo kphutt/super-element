@@ -108,9 +108,31 @@ COMMENT = re.compile(r"<!--.*?-->", re.S)
 TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
 
 
-def table_crop(number):
-    """The crop name for TABLE <number>: table-4-4, or table-a-1 for an appendix's TABLE A.1."""
-    return "table-" + number.lower().replace(".", "-")
+# A table continued on another page prints a caption of its own there, `TABLE 4.6 (continued)`,
+# over the rest of its rows. That part is checked as a table of its own, keyed `4.6 (continued)`,
+# against its own crop table-4-6-continued; the lists of tables name only the first part.
+CONTINUED = " (continued)"
+
+
+def table_key(m):
+    """The table a TABLE_CAPTION match names: its number, or `4.6 (continued)` when the whole
+    caption is `TABLE 4.6 (continued)`."""
+    rest = m.group(1)[m.end(2) - m.start(1):].strip()
+    return m.group(2) + CONTINUED if rest == CONTINUED.strip() else m.group(2)
+
+
+def table_crop(key):
+    """The crop name for TABLE <key>: table-4-4, table-a-1 for an appendix's TABLE A.1, or
+    table-4-6-continued for `4.6 (continued)`."""
+    number = key.removesuffix(CONTINUED)
+    return "table-" + number.lower().replace(".", "-") + ("-continued" if number != key else "")
+
+
+def crop_key(name):
+    """The table key a table crop name stands for: table_crop()'s inverse."""
+    body = name.removeprefix("table-")
+    number = body.removesuffix("-continued").replace("-", ".").upper()
+    return number + (CONTINUED if body.endswith("-continued") else "")
 
 
 PIPE_LINE = re.compile(r"(?m)^[ \t]*\|.*$")
@@ -312,8 +334,8 @@ def mask_page(page_text, reading, regions=None, lists=()):
                                              "no crop region, so the prose check cannot leave "
                                              "it out of the reading"))
             continue
-        number = cap.group(2)
-        crop = region(table_crop(number), f"TABLE {number}")
+        key = table_key(cap)
+        crop = region(table_crop(key), f"TABLE {key}")
         if crop is None:
             continue
         cut(cap.start(), cap.end())  # guard: table-master
@@ -339,8 +361,8 @@ def mask_page(page_text, reading, regions=None, lists=()):
     for name, crop in sorted(regions["crops"].items()):
         if (name.startswith("table-") and crop[0] == reading["pdf_index"]
                 and crop not in tables):  # guard: table-unclaimed
-            number = name[len("table-"):].replace("-", ".").upper()
-            problems.append((name, f"the scan page holds the crop {name}, but no TABLE {number} "
+            problems.append((name, f"the scan page holds the crop {name}, but no "
+                                   f"TABLE {crop_key(name)} "
                                    "caption with its pipe table on this page claims it"))
     tops = []
     for crop in figures:
@@ -512,11 +534,14 @@ def ocr_glyphs(text):
     return [g[0] for g in master_glyphs(text)]
 
 
-def master_glyphs(text):
+def master_glyphs(text, names=None):
     """[(char, kind, start, end)] for a Markdown master, with source offsets.
 
     The same characters and kinds as tools/ocr_ab.py glyphs() (the self-test holds it to
-    that), plus HTML comments dropped. kind is word, punct, inline or display.
+    that), plus HTML comments dropped. kind is word, punct, inline or display. names:
+    {LaTeX command: glyph}, such as {"sigma": "σ"}, printed as that glyph inside a formula
+    instead of as the command's letters; tools/validate_equations.py passes its Greek
+    letters, so that a formula is found by the letter RapidOCR reads.
     """
     blank = list(text)
     pats = (COMMENT, re.compile(r"(?m)^[ \t]*#+[ \t]*"), re.compile(r"(?m)^[ \t]*>[ \t]?"))
@@ -529,7 +554,11 @@ def master_glyphs(text):
         display, inline, prose = m.groups()
         if prose is None:
             kind = "display" if display is not None else "inline"
-            for c in _norm(ocr_ab.latex_glyphs(display if display is not None else inline)):
+            tex = display if display is not None else inline
+            if names:
+                tex = re.sub(r"\\([A-Za-z]+)",  # guard: names
+                             lambda n: names.get(n.group(1), n.group(0)), tex)
+            for c in _norm(ocr_ab.latex_glyphs(tex)):
                 out.append((c, kind, m.start(), m.end()))
             continue
         i, base = 0, m.start(3)
@@ -730,14 +759,15 @@ def compare_page(page_text, offset, reading):
     return windows, (prose_master, prose_reading)
 
 
-def page_alignment(page_text, offset, reading):
+def page_alignment(page_text, offset, reading, names=None):
     """(master glyphs, reading glyphs, ops, display lines) for one page.
 
     A reading line is a display line when most of its glyphs align with displayed maths, or
     when absorb_scripts() takes it as one of an equation's scripts. tools/validate_equations.py
-    uses the same alignment to find where each formula is on the page.
+    uses the same alignment to find where each formula is on the page, with names, its
+    Greek letters (master_glyphs).
     """
-    mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text)]
+    mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text, names)]
     rg = reading_glyphs(reading)
     ops = align(mg, rg)
     on_display = {}
@@ -1976,6 +2006,29 @@ def region_cases():
     linked = run(edit("| 1.5 | 2.5 |", "| 1.5 — [data](x.json) · [svg](x.svg) | 2.5 |"))
     if linked["fails"] or linked["windows"]:
         sys.exit(f"self-check: case 'model-link': a label-cell link failed: {linked['fails']}")
+    # table-continued: a part continued on another page is left out by its own caption,
+    # `TABLE 1.1 (continued)`, and its own crop table-1-1-continued; table-1-1 is not its crop.
+    cont_master = edit("TABLE 1.1  SMALL\n", "TABLE 1.1 (continued)\n")
+    cont_regions = {**REGIONS, "crops": {"table-1-1-continued": REGIONS["crops"]["table-1-1"],
+                                         "fig-1-1": REGIONS["crops"]["fig-1-1"]}}
+    cont = run(cont_master, regions=cont_regions)
+    if cont["fails"] or cont["windows"]:
+        sys.exit(f"self-check: case 'table-continued': the continued part failed: {cont['fails']}")
+    # table-unclaimed names a continued crop by its own caption, `TABLE 1.1 (continued)`.
+    gone = run(edit("TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n", ""),
+               rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700],
+               regions=cont_regions)
+    if not any("no TABLE 1.1 (continued) caption" in f.get("detail", "") for f in gone["fails"]):
+        sys.exit(f"self-check: case 'table-unclaimed-continued': {gone['fails']}")
+    for key, name in (("4.6", "table-4-6"), ("4.6 (continued)", "table-4-6-continued"),
+                      ("A.1", "table-a-1"), ("A.1 (continued)", "table-a-1-continued")):
+        if table_crop(key) != name or crop_key(name) != key:
+            sys.exit(f"self-check: case 'table-key': {key!r} and {name!r} do not round-trip")
+    keys = [table_key(m) for m in TABLE_CAPTION.finditer(
+        "TABLE 4.6  FREQUENCIES (continued)\nTABLE 4.6 (continued)\nTABLE 4.6 (CONTINUED)\n")]
+    if keys != ["4.6", "4.6 (continued)", "4.6"]:
+        sys.exit(f"self-check: case 'table-key': only a caption that is just `TABLE n.n "
+                 f"(continued)` is a continued part: {keys}")
     other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
     cases = [  # (case, the FAIL types it may produce, the result)
         ("region-dropped-prose", {"line", "missing", "count"},
@@ -2013,6 +2066,8 @@ def region_cases():
             edit("TABLE 1.1  SMALL\n\n", ""),
             rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700],
             regions={**REGIONS, "crops": {"fig-1-1": REGIONS["crops"]["fig-1-1"]}})),
+        ("table-continued-crop", {"region"}, run(edit("TABLE 1.1  SMALL\n",
+                                                      "TABLE 1.1 (continued)\n"))),
         ("table-unclaimed", {"region"}, run(
             edit("TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n", ""),
             rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700])),
