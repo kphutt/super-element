@@ -2058,5 +2058,13 @@
    "reason": "the letter is lower case under a speck; specks are not transcribed (vision-prompt rule 3)"
   }
  ],
- "kept": []
+ "kept": [
+  {
+   "page": "28",
+   "before": "",
+   "master": "2,6.1",
+   "after": "ReductionofStatic",
+   "reason": "the heading of subsection 2.6.1 prints a comma after the 2, where the contents and the sections around it print stops; the master keeps the printed number (vision-prompt rule 1)"
+  }
+ ]
 }
