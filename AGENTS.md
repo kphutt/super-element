@@ -50,7 +50,12 @@ reading's pixels; a table printed sideways is read with `read <crop> --rotate 90
   The prose check leaves each table (caption and pipe rows) and each image link out, using the
   crop's place on the page from `CROPS` in `tools/measure.py`, so a table or figure needs its
   crop there, on the same page as its marker. A table is never shown by an image link to its
-  crop, and every table crop on a page needs its caption and pipe table there.
+  crop, and every table crop on a page needs its caption and pipe table there. A model-drawing
+  link on a table page goes in the table's label cell after ` — `, such as
+  `(1,2) — [data](x.json) · [svg](x.svg)`: the prose check leaves the whole pipe table out,
+  link included, and the table check drops everything after ` — `. Never put previews in a
+  second table of their own: with no `TABLE` caption it fails the prose check (`table-caption`).
+  A link outside the label cell is not covered; its text would be compared as a word.
 - **Lists of tables and figures (front matter only):** a heading `## LIST OF TABLES` or
   `## LIST OF FIGURES`, then on each page one pipe table headed exactly as printed (`| NUMBER |
   DESCRIPTION | PAGE |` for tables, `| FIGURE | DESCRIPTION | PAGE |` for figures), one row per entry: `| 3.4 | Coupling in Level Four
