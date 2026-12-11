@@ -470,6 +470,7 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
     {tag: (file, page, tokens)}; other_pages: pages that other files sharing this ledger hold.
     """
     fails, notes, items = [], [], []
+    pins_left = {}  # (page, tag): the `kept` pins not yet used, shared by every restatement
     pages, f = vp.parse_pages(text)
     fails += [Fail(page=x["page"], type=x["type"], detail=x["detail"]) for x in f]
     for label in expected:
@@ -529,9 +530,11 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
                     elif t0 != toks:
                         # A restatement printed unlike its first appearance fails, unless a
                         # `kept` entry for this page and tag pins exactly that piece as printed.
-                        # Each pin excuses one window, so two identical differences need two.
-                        kept_here = [render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
-                                     if e["page"] == label and e["tag"] == tags[0]]
+                        # Each pin excuses one window on its page and tag, so two identical
+                        # differences need two pins, in one restatement or across several.
+                        kept_here = pins_left.setdefault((label, tags[0]), [  # guard: pins-per-page
+                            render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
+                            if e["page"] == label and e["tag"] == tags[0]])
                         for here, there in diff_windows(toks, t0):
                             if here in kept_here:  # guard: restated-kept
                                 kept_here.remove(here)  # guard: restated-kept-once
@@ -1196,6 +1199,22 @@ def self_check():
                            {"settled": [], "kept": pins}, sections)["fails"]
         got = sum(f["type"] == "restated" for f in found)
         must(got == want, f"case 'restated-kept-once': {len(pins)} pin(s) left {got} "
+                          f"restated failure(s), expected {want}")
+    # restated-kept-twice: a page that restates a tag twice with the same difference needs a
+    # pin for each restatement; one pin excuses one of them, not both.
+    again = "\n\nAgain:\n\n$$[\\bar{K}] = [K_{12}]|K_{21}] \\tag{2.1}$$\n"
+    two_odd = odd.rstrip("\n") + again
+    res = check_text(two_odd, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER,
+                     sections)
+    pieces = [f["master"] for f in res["fails"] if f["type"] == "restated"]
+    must(len(pieces) == 2 and pieces[0] == pieces[1],
+         f"case 'restated-kept-twice': expected two identical restated windows, got {pieces}")
+    one = {"page": "2", "tag": "(2.1)", "master": pieces[0], "reason": "t"}
+    for pins, want in (([one], 1), ([one, one], 0)):
+        found = check_text(two_odd, ["1", "2"], ocr, second, {"readings": {}},
+                           {"settled": [], "kept": pins}, sections)["fails"]
+        got = sum(f["type"] == "restated" for f in found)
+        must(got == want, f"case 'restated-kept-twice': {len(pins)} pin(s) left {got} "
                           f"restated failure(s), expected {want}")
     # reference-group: "Eq. (2.1)" names the group when only (2.1a), (2.1b) exist; a
     # reference to a lettered tag, or to a group nothing defines, still fails.
