@@ -404,6 +404,17 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "57677290a6260d16": {
+   "lines": [
+    "2 on normalized connector .",
+    "($k_v$ = $10^5$ kips/ft (14.6 x $10^5$",
+    ". . . . . . . . . . . . . . .",
+    "forces ($k_v$",
+    "kN/m)) ."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "57a1cd60f0728db3": {
    "lines": [
     "?"
@@ -590,6 +601,13 @@
   "7ba516317dda1571": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7d2df39ff3ad7722": {
+   "lines": [
+    "Effect ?? irregular"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"

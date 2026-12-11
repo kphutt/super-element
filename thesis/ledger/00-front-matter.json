@@ -1245,6 +1245,17 @@
   },
   {
    "page": "xiv",
+   "master": "ka",
+   "reading": "k.",
+   "before": "tiffness",
+   "after": "onnormal",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 142251b8ff118b9a read '$k_{a}$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "xiv",
    "master": "muv",
    "reading": "μy",
    "before": "onfactor",
@@ -1274,17 +1285,6 @@
    "scan": "master",
    "by": "blind judge",
    "evidence": "crop 314e566b1539d316 read ''",
-   "reason": "the judge read the crop exactly as the master has it"
-  },
-  {
-   "page": "xiv",
-   "master": "ka",
-   "reading": "k.",
-   "before": "tiffness",
-   "after": "onnormal",
-   "scan": "master",
-   "by": "blind judge",
-   "evidence": "crop 142251b8ff118b9a read '$k_{a}$'",
    "reason": "the judge read the crop exactly as the master has it"
   },
   {
@@ -1410,14 +1410,14 @@
   },
   {
    "page": "vi",
-   "master": "Effectofirregulardistribution",
-   "reading": "Effectirregulardistribution,",
+   "master": "Effectofirregular",
+   "reading": "Effectirregular",
    "before": "1445.4.2",
-   "after": "ofconnec",
+   "after": "distribu",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop ac1a16a090e6b517: an ink blot covers the word after \"Effect\" (figures/blot-vi-5-4-2.png); the section heading on printed p. 146 reads \"Effect of irregular distribution\", and the blot is two character cells wide",
-   "reason": "the hidden word is read as \"of\"; the master notes the blot in a comment"
+   "evidence": "crop 7d2df39ff3ad7722: an ink blot covers the word after \"Effect\" (figures/blot-vi-5-4-2.png); the section heading on printed p. 146 reads \"Effect of irregular distribution\", and the blot is two character cells wide",
+   "reason": "the hidden word is not readable on this page: \"of\" is inferred from the heading, and this entry with the crop is the note that says so"
   },
   {
    "page": "vi",
@@ -1685,25 +1685,14 @@
   },
   {
    "page": "xiv",
-   "master": "(kv=105kips/ft(14.6x105",
-   "reading": "(k=105kips/ft(14.6x105",
+   "master": "(kv=105kips/ft(14.6x105kN/m))",
+   "reading": "(k=105kips/ft(14.6x105kN/m))V",
    "before": "orforces",
-   "after": "kN/m))20",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 4f3966fcdf48f440: a formula that runs over two printed rows, with its subscript on a row of its own; the full-width page band shows each symbol as the master has it",
-   "reason": "the reading drops or misreads the subscript and superscripts, and the judge's crop took in the line above; read against the page band, the scan matches the master"
-  },
-  {
-   "page": "xiv",
-   "master": "",
-   "reading": "V",
-   "before": "05kN/m))",
    "after": "2095.28E",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop 9202faf4caf12396: a subscript set on its own row below the line; the full-width page band shows the formula as the master has it",
-   "reason": "the reading splits a subscript off its symbol, and the judge's crop took in neighbouring lines; read against the page band, the scan matches the master"
+   "evidence": "crop 57677290a6260d16: a formula that runs over two printed rows, with its subscript on a row of its own; the full-width page band shows each symbol as the master has it",
+   "reason": "the reading drops or misreads the subscript and superscripts, and the judge's crop took in the line above; read against the page band, the scan matches the master"
   },
   {
    "page": "xiv",

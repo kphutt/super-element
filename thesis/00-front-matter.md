@@ -208,7 +208,7 @@ CHAPTER V SEISMIC BEHAVIOUR OF A 12-STOREY PRECAST PANEL STRUCTURE
 
 5.4.1.4 Final remarks 144
 
-5.4.2 Effect of irregular distribution of connector shear stiffness, including monolithic storeys 146
+5.4.2 Effect of irregular distribution, of connector shear stiffness, including monolithic storeys 146
 
 5.4.2.1 Non-uniform distribution of connector stiffness 147
 
@@ -360,14 +360,14 @@ LIST OF FIGURES
 | 5.22 | Structures with a panel missing at different levels in wall 2 | 204 |
 | 5.23 | Structures with a panel missing at different levels in wall 3 | 205 |
 | 5.24 | Effect of the level of panels missing in wall 3 on normalized horizontal storey shears $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5\text{kN/m}))$. | 206 |
-| 5.25 | Effect of the level of missing panels on normalized lateral displacements $(k_v = 10^5$ $\text{kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 207 |
+| 5.25 | Effect of the level of missing panels on normalized lateral displacements $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 207 |
 | 5.26 | Effect of a panel missing at level 2-3 in wall 2 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$. | 208 |
 
 <!-- page xiv -->
 
 | FIGURE | DESCRIPTION | PAGE |
 |---|---|---|
-| 5.27 | Effect of a panel missing at level 6-7 in wall 2 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5$ kN/m)) | 209 |
+| 5.27 | Effect of a panel missing at level 6-7 in wall 2 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 209 |
 | 5.28 | Effect of a panel missing at level 10-11 in wall 2 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 210 |
 | 5.29 | Effect of a panel missing at level 2-3 in wall 3 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 211 |
 | 5.30 | Effect of a panel missing at level 6-7 in wall 3 on normalized connector forces $(k_v = 10^5 \text{ kips/ft } (14.6 \text{ x } 10^5 \text{ kN/m}))$ | 212 |
