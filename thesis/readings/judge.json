@@ -1,0 +1,1263 @@
+{
+ "prompt": "docs/design/thesis-digitization/judge-prompt.md",
+ "readings": {
+  "000371df1cedd3a3": {
+   "lines": [
+    "Action. . 83",
+    "4.3.1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "035543418cda1050": {
+   "lines": [
+    "horizontal"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "04d20ccb638a939b": {
+   "lines": [
+    "structures with monolithic store",
+    "different connector stiffness k",
+    "(1 kip/ft = 14.6 kN/m) . . ."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "052a4578dce0f6a0": {
+   "lines": [
+    "normalized"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0591cd60f9e1c09f": {
+   "lines": [
+    "$k_v$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "073946b54da02e5e": {
+   "lines": [
+    "by"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "07ea49e34a9c8d1a": {
+   "lines": [
+    "bending ."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "080ef2396a50c08e": {
+   "lines": [
+    "missing"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "099c7babd92c53e8": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "108e965295f814dc": {
+   "lines": [
+    "and",
+    "$k_v$(1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "111360a19a648cf4": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "120db5826c1b3a6d": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1279d0c3ea7ee8be": {
+   "lines": [
+    "$_{v}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1319f1093dcd43df": {
+   "lines": [
+    "APPENDIX C"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "142251b8ff118b9a": {
+   "lines": [
+    "$k_{a}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "151d669bf10d56c8": {
+   "lines": [
+    "xiv"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "169c4ee21d6009c1": {
+   "lines": [
+    "$\\sigma_y$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1948fdcc09edbe62": {
+   "lines": [
+    "(a)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1b2ab03151c3cef4": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1b56e6cde0b885a4": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1cd5761c931a946d": {
+   "lines": [
+    "Structural Problems"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1f8c012e038f5590": {
+   "lines": [
+    "162",
+    "167,"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2315e82f4a609a69": {
+   "lines": [
+    "Inertia"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2622713812efc384": {
+   "lines": [
+    "1.2,1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "268e90c3d266f1dd": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "26fa8f0ffda8cdaf": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "291ea5fc419d0db8": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2bb7b2fd153bb86b": {
+   "lines": [
+    "mid-height"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2cf182198c47da7a": {
+   "lines": [
+    "dis",
+    "$k_v$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2e94b6a865266547": {
+   "lines": [
+    "wall 3 on normalized connector forces",
+    "($k_v = 10^5$ kips/ft (14.6 x $10^5$ kN/m))"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2eeaa196eed81ec6": {
+   "lines": [
+    "Concluding Remarks"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "314e566b1539d316": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "32f78ade416c00e2": {
+   "lines": [
+    "stiffness $k_v$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3395a08668ce68ac": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3a96c250b514e350": {
+   "lines": [
+    "$\\mu_v$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3b677cd119cb3d74": {
+   "lines": [
+    "monolithic"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3bef86c2497d66f3": {
+   "lines": [
+    "kN/m,",
+    ". . . . . . . . . 219"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3f331c98dbfab2da": {
+   "lines": [
+    "wall."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "40b9e78d70410039": {
+   "lines": [
+    "forces",
+    "211"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "43933784025a43d7": {
+   "lines": [
+    "floor"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "44af64d3b6ad56a1": {
+   "lines": [
+    "4.8"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4a9fc8099e459fc7": {
+   "lines": [
+    ". 5.24"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4adf400b9257cf50": {
+   "lines": [
+    "loading in"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4b28c48fc2879b14": {
+   "lines": [
+    "cross-"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4d6885ce0b02e8fb": {
+   "lines": [
+    "wall"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4e384e7e20ec1875": {
+   "lines": [
+    "4.7"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4e9f4c438307b77b": {
+   "lines": [
+    "4-node elements;"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4ebbd2f6399af08a": {
+   "lines": [
+    "shear"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4f3966fcdf48f440": {
+   "lines": [
+    "2 on normalized connector",
+    "($k_v = 10^5$ kips/ft (14.6 x $10^5$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4f580ca9f5b324fd": {
+   "lines": [
+    "s"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "506cc3da54ae1c1f": {
+   "lines": [
+    "level"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "52c947fc20c6c368": {
+   "lines": [
+    "and"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "543a722947a82f4c": {
+   "lines": [
+    "$_{v}$",
+    "."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "54679a431761844e": {
+   "lines": [
+    "(example 1)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "54ac59238faac495": {
+   "lines": [
+    ". xi"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "56fb2caf7a9abde4": {
+   "lines": [
+    "vii"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "57677290a6260d16": {
+   "lines": [
+    "2 on normalized connector .",
+    "($k_v$ = $10^5$ kips/ft (14.6 x $10^5$",
+    ". . . . . . . . . . . . . . .",
+    "forces ($k_v$",
+    "kN/m)) ."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "57a1cd60f0728db3": {
+   "lines": [
+    "?"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "59a6a13af7b9a03d": {
+   "lines": [
+    "."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5f52fb596fd20548": {
+   "lines": [
+    "(a)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5f54c54e584c6740": {
+   "lines": [
+    "DYNAMIC ANALYSIS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5f6b9d1ff00574f0": {
+   "lines": [
+    "top"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "62d7f3a325b7c3cd": {
+   "lines": [
+    "5.3 Description"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "64c212966a4f7557": {
+   "lines": [
+    "sh",
+    "$k_{v}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "663f80aa77469562": {
+   "lines": [
+    "CHAPTER"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6806796a4c238a64": {
+   "lines": [
+    "on normalized"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "680e0bfada909a42": {
+   "lines": [
+    "($k_v = 10$",
+    "kips/ft (14.6 x $10^5$ kN/m))"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "68c6572676ba9072": {
+   "lines": [
+    "."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "69236360695fddb7": {
+   "lines": [
+    "panels"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6c0f4f07fbcf667e": {
+   "lines": [
+    "="
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6d55d0cdc026bf96": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6eb876d0f0530c90": {
+   "lines": [
+    "connector forces",
+    "213"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "705b9201d7c67ebb": {
+   "lines": [
+    "(b) -"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "753082e1a746b2f7": {
+   "lines": [
+    "5.4.1.4"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "771e0afa40513911": {
+   "lines": [
+    "con-",
+    "n c",
+    "tic",
+    "cludes"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "77e960b4c2e6069e": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "793dd64878f1edce": {
+   "lines": [
+    "$_{a}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "79e00781739622c3": {
+   "lines": [
+    "of a"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7a905f8ee420a0a7": {
+   "lines": [
+    "Concordia"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7b456dccc04305dd": {
+   "lines": [
+    "1978",
+    "Hans-Peter"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7b4fded71135e1a5": {
+   "lines": [
+    "factors (1 kip/f",
+    "1 kip = 4.45 kN)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7b622725dc4351c7": {
+   "lines": [
+    "University"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7ba516317dda1571": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7d2df39ff3ad7722": {
+   "lines": [
+    "Effect ?? irregular"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7ebb5b74bf99ddeb": {
+   "lines": [
+    "14.6"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8147664f25b4baf9": {
+   "lines": [
+    "Spectrum)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "83db2ff883d3a259": {
+   "lines": [
+    "k",
+    "on"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "84d0fb009b9c5914": {
+   "lines": [
+    "with a"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "86071a117e775917": {
+   "lines": [
+    "96",
+    "Frequencies"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "861fcb2e0371098d": {
+   "lines": [
+    "$\\mu$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "885d9f663a767d81": {
+   "lines": [
+    "this"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8a1c184125ee6283": {
+   "lines": [
+    "and (b) transition over 4",
+    "($k_v = 10^4$ kips/ft (14.6 x $10^4$kN/m))"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8c48a9c27737908b": {
+   "lines": [
+    "B Flow Chart"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8de157a4744aa6fd": {
+   "lines": [
+    "a"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8de6e78de3ccb624": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8e74f601697ae196": {
+   "lines": [
+    "5.1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "908b251c93a2bae1": {
+   "lines": [
+    "(b)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "90fb906acdad4dc9": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9202faf4caf12396": {
+   "lines": [
+    "v"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "92765cb54931dea7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9553fbc75acc8fd5": {
+   "lines": [
+    "stress $\\sigma_{xy}$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "97ae07685c4a36e6": {
+   "lines": [
+    "transi-",
+    "tion"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "99880adf06bb633c": {
+   "lines": [
+    "and axial-to-shear force ratios",
+    "($k_v = 10^4$ kips/ft (14.6 x $10^4$ kN/m))"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9aaaf11f619a29fb": {
+   "lines": [
+    "to non"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9cf44f8f89d37021": {
+   "lines": [
+    "(a) full"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9d38aab432f3eeea": {
+   "lines": [
+    "?Static"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9da07d62123ca47d": {
+   "lines": [
+    "Results"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9f7cb4bb1c826ccd": {
+   "lines": [
+    "137",
+    "Overall"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a5447eec3f0941a0": {
+   "lines": [
+    "overturning"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a559a809ddeb36de": {
+   "lines": [
+    "Comparison"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a6ed7cf646d67d70": {
+   "lines": [
+    "an"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a7a9e39fe905d707": {
+   "lines": [
+    "Comparison"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a9aee73bcde4a1c4": {
+   "lines": [
+    "for different connector stiffness $k_v$",
+    "normalized to; (a) base shear of"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ac1a16a090e6b517": {
+   "lines": [
+    "Effect ?? irregular distribution"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "aec0ab2869b6cc31": {
+   "lines": [
+    "wall"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b0110676597e9fde": {
+   "lines": [
+    "$k_v$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b17cd029414c8b9c": {
+   "lines": [
+    "differ-",
+    "ence"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b4686bb5b6ea9342": {
+   "lines": [
+    "10-11"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b713b83396fb0274": {
+   "lines": [
+    "and flexible"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b7fe020aca472440": {
+   "lines": [
+    "AND"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b814e07d2363f1db": {
+   "lines": [
+    "5.7"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b91bbae03fe1b663": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ba31a139602f0e14": {
+   "lines": [
+    "on normalized horizontal storey",
+    "($k_v = 10^5$ kips/ft (14.6 x $10^5$kN/m))."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ba790789c09f6f73": {
+   "lines": [
+    "ELEMENT"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ba908fc0ba234cc9": {
+   "lines": [
+    "numbering,"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bb59b2e8ef1f4e98": {
+   "lines": [
+    "with code"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bca2207be1e1455c": {
+   "lines": [
+    "95"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bd667e78ec228a27": {
+   "lines": [
+    "wall 2 on normalized connector forces",
+    "($k_v = 10^5$ kips/ft (14.6 x $10^5$ kN/m)). . . . . 208"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "be0750d674b5b5d4": {
+   "lines": [
+    "efficient"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bf6d8ec4fccb02a9": {
+   "lines": [
+    "normalized"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c0ffbff07b3ec05c": {
+   "lines": [
+    "axial stiffness $k_a$",
+    "shear forces"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c237a03d1be3e446": {
+   "lines": [
+    "v"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c271f5f8a334fb65": {
+   "lines": [
+    "structures."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c8fa69588f7458ce": {
+   "lines": [
+    "functions"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c94938f8aade4675": {
+   "lines": [
+    "stress $\\sigma_y$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ccbc324637deed5d": {
+   "lines": [
+    "shapes",
+    "cantilever"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cce6b220b8aa3c04": {
+   "lines": [
+    "panel"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cdabd0a43576e65a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ce12294d332c2518": {
+   "lines": [
+    "FINITE"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d104d81d3f09b3ad": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d17b572b2345707b": {
+   "lines": [
+    "Assembly"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d21ce29146cbede4": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d229297a9e5ea8f6": {
+   "lines": [
+    "Influence of connector axial stiffnes",
+    "on normalized connector shear forces"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d490400a337aa7d4": {
+   "lines": [
+    "(1 kip/ft = 14.6 kN/m)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d68588893184ef29": {
+   "lines": [
+    "monolithic storeys . . . . . ."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d7b9a3acdc28ba2f": {
+   "lines": [
+    "iii"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d9d33eb716bcbb66": {
+   "lines": [
+    "a"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dabdac2f6f960818": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "db0ce22120dfae2c": {
+   "lines": [
+    "differ-",
+    "ent panel"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "db43c58cfe4c7ff0": {
+   "lines": [
+    "to mass"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dc7d62b705eaa3fc": {
+   "lines": [
+    "Professor"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dcb678500dc5e335": {
+   "lines": [
+    "with"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dd7b9fd406c29aa6": {
+   "lines": [
+    "different connector"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e06fe6209e4d856f": {
+   "lines": [
+    "kip/ft ="
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e0daef89dc72fb06": {
+   "lines": [
+    "239"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e40212ecdb96d782": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e41b751e15b3030f": {
+   "lines": [
+    "193"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e4489f8a24a9d0ca": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e5fa0f7340ddfe3f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e732dd1dba74ba41": {
+   "lines": [
+    "v"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e7ecd4a5edb7ace1": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e850c39e978a5333": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e8d538b4d4f0a654": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e937b7c17248f691": {
+   "lines": [
+    "factors",
+    "1 kip ="
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ece88db912831650": {
+   "lines": [
+    "techniques"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ed1d3fcce56c8bff": {
+   "lines": [
+    "in"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f0ba91527fd9ebfe": {
+   "lines": [
+    "and"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f7f65127cdda673a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f9583adad0460e86": {
+   "lines": [
+    "5.2"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fb4890bb25d78977": {
+   "lines": [
+    "3.2"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fb893aebffa486a0": {
+   "lines": [
+    "in wall 2 on normalized connector for",
+    "($k_v = 10^5$ kips/ft (14.6 x $10^5$ kN/m))"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fcd09f9bff505d62": {
+   "lines": [
+    "(c)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fdee9b916106f1fd": {
+   "lines": [
+    "cture with monolithic mid-height",
+    "($k_v = 10^4$ kips/ft (14.6 x $10^4$kN/m))."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ffbe3b993c86cedd": {
+   "lines": [
+    "author"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  }
+ }
+}

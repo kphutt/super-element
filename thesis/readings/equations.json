@@ -1,0 +1,160 @@
+{
+ "prompt": "docs/design/thesis-digitization/equation-prompt.md",
+ "readings": {
+  "04a975e087a26c65": {
+   "latex": "\\mu_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "0e73185bbffb44df": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1e76ab0c6613f52f": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "214723db67740354": {
+   "latex": "(k_{v} = 10^{?}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2cc65b63155397ce": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2d4d2670f08e6449": {
+   "latex": "\\sigma_{xy}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5247b5fcc272047a": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6addf124995b1916": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6bdb5ee0df388191": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m})).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "852e87b9232ec486": {
+   "latex": "(k_{v} = 10^{4} \\text{ kips/ft } (14.6 \\times 10^{4} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "85cd6f4d4856a3ff": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "951adcf4e60bb277": {
+   "latex": "\\text{kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9798a9a40acb0a0e": {
+   "latex": "?",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9b7340a499e48dde": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a31371ac922e8312": {
+   "latex": "\\mu_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a6928d0f053dc280": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a8e26128d1e12d75": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ab8319ad7714c28b": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "af1df48854687885": {
+   "latex": "?",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b3efd20d84240296": {
+   "latex": "?",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b43f43f974bba47c": {
+   "latex": "(1 \\text{ kip/ft}^{2} = 47.9 \\text{ kN/m}^{2})",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c3965abe04a372ef": {
+   "latex": "k_{a}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c3e06e810d8bf66e": {
+   "latex": "\\sigma_{y}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c43d37891f5727e1": {
+   "latex": "(k_{v} = 10^{?} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c43e587684f27ac2": {
+   "latex": "\\sigma_{y}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e20166e866fa1a29": {
+   "latex": "\\text{MN/m}^{2}).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e6597103e8042b5a": {
+   "latex": "k_{v} = 10^{n}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "edb76ab5082e37b7": {
+   "latex": "(k_{v} = 10^{4} \\text{ kips/ft } (14.6 \\times 10^{4} \\text{ kN/m})).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f57cdbfabf991cd7": {
+   "latex": "(k_{v} = 10^{4} \\text{ kips/ft } (14.6 \\times 10^{4} \\text{ kN/m}))",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f5cdee2e3f83f1b8": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f7d3070fb94cbceb": {
+   "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m})).",
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "settled": [
+  {
+   "page": "xii",
+   "kind": "inline",
+   "tag": "$k_v$",
+   "master": "k_{v}",
+   "reading": "k_{?}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 85cd6f4d4856a3ff cuts the formula at its edge or sits on the wrong line, so the second reading could not see it; the full-width page band shows the formula as the master has it",
+   "reason": "the formula spans a subscript row below the line and the crop missed part of it; read against the full page band, the scan matches the master"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$k_v$",
+   "master": "k_{v}",
+   "reading": "k_{?}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 6addf124995b1916 cuts the formula at its edge or sits on the wrong line, so the second reading could not see it; the full-width page band shows the formula as the master has it",
+   "reason": "the formula spans a subscript row below the line and the crop missed part of it; read against the full page band, the scan matches the master"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$(k_v = 10^4 \\text{ kips/ft } (14.6 \\text{ x } 10^4\\text{kN/m}))$",
+   "master": "(k_{v}=10^{4}kips/ft(14.6x10^{4}kN/m))",
+   "reading": "(k_{v}=10^{4}kips/ft(14.6×10^{4}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 852e87b9232ec486 shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$(k_v = 10^4 \\text{ kips/ft } (14.6 \\text{ x } 10^4\\text{kN/m}))$",
+   "master": "(k_{v}=10^{4}kips/ft(14.6x10^{4}kN/m))",
+   "reading": "(k_{v}=10^{4}kips/ft(14.6×10^{4}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop edb76ab5082e37b7 shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5\\text{kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{5}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 6bdb5ee0df388191 shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{?}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop c43d37891f5727e1: the second reading could not read the exponent of 10 (`10^{?}`), and it wrote the typed lower-case x between 14.6 and the power of ten as a multiplication sign; the full-width page band shows the formula as the master has it",
+   "reason": "the exponent sits above the line and the crop cut part of it; the page types the letter x as the multiplication sign, and the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiii",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{5}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f7d3070fb94cbceb shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{5}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 9b7340a499e48dde shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{5}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5247b5fcc272047a shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "?",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 9798a9a40acb0a0e cuts the formula at its edge or sits on the wrong line, so the second reading could not see it; the full-width page band shows the formula as the master has it",
+   "reason": "the formula spans a subscript row below the line and the crop missed part of it; read against the full page band, the scan matches the master"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "(k_{v}=10^{5}kips/ft(14.6×10^{5}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 1e76ab0c6613f52f shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^5 \\text{ kips/ft } (14.6 \\text{ x } 10^5 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{5}kips/ft(14.6x10^{5}kN/m))",
+   "reading": "?",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop af1df48854687885 cuts the formula at its edge or sits on the wrong line, so the second reading could not see it; the full-width page band shows the formula as the master has it",
+   "reason": "the formula spans a subscript row below the line and the crop missed part of it; read against the full page band, the scan matches the master"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$k_a$",
+   "master": "k_{a}",
+   "reading": "k_{?}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f5cdee2e3f83f1b8 cuts the formula at its edge or sits on the wrong line, so the second reading could not see it; the full-width page band shows the formula as the master has it",
+   "reason": "the formula spans a subscript row below the line and the crop missed part of it; read against the full page band, the scan matches the master"
+  },
+  {
+   "page": "xiv",
+   "kind": "inline",
+   "tag": "$(k_v = 10^4 \\text{ kips/ft } (14.6 \\text{ x } 10^4 \\text{ kN/m}))$",
+   "master": "(k_{v}=10^{4}kips/ft(14.6x10^{4}kN/m))",
+   "reading": "(k_{v}=10^{4}kips/ft(14.6×10^{4}kN/m))",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f57cdbfabf991cd7 shows a typed lower-case x between 14.6 and the power of ten; the second reading wrote it as a multiplication sign",
+   "reason": "the page types the letter x as the multiplication sign; the master copies what is printed and keeps `x` inside \\text{}"
+  }
+ ],
+ "kept": [],
+ "about": "Ledger for the equation check on the front matter (thesis/00-front-matter.md). settled: disagreements between the master and the second reading, each read against the scan."
+}
