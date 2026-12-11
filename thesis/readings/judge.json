@@ -981,6 +981,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "1fa00f349998d3cc": {
+   "lines": [
+    "for $\\varepsilon_p$, derived"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "2023a083b4ef017e": {
    "lines": [
     "structures. Examples are"
@@ -1385,6 +1392,13 @@
   "303444340da093fd": {
    "lines": [
     "for"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "304b967205415e0c": {
+   "lines": [
+    "frequencies $\\varepsilon_F$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1904,6 +1918,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "40cfed48bf8fbae9": {
+   "lines": [
+    "residual $\\varepsilon_S$,"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "40e2a1f243bfcb58": {
    "lines": [
     "creation"
@@ -1978,6 +1999,13 @@
   "44669c92a1c5c424": {
    "lines": [
     "compared"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4469fdf160f3c75b": {
+   "lines": [
+    "$\\omega_i^{?} = \\mu_i-\\alpha$.  For shift value $\\alpha$ an approximation of the lowest"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -2873,6 +2901,13 @@
   "646142eb21d428e8": {
    "lines": [
     "Eq. (3.18)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "646ca3a2d2ed4272": {
+   "lines": [
+    "$\\varepsilon_S$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -6076,6 +6111,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "d9a6fbf12eb3f106": {
+   "lines": [
+    "for $\\varepsilon_F$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "d9bb1efc5d704510": {
    "lines": [
     "consistent and"
@@ -6257,6 +6299,13 @@
   "e008de4ed859e3ba": {
    "lines": [
     "requirements."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e026cce2878c2ec1": {
+   "lines": [
+    "$\\mu_i-\\alpha$."
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -6608,6 +6657,13 @@
   "ea6def55e3366131": {
    "lines": [
     "Wall"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "eab2bd3dc382a1da": {
+   "lines": [
+    "$\\varepsilon_S$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -7155,6 +7211,13 @@
   "fd58f07d8adbe14b": {
    "lines": [
     "$_m]$ and $[M_m$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd7f9b6cc4bdcf10": {
+   "lines": [
+    "$\\{\\phi_E\\}$ and $\\{\\phi_A\\}$"
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
