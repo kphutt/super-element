@@ -1,0 +1,59 @@
+{
+ "page": "idx 3",
+ "pdf_index": 3,
+ "dpi": 300,
+ "size": [
+  2550,
+  3300
+ ],
+ "engine": "rapidocr 3.10.0, onnxruntime 1.32.0, use_cls off, min_score 0.5",
+ "lines": [
+  [
+   {
+    "text": "富",
+    "score": 0.7827,
+    "box": [
+     108,
+     750,
+     129,
+     772
+    ],
+    "words": [
+     [
+      "富",
+      [
+       108,
+       750,
+       130,
+       772
+      ]
+     ]
+    ]
+   }
+  ],
+  [
+   {
+    "text": "ACKNOWLEDGEMENTS",
+    "score": 0.9998,
+    "box": [
+     1067,
+     1610,
+     1526,
+     1663
+    ],
+    "words": [
+     [
+      "ACKNOWLEDGEMENTS",
+      [
+       1082,
+       1610,
+       1525,
+       1664
+      ]
+     ]
+    ]
+   }
+  ]
+ ],
+ "dropped": []
+}

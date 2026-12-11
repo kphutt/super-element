@@ -6,7 +6,7 @@ an independent second reading of the scan, and settle what they disagree on.
     python tools/validate_prose.py check FILE --pages 11-33            # the same, by page
     python tools/validate_prose.py read --section "Chapter II"         # the RapidOCR reading
     python tools/validate_prose.py crops FILE --section ... OUTDIR      # crops for the judge
-    python tools/validate_prose.py judge-merge RESULTS.json --model M   # store judge readings
+    python tools/validate_prose.py judge-merge RESULTS.json FILE --section ... --model M
     python tools/validate_prose.py settle FILE --section ...            # judge -> ledger
     python tools/validate_prose.py fixtures                             # the acceptance test
     python tools/validate_prose.py --self-test                          # needs no scan
@@ -1127,6 +1127,7 @@ def read_page(engine, png_path, height, roman=False):
     kept = []
     for line in lines:
         line.sort(key=lambda s: s["box"][0])
+        row_order(line, h)
         text = " ".join(s["text"] for s in line)
         # The printed page number: arabic, or a lower-case roman numeral on a front-matter page.
         number = r"[\d\s]+|[ivxlc]+" if roman else r"[\d\s]+"
@@ -1135,6 +1136,24 @@ def read_page(engine, png_path, height, roman=False):
             continue
         kept.append(line)
     return kept, dropped
+
+
+def row_order(line, h):
+    """Put each segment after one it sits a full row below, where the two overlap across.
+
+    The line rule chains two printed rows into one line through a subscript between them
+    (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and two rows that start at the same
+    margin then sort by a pixel of x, the lower row first. In place; h is the median height.
+    """
+    def mid(s):
+        return (s["box"][1] + s["box"][3]) / 2
+    for _ in range(len(line)):  # a bubble pass per segment: enough for any order
+        for i in range(len(line) - 1):
+            a, b = line[i], line[i + 1]
+            overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
+            narrow = min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
+            if overlap > 0.5 * narrow and mid(b) < mid(a) - 0.5 * h:  # guard: row-order
+                line[i], line[i + 1] = b, a
 
 
 def _split_words(text, box):
@@ -1282,7 +1301,8 @@ def cmd_judge_merge(args):
     jpath.parent.mkdir(parents=True, exist_ok=True)
     jpath.write_text(json.dumps(judge, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                      newline="\n")
-    print(f"{len(new)} judge readings merged into {jpath.relative_to(ROOT).as_posix()}")
+    where = jpath.relative_to(ROOT).as_posix() if jpath.is_relative_to(ROOT) else jpath
+    print(f"{len(new)} judge readings merged into {where}")
     return 0
 
 
@@ -1561,6 +1581,27 @@ def self_check():
     _, dropped = read_page(stub, "p.png", 1000, roman=True)
     if [d["why"] for d in dropped] != ["page number"]:
         sys.exit(f"self-check: case 'roman-front': a roman page kept its number: {dropped}")
+
+    # read_page: three rows chained into one line by subscripts between them keep row order,
+    # though each lower row starts a pixel further left.
+    def rows(_path, return_word_box=True):
+        spans = [("low", 100, 500, 172, 212), ("mid", 101, 500, 136, 176),
+                 ("top", 102, 280, 100, 140), ("v", 600, 620, 118, 158),
+                 ("w", 630, 650, 154, 194)]
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=quads, txts=[t for t, *_ in spans], scores=[0.99] * 5,
+                               word_results=[[(t, 0.99, q)] for (t, *_), q in
+                                             zip(spans, quads)])
+    got = [[seg["text"] for seg in line] for line in read_page(rows, "p.png", 1000)[0]]
+    if got != [["top", "mid", "low", "v", "w"]]:
+        sys.exit(f"self-check: case 'row-order': the rows read as {got}")
+    # row_order: a row is a full half height above, measured at the middles of the boxes.
+    for case, boxes, want in [("row-same", [[0, 110, 100, 150], [0, 100, 100, 140]], "ab"),
+                              ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba")]:
+        line = [{"text": t, "box": b} for t, b in zip("ab", boxes)]
+        row_order(line, 40)
+        if "".join(seg["text"] for seg in line) != want:
+            sys.exit(f"self-check: case '{case}': row_order gave {line}")
     lines1 = ["The purpose of this study is the develop-", "ment of a versatile procedure",
               "for rectangular structural patterns which", "includes a generation of mass."]
     lines2 = ["Thus a more economical analysis can be", "performed for [K22] here."]
@@ -1898,6 +1939,26 @@ def list_cases():
     dots = {f["type"] for f in run(edit("| Growth patterns |", "| Growth patterns . . |"))["fails"]}
     if "extra" not in dots:
         sys.exit(f"self-check: case 'list-leader-master' was accepted: {dots}")
+    # judge-merge on a chapter file: it takes the file and --section or --pages, like settle,
+    # and stores the readings in the judge file that settle then reads.
+    import contextlib
+    import io
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        res, chap, jf = Path(d) / "r.json", Path(d) / "c.md", Path(d) / "j.json"
+        res.write_text(json.dumps({"abc": ["word"]}), encoding="utf-8")
+        chap.write_text("<!-- page 1 -->\n", encoding="utf-8")
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                args = build_parser().parse_args(["judge-merge", str(res), str(chap), "--pages",
+                                                  "1", "--model", "m", "--judge", str(jf)])
+                cmd_judge_merge(args)
+            got = json.loads(jf.read_text(encoding="utf-8"))["readings"]["abc"]["lines"]
+        except (SystemExit, AttributeError, OSError, KeyError, ValueError) as e:
+            got = repr(e)
+        if got != ["word"]:
+            sys.exit(f"self-check: case 'judge-merge-file' stored no reading: {got}")
 
 
 def load_ledger_data(data):
@@ -1909,7 +1970,7 @@ def load_ledger_data(data):
         return load_ledger(p)[1]
 
 
-def main(argv):
+def build_parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--self-test", action="store_true", help="run only the self-test")
     sp = ap.add_subparsers(dest="cmd")
@@ -1918,7 +1979,7 @@ def main(argv):
         if name == "judge-merge":
             p.add_argument("results", help="JSON {crop id: [lines]} from a judge run")
             p.add_argument("--model", required=True)
-        elif name != "read":
+        if name != "read":
             p.add_argument("file", nargs="?", help="the chapter file (the master)")
         p.add_argument("--reference", action="store_true",
                        help="use the five reference pages and tests/prose/")
@@ -1936,7 +1997,11 @@ def main(argv):
         if name == "check":
             p.add_argument("-v", "--verbose", action="store_true")
     sp.add_parser("fixtures")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv):
+    args = build_parser().parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     self_check()
     if args.self_test or not args.cmd:

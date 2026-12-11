@@ -83,6 +83,7 @@ LINE_FILL = 0.25     # a row (column) is part of a line when its longest ink run
 CROPS = {
     "fig-3-4": (90, 127, 891, 2244, 1485),      # printed p. 68
     "table-4-4": (120, 331, 478, 1938, 2119),   # printed p. 97
+    "blot-vi-5-4-2": (8, 640, 2075, 1610, 85),  # printed p. vi: the word a blot hides
 }
 
 # Where each model's sketch sits inside its crop, in crop pixels: (left, top, right, bottom).

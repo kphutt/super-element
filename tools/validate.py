@@ -73,9 +73,7 @@ vt = _load("validate_tables")
 # Chapter files written before the page markers existed, each pinned to the SHA-256 of its
 # bytes (LF line endings). Not checked; listed as LEGACY, and a FAIL under --complete. Editing
 # the file breaks the pin and fails the run: the PR that converts it removes its entry.
-LEGACY = {
-    "00-front-matter.md": "acd45aff24425e99ccea6f0888c1f2b3e9bcd7a517cef303ae0fb70bdf7c50d4",
-}
+LEGACY = {}
 DIAGRAM_PLANTS = ROOT / "tests" / "diagrams" / "plants.json"
 TABLE_SAMPLE = ROOT / "docs" / "conversion-sample.md"
 
