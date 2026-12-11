@@ -1100,6 +1100,16 @@ def self_check():
         second["readings"][it["crop"]] = {"latex": truth[key]}
     clean = check_text(base, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER, sections)
     must(not clean["fails"], f"the clean synthetic case failed: {clean['fails']}")
+    # greek: RapidOCR reads a printed sigma as `σ`, so the alignment matches the master's
+    # `\sigma` as that glyph; spelled out as letters, it pulls the word before into the crop.
+    gtext = "Normal stress $\\sigma_y$ and shear\n"
+    gread = reading_for([("Normal stress σy and shear", [450, 500, 1230, 560])])
+    stress = gread["lines"][0][0]["words"][1][1]
+    got = check_text(f"<!-- page 1 -->\n\n{gtext}", ["1"], {"1": gread}, {"readings": {}},
+                     {"readings": {}}, EMPTY_LEDGER, {"1": "Chapter IV"})["items"]
+    must(len(got) == 1 and got[0]["box"][0] > stress[2],
+         f"case 'greek': the crop of $\\sigma_y$ takes in the word before it: "
+         f"{[(it['name'], it['box']) for it in got]} (`stress` ends at x {stress[2]})")
 
     def sub(old, new, text=base, count=1):
         must(text.count(old) == count, f"bad case text {old!r}")

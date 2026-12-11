@@ -2014,6 +2014,12 @@ def region_cases():
     cont = run(cont_master, regions=cont_regions)
     if cont["fails"] or cont["windows"]:
         sys.exit(f"self-check: case 'table-continued': the continued part failed: {cont['fails']}")
+    # table-unclaimed names a continued crop by its own caption, `TABLE 1.1 (continued)`.
+    gone = run(edit("TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n", ""),
+               rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700],
+               regions=cont_regions)
+    if not any("no TABLE 1.1 (continued) caption" in f.get("detail", "") for f in gone["fails"]):
+        sys.exit(f"self-check: case 'table-unclaimed-continued': {gone['fails']}")
     for key, name in (("4.6", "table-4-6"), ("4.6 (continued)", "table-4-6-continued"),
                       ("A.1", "table-a-1"), ("A.1 (continued)", "table-a-1-continued")):
         if table_crop(key) != name or crop_key(name) != key:

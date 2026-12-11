@@ -253,14 +253,11 @@ def structure(reading, master):
     # printed row by row, so they group rows like any other).
     rows = master["rows"]
     sparse = {k for k, c in enumerate(ncols) if 2 * sum(1 for r in rows if r[c]) < len(rows)}
-    if len(sparse) == len(ncols):  # guard: all-sparse
-        sparse = set()
     grid_rows = lines_of([s for s in nums_body if col_of(s) not in sparse], h)
     for s in sorted((s for s in nums_body if col_of(s) in sparse), key=lambda s: s["box"][1]):
         above = [r for r in grid_rows if min(t["box"][1] for t in r) <= s["box"][1] + h / 4]
         if above:  # guard: sparse-row
             above[-1].append(s)
-            above[-1].sort(key=lambda t: t["box"][0])
         else:
             grid_rows.insert(0, [s])
     # A printed row has two cells; where the master numbers its rows (TABLE 3.4), one of them is
@@ -991,6 +988,49 @@ def self_check():
     must(any(f.get("reading") == "9" and f["part"] == "cell" for f in got),
          f"case 'header-rows-unnumbered' dropped the stray: "
          f"{[(f['part'], f.get('where')) for f in got]}")
+    # sparse: TABLE 4.2's shape. The mode number is printed once per group of three rows,
+    # between its first two; a key of node numbers in a sketch sits right of the numbers.
+    sparse = ("TABLE 1.3  SPARSE MODES\n\n| Mode | Node | A |\n|---|---|---|\n"
+              "| 1 | 1 | 0.5 |\n| | 2 | 0.7 |\n| | 3 | 0.8 |\n"
+              "| 2 | 1 | 0.9 |\n| | 2 | 1.1 |\n| | 3 | 1.2 |\n")
+    ssegs = [seg("TABLE 1.3 SPARSE MODES", 100, 50, 700, 100), seg("Mode", 100, 300, 220, 350),
+             seg("Node", 400, 300, 520, 350), seg("A", 680, 300, 720, 350)]
+    for i, (node, a) in enumerate((("1", "0.5"), ("2", "0.7"), ("3", "0.8"),
+                                   ("1", "0.9"), ("2", "1.1"), ("3", "1.2"))):
+        ssegs += [seg(node, 440, 500 + 100 * i, 480, 550 + 100 * i),
+                  seg(a, 650, 500 + 100 * i, 750, 550 + 100 * i)]
+    ssegs += [seg("1", 140, 560, 180, 610), seg("2", 140, 860, 180, 910),  # the mode numbers
+              seg("7", 950, 520, 990, 570), seg("9", 950, 700, 990, 750)]  # the sketch's key
+    sread = {"crop": "synthetic-sparse", "size": [1200, 1200], "segments": ssegs, "dropped": []}
+    SKETCH_REGIONS["synthetic-sparse"] = [(900, 450, 1100, 1100)]
+    try:
+        # sketch-number, sparse-column, numbered-all, sparse-row: the table reads clean.
+        got = check_table(sparse, "1.3", sread, empty)["fails"]
+        must(not got, f"case 'sparse' failed: {[(f['part'], f.get('where')) for f in got]}")
+        # sparse-row slack: a mode number typed a little above its group's first row joins it.
+        high = [seg("1", 140, 490, 180, 540) if s["box"] == [140, 560, 180, 610] else s
+                for s in ssegs]
+        got = check_table(sparse, "1.3", {**sread, "segments": high}, empty)["fails"]
+        must(not got, f"case 'sparse-slack' failed: {[(f['part'], f.get('where')) for f in got]}")
+        # sparse-row: a mode number above the first row is a stray cell, not a crash.
+        try:
+            got = check_table(sparse, "1.3", {**sread, "segments": ssegs + [
+                seg("4", 140, 420, 180, 470)]}, empty)["fails"]
+        except Exception as err:
+            sys.exit(f"self-check: case 'sparse-row' crashed: {err!r}")
+        must(any(f.get("reading") == "4" and f["part"] == "cell" for f in got),
+             f"case 'sparse-row' dropped the stray: {[(f['part'], f.get('where')) for f in got]}")
+    finally:
+        del SKETCH_REGIONS["synthetic-sparse"]
+    # cuts: `read --cuts` reads the band above TOP whole and the strips below it apart, and a
+    # box read in a padded strip comes back in the crop's frame.
+    must(parse_cuts("700:1340,1483") == (700, [1340, 1483]), "case 'cuts': parse_cuts is wrong")
+    must(strips((100, 50), None) == [(0, 0, 100, 50)]
+         and strips((100, 50), (10, [60, 30])) == [(0, 0, 100, 10), (0, 10, 30, 50),
+                                                  (30, 10, 60, 50), (60, 10, 100, 50)],
+         f"case 'cuts': strips is wrong: {strips((100, 50), (10, [60, 30]))}")
+    must(shift([70, 80, 90, 100], (30, 10, 60, 50)) == [40, 30, 60, 50],
+         "case 'cuts': shift is wrong")
     # other-table: an entry for another table in the same ledger is not stale here.
     other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
              "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}

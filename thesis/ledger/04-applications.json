@@ -2806,5 +2806,27 @@
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   }
  ],
- "kept": []
+ "kept": [
+  {
+   "page": "80",
+   "before": "",
+   "master": "Euklidean",
+   "after": "norm",
+   "reason": "the page prints `Euklidean`, the German spelling of Euclidean; kept as printed (rule 1)"
+  },
+  {
+   "page": "88",
+   "before": "span=24ft",
+   "master": "(7.36m))",
+   "after": "",
+   "reason": "the page prints `(7.36 m))` with two closing parentheses, and 24 ft is 7.32 m; kept as printed (rule 1)"
+  },
+  {
+   "page": "91",
+   "before": "",
+   "master": "Tables4.1and4.4through4.5",
+   "after": "",
+   "reason": "the page prints `Tables 4.1 and 4.4 through 4.5`; kept as printed (rule 1)"
+  }
+ ]
 }
