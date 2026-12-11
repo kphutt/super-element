@@ -69,6 +69,7 @@ import importlib.util
 import json
 import re
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path, PurePosixPath
 
@@ -1143,6 +1144,35 @@ def band_segments(page_segs, band_segs):
     return kept, dropped
 
 
+def parse_bands(specs, labels):
+    """--band specs, PAGE:X0,Y0,X1,Y1, as {page: [[x0, y0, x1, y1], ...]}. A band on a page
+    that is not being read fails: silently skipping it would leave the reading without the
+    line the band was asked to add."""
+    boxes = {}
+    for spec in specs or []:
+        page, _, box = spec.partition(":")
+        if page not in labels:  # guard: band-page
+            raise SystemExit(f"--band {spec!r}: p. {page} is not among the pages being read")
+        boxes.setdefault(page, []).append([int(v) for v in box.split(",")])
+    return boxes
+
+
+def band_files(render, boxes, dest, use):
+    """Render each band box to dest/_band<n>.png with render(box, path), return use(bands)
+    with bands [(x0, y0, path)], and remove the files afterwards, also when render or use
+    raises, so a failed read leaves no band image where a commit could pick it up."""
+    bands = []
+    try:
+        for n, box in enumerate(boxes):
+            path = Path(dest) / f"_band{n}.png"
+            bands.append((box[0], box[1], path))
+            render(box, path)
+        return use(bands)
+    finally:
+        for _, _, path in bands:  # guard: band-cleanup
+            path.unlink(missing_ok=True)
+
+
 def read_page(engine, png_path, height, roman=False, bands=()):
     """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
     prints a lower-case roman page number (the front matter), so a top line that reads as one
@@ -1222,10 +1252,7 @@ def cmd_read(args):
         labels = parse_page_list(args.pages) if args.pages else section_pages(args.section)
         dest = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
     index = {page_label(p): p["index"] for p in page_map()["pages"]}
-    band_boxes = {}
-    for spec in args.band or []:  # PAGE:X0,Y0,X1,Y1 in 300 DPI page pixels
-        page, _, box = spec.partition(":")
-        band_boxes.setdefault(page, []).append([int(v) for v in box.split(",")])
+    band_boxes = parse_bands(args.band, labels)  # 300 DPI page pixels
     engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
     doc = pymupdf.open(PDF)
     dest.mkdir(parents=True, exist_ok=True)
@@ -1234,25 +1261,22 @@ def cmd_read(args):
         for label in labels:
             pix = doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
             pix.save(tmp)
-            bands = []
-            for n, (x0, y0, x1, y1) in enumerate(band_boxes.get(label, [])):
-                band = dest / f"_band{n}.png"
-                clip = pymupdf.Rect(x0, y0, x1, y1) * (72 / DPI)
-                doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY,
-                                             clip=clip).save(band)
-                bands.append((x0, y0, band))
-            lines, dropped = read_page(engine, tmp, pix.height,
-                                       roman=bool(re.fullmatch(r"[ivxlc]+", label)),
-                                       bands=bands)
-            for _, _, band in bands:
-                band.unlink(missing_ok=True)
+            def render(box, path, page=doc[index[label]]):
+                page.get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY,
+                                clip=pymupdf.Rect(*box) * (72 / DPI)).save(path)
+
+            boxes = band_boxes.get(label, [])
+            roman = bool(re.fullmatch(r"[ivxlc]+", label))
+            lines, dropped = band_files(
+                render, boxes, dest,
+                lambda bands: read_page(engine, tmp, pix.height, roman=roman, bands=bands))
             out = {"page": label, "pdf_index": index[label], "dpi": DPI,
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
                              f"{version('onnxruntime')}, use_cls off, min_score {MIN_SCORE}",
                    "lines": lines, "dropped": dropped}
-            if bands:
-                out["bands"] = band_boxes[label]
+            if boxes:
+                out["bands"] = boxes
             (dest / f"{stem(label)}.json").write_text(
                 json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                 newline="\n")
@@ -1685,6 +1709,41 @@ def self_check():
     got = [[(seg["text"], seg["box"]) for seg in line] for line in lines]
     if got != [[("ing effect", [100, 100, 400, 150]), ("equation:", [900, 100, 1000, 140])]]:
         sys.exit(f"self-check: case 'band-twice': two overlapping bands read as {got}")
+    # band-page: a --band on a page that is not being read fails rather than being skipped.
+    if parse_bands(["17:1,2,3,4", "17:5,6,7,8"], ["17", "29"]) != {"17": [[1, 2, 3, 4],
+                                                                      [5, 6, 7, 8]]}:
+        sys.exit("self-check: case 'band-page': a good --band was misread")
+    try:
+        parse_bands(["71:1,2,3,4"], ["17", "29"])
+        sys.exit("self-check: case 'band-page': a --band on a page not read was accepted")
+    except SystemExit as err:
+        if "not among the pages being read" not in str(err):
+            raise
+    # band-cleanup: the band images are gone after the read, also when the read raises.
+    with tempfile.TemporaryDirectory() as td:
+        seen = []
+
+        def draw(box, path):
+            Path(path).write_bytes(b"png")
+
+        def peek(bands):
+            seen.extend(Path(p).exists() for _, _, p in bands)
+            return [x0 for x0, _, _ in bands]
+
+        def boom(bands):
+            raise RuntimeError("RapidOCR failed")
+
+        if band_files(draw, [[5, 6, 7, 8], [9, 1, 2, 3]], td, peek) != [5, 9] or seen != [True,
+                                                                                      True]:
+            sys.exit(f"self-check: case 'band-cleanup': the bands were not drawn ({seen})")
+        if list(Path(td).iterdir()):
+            sys.exit("self-check: case 'band-cleanup': band images left after a read")
+        try:
+            band_files(draw, [[5, 6, 7, 8], [9, 1, 2, 3]], td, boom)
+        except RuntimeError:
+            pass
+        if list(Path(td).iterdir()):
+            sys.exit("self-check: case 'band-cleanup': band images left after a failed read")
     # _meets: boxes that only touch at an edge share no area.
     if (_meets([0, 0, 10, 10], [10, 0, 20, 10]) or _meets([0, 0, 10, 10], [0, 10, 10, 20])
             or not _meets([0, 0, 10, 10], [9, 9, 20, 20])):

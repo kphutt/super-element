@@ -529,10 +529,12 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
                     elif t0 != toks:
                         # A restatement printed unlike its first appearance fails, unless a
                         # `kept` entry for this page and tag pins exactly that piece as printed.
-                        kept_here = {render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
-                                     if e["page"] == label and e["tag"] == tags[0]}
+                        # Each pin excuses one window, so two identical differences need two.
+                        kept_here = [render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
+                                     if e["page"] == label and e["tag"] == tags[0]]
                         for here, there in diff_windows(toks, t0):
                             if here in kept_here:  # guard: restated-kept
+                                kept_here.remove(here)  # guard: restated-kept-once
                                 continue
                             fails.append(Fail(  # guard: restated
                                 page=label, type="restated", where=name, master=here,
@@ -1174,6 +1176,27 @@ def self_check():
                            sections)["fails"]
         got = any(f["type"] == "restated" for f in found)
         must(got == want, f"case 'restated-kept': kept {led['kept']} gave restated={got}")
+    # restated-kept-once: one pin excuses one occurrence. A restatement with the same
+    # difference twice, far enough apart to give two windows, fails with one pin and
+    # passes with two.
+    unit = "[A][B][C] + [K_{12}][K_{21}] + [D][E][F]"
+    twice = (base.replace("[\\bar{K}] = [K_{12}][K_{21}]",
+                          f"[\\bar{{K}}] = {unit} + {unit}"))
+    twice_odd = sub("Restated:\n\n$$[\\bar{K}] = " + f"{unit} + {unit}",
+                    "Restated:\n\n$$[\\bar{K}] = " + f"{unit} + {unit}".replace(
+                        "[K_{12}][K_{21}]", "[K_{12}]|K_{21}]"), text=twice)
+    res = check_text(twice_odd, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER,
+                     sections)
+    pieces = [f["master"] for f in res["fails"] if f["type"] == "restated"]
+    must(len(pieces) == 2 and pieces[0] == pieces[1],
+         f"case 'restated-kept-once': expected two identical windows, got {pieces}")
+    one = {"page": "2", "tag": "(2.1)", "master": pieces[0], "reason": "t"}
+    for pins, want in (([one], 1), ([one, one], 0)):
+        found = check_text(twice_odd, ["1", "2"], ocr, second, {"readings": {}},
+                           {"settled": [], "kept": pins}, sections)["fails"]
+        got = sum(f["type"] == "restated" for f in found)
+        must(got == want, f"case 'restated-kept-once': {len(pins)} pin(s) left {got} "
+                          f"restated failure(s), expected {want}")
     # reference-group: "Eq. (2.1)" names the group when only (2.1a), (2.1b) exist; a
     # reference to a lettered tag, or to a group nothing defines, still fails.
     grouped = base.replace("\\tag{2.1}", "\\tag{2.1a}").replace("\\tag{2.2}", "\\tag{2.1b}")
