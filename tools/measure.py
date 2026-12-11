@@ -525,8 +525,8 @@ def evaluate(models, measured, figure_names, crop_ok, regen=None):
     measured: {model id: measure() result} for every entry in SKETCHES.
     figure_names: the stems of every PNG in figures/.
     crop_ok: {crop name: True if it is the exact page region} for every entry in CROPS.
-    regen: None, or (generated, committed) for regen_failures. tools/validate.py calls this
-    without it, so it does not check the generated files until it passes this too.
+    regen: None, or (generated, committed) for regen_failures. --check and tools/validate.py
+    both pass it.
     Returns {"checks": {model id: rows}, "failures": [line, ...]}.
     """
     checks, failures = {}, []
@@ -574,8 +574,8 @@ def folder_stems(elements):
 
 def load_regen(elements):
     """(generated, committed) for regen_failures: every digitize.py model (the source of truth)
-    against every generated file in the elements folder, orphans included. Needs Pillow, so only
-    --check calls it."""
+    against every generated file in the elements folder, orphans included. Needs Pillow, so a caller
+    without it cannot call it."""
     import io
     from PIL import Image
     dg = _digitize()
