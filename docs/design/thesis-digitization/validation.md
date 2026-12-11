@@ -607,7 +607,7 @@ guards, 14 of 14. The same run
 on `validate_prose.py`, whose alignment phase 3 reuses through a new `page_alignment()`,
 still catches 20 of 20, and its fixtures still pass.
 
-SE-55's word check and `--rotate` were hand-mutated the same way: 69 mutations of its
+SE-55's word check and `--rotate` were hand-mutated the same way: 72 mutations of its
 changed lines, all caught by the self-test or by `sideways`.
 
 ## Proof for phase 4
