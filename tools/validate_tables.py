@@ -243,9 +243,10 @@ def structure(reading, master):
     printed = [r for r in grid_rows if len(r) >= 2
                and (not numbered or any(col_of(s) == 0 for s in r))]  # guard: numbered-row
     body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
-    # Rows above the first printed row are the header's, which the header check compares.
+    # Rows wholly above the first printed row are the header's, which the header check
+    # compares; a row that reaches into the body stays, so a mark there is still a stray.
     grid_rows = [r for r in grid_rows
-                 if min(s["box"][1] for s in r) >= body_top]  # guard: header-rows
+                 if max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
     # Header: everything between the caption and the first printed row.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and s["box"][3] < body_top]
@@ -903,6 +904,14 @@ def self_check():
     got = check_table(hnum, "1.2", {**nread, "segments": hsegs}, empty)["fails"]
     must(not got, f"case 'numbered-row'/'header-rows' failed: "
                   f"{[(f['part'], f.get('where')) for f in got]}")
+    # straddle: a stray that starts above the first printed row and runs into it, or ends
+    # just where it starts, is a cell disagreement, not dropped between header and body.
+    for bottom in (510, 500):
+        strad = {**nread, "segments": nsegs + [seg("9", 735, 430, 765, bottom)]}
+        got = check_table(numbered, "1.2", strad, empty)["fails"]
+        must(any(f.get("reading") == "9" for f in got),
+             f"case 'straddle' dropped a stray ending at y {bottom}: "
+             f"{[(f['part'], f.get('where')) for f in got]}")
     # other-table: an entry for another table in the same ledger is not stale here.
     other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
              "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
