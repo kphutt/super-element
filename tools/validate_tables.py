@@ -490,7 +490,10 @@ def report(label, number, res, verbose=False):
 # read, crops, judge
 # ----------------------------------------------------------------------------
 def crop_id(reading, pieces):
-    key = json.dumps([reading["crop"], CROP_PAD, CROP_ZOOM, pieces])
+    parts = [reading["crop"], CROP_PAD, CROP_ZOOM, pieces]
+    if reading.get("rotate"):  # guard: crop-id-rotate (an unturned crop keeps its old id)
+        parts.append(reading["rotate"])
+    key = json.dumps(parts)
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
@@ -953,6 +956,13 @@ def words_check(must, seg, empty):
     rd = {**reading, "segments": segs + [seg("START", 300, 260, 450, 300),
                                          seg("END", 600, 260, 700, 300)]}
     must(not check(two, rd)["fails"], "case 'word-span' failed")
+    # crop-id-rotate: a judge crop cut from a turned reading never shares an id with the same
+    # pieces cut unturned, and an unturned reading keeps the id it had before `rotate` existed.
+    pc = [[1, 2, 3, 4]]
+    old = hashlib.sha256(json.dumps(["c", CROP_PAD, CROP_ZOOM, pc]).encode()).hexdigest()[:16]
+    ids = [crop_id({"crop": "c", "rotate": t}, pc) for t in (0, 90, 270)]
+    must(ids[0] == old and crop_id({"crop": "c"}, pc) == old and len(set(ids)) == 3,
+         f"case 'crop-id-rotate' failed: {ids}")
     # One extra word is one item, and a master word answers for one misread only.
     one = edit("DOUBLE PROGRESSION | TYPE |", "DOUBLE PROGRESSION | |")
     must(items(check(one)) == [("at (100, 200)", "", "TYPE")], "case 'word-count' failed")
