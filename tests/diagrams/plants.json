@@ -1,5 +1,5 @@
 {
- "about": "Planted errors for the diagram and crop check (tools/measure.py), run by tools/validate.py fixtures. Each is one change to an in-memory copy of the models in elements/ or the crops in figures/; nothing broken is written to disk. The changes are phase 1's broken copies (docs/design/thesis-digitization/validation.md, Proof for phase 1). op: replace (every number equal to find, in the named fields, becomes replace; count must match), drop (remove a field), append (add an item to a list field), add-field, new-model, crop-short (the committed crop loses its last rows), new-figure (a PNG name with no CROPS entry).",
+ "about": "Planted errors for the diagram and crop check (tools/measure.py), run by tools/validate.py fixtures. Each is one change to an in-memory copy of the models in elements/ or the crops in figures/; nothing broken is written to disk. The changes are phase 1's broken copies (docs/design/thesis-digitization/validation.md, Proof for phase 1). op: replace (every number equal to find, in the named fields, becomes replace; count must match), drop (remove a field), append (add an item to a list field), add-field, new-model, crop-short (the committed crop loses its last rows), new-figure (a PNG name with no CROPS entry), edit-generated (text appended to a committed generated file, as a hand edit would).",
  "plants": [
   {"id": "G1", "op": "replace", "model": "fig-3-4-a-type-210", "fields": ["outline", "nodes"], "find": 3.05, "replace": 2.0, "count": 7, "note": "FIG. 3.4(a) (210) at the first estimate's height, 2.0 for 3.05 (SE-1 issue 8)"},
   {"id": "G2", "op": "replace", "model": "fig-3-4-a-type-210", "fields": ["dimensions"], "find": 1.5, "replace": 0, "count": 1, "note": "(210)'s B2 dimension over the whole height (issue 9)"},
@@ -10,6 +10,7 @@
   {"id": "G7", "op": "add-field", "model": "elem-100-101-2", "field": "loads", "value": [], "note": "a field the script does not measure"},
   {"id": "G8", "op": "new-model", "value": {"id": "fig-9-9", "kind": "element_type_primitive", "verified": true}, "note": "a model marked verified that nothing measures"},
   {"id": "K1", "op": "crop-short", "crop": "table-4-4", "rows": 60, "note": "the TABLE 4.4 crop 60 rows short"},
-  {"id": "K2", "op": "new-figure", "name": "fig-9-9", "note": "a PNG in figures/ with no entry in CROPS"}
+  {"id": "K2", "op": "new-figure", "name": "fig-9-9", "note": "a PNG in figures/ with no entry in CROPS"},
+  {"id": "R1", "op": "edit-generated", "model": "fig-3-4-b", "kind": "svg", "text": "<!-- hand edit -->\n", "note": "a hand-edited generated SVG that tools/digitize.py no longer makes"}
  ]
 }

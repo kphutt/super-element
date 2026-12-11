@@ -654,7 +654,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 
 | Content | Verified fixture | Exit | Planted errors | Each exits |
 |---|---|---|---|---|
-| Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 10, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry) | 1 |
+| Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
 | Equations | the reference pages and p. 20, as two chapter files | 0 | 14, phase 3's (`tests/equations/plants.json`) | 1 |
 | Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |

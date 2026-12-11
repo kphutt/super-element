@@ -268,10 +268,12 @@ def committed_crops(tree, names):
     return out
 
 
-def diagram_fails(measure, crops, measured, models, figure_names, committed):
+def diagram_fails(measure, crops, measured, models, figure_names, committed, regen):
+    """regen is measure.load_regen's (generated, committed): a generated file that no longer
+    matches tools/digitize.py fails here, as it does under `measure.py --check`."""
     crop_ok = {name: committed.get(name) is not None and committed[name].shape == crop.shape
                and bool((committed[name] == crop).all()) for name, crop in crops.items()}
-    result = measure.evaluate(models, measured, figure_names, crop_ok)
+    result = measure.evaluate(models, measured, figure_names, crop_ok, regen=regen)
     return [diagram_line(f, set(measured)) for f in result["failures"]]
 
 
@@ -282,7 +284,7 @@ def real_diagrams(tree):
               for p in sorted(tree.elements.glob("*.json"))}
     figure_names = [p.stem for p in sorted(tree.figures.glob("*.png"))]
     lines = diagram_fails(measure, crops, measured, models, figure_names,
-                          committed_crops(tree, crops))
+                          committed_crops(tree, crops), measure.load_regen(tree.elements))
     n_ver = sum(1 for m in models.values() if m.get("verified"))
     info = (f"elements/: {len(models)} models, {n_ver} marked verified and measured against the "
             f"scan; figures/: {len(figure_names)} crops checked against their page region")
@@ -674,10 +676,12 @@ def table_fixture():
     return run, text, plants
 
 
-def apply_diagram_plant(plant, models, figure_names, committed):
-    """(models, figure names, committed crops) with one planted error, all copies."""
+def apply_diagram_plant(plant, models, figure_names, committed, regen):
+    """(models, figure names, committed crops, regen) with one planted error, all copies."""
     models = json.loads(json.dumps(models))
     figure_names, committed = list(figure_names), dict(committed)
+    generated, files = regen
+    regen = (generated, {mid: dict(f) for mid, f in files.items()})
     op = plant["op"]
     if op == "replace":
         hits = [0]
@@ -709,9 +713,11 @@ def apply_diagram_plant(plant, models, figure_names, committed):
         committed[plant["crop"]] = committed[plant["crop"]][:-plant["rows"]]
     elif op == "new-figure":
         figure_names.append(plant["name"])
+    elif op == "edit-generated":  # a hand edit: text appended to a committed generated file
+        regen[1][plant["model"]][plant["kind"]] += plant["text"].encode("utf-8")
     else:
         sys.exit(f"error: plant {plant['id']}: unknown op {op!r}")
-    return models, figure_names, committed
+    return models, figure_names, committed, regen
 
 
 def diagram_fixture():
@@ -721,7 +727,7 @@ def diagram_fixture():
               for p in sorted(tree.elements.glob("*.json"))}
     figure_names = [p.stem for p in sorted(tree.figures.glob("*.png"))]
     committed = committed_crops(tree, crops)
-    base = (models, figure_names, committed)
+    base = (models, figure_names, committed, measure.load_regen(tree.elements))
 
     def run(state):
         return diagram_fails(measure, crops, measured, *state)
