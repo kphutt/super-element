@@ -995,7 +995,8 @@ def files_check(must, master, reading, empty, sub):
                   (["check", "f"], ["settle", "f"], ["crops", "o", "f"])]
         parsed += [parser().parse_args([c]).file for c in ("check", "settle")]
         must(parsed == ["f", "f", "f", None, None], f"case 'file-argument' parsed {parsed}")
-        must(resolve(parser().parse_args(["settle", "docs/conversion-sample.md", *opts]))[0]
+        must(resolve(parser().parse_args(["settle", str(ROOT / "docs" / "conversion-sample.md"),
+                                                *opts]))[0]
              == "docs/conversion-sample.md", "case 'shown' printed a repo file with its path")
         # printed paths: inside the repo relative, outside as given (SE-58's second fault).
         must(shown(ROOT / "a" / "b.md") == "a/b.md" and shown(chapter) == str(chapter)

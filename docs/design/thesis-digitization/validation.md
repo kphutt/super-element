@@ -382,10 +382,11 @@ python tools/validate_tables.py crops OUT thesis/04-x.md --table 4.4 --crop tabl
 python tools/validate_tables.py settle thesis/04-x.md --table 4.4 --crop table-4-4      # judge -> ledger
 ```
 
-`check`, `crops` and `settle` take the chapter file, and all three read the readings, ledger and
-judge files named by `--readings`, `--ledger` and `--judge`; given no file, they read the fixture.
-`judge-merge` and `merge` write the judge file named, and print its path relative to the repo
-inside it and as given outside it.
+`check`, `crops` and `settle` take the chapter file and read the files named by `--readings`,
+`--ledger` and `--judge` that they use (`check` the readings and ledger, `crops` the readings
+and judge file, `settle` all three); given no file, they read the fixture. `judge-merge` writes
+the judge file named, and `merge` the second or judge file its `--as` names; both print that
+path relative to the repo inside it and as given outside it.
 
 The fixtures are in [`tests/equations/`](../../../tests/equations/) and
 [`tests/tables/`](../../../tests/tables/):

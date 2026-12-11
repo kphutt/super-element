@@ -1325,7 +1325,8 @@ def self_check():
         try:
             labels = [resolve(argparse.Namespace(
                 reference=False, file=f, pages="1", section=None, readings=None, second=None,
-                judge=None, ledger=None))[0] for f in (str(tmp / "c.md"), "thesis/00-front-matter.md")]
+                judge=None, ledger=None))[0] for f in (str(tmp / "c.md"),
+                                 str(ROOT / "thesis" / "00-front-matter.md"))]
         finally:
             globals()["tags_in_thesis"], vp.load_readings = real
         must(labels == [str(tmp / "c.md"), "thesis/00-front-matter.md"],
