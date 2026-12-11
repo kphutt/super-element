@@ -84,6 +84,8 @@ CROPS = {
     "fig-3-4": (90, 127, 891, 2244, 1485),      # printed p. 68
     "table-4-4": (120, 331, 478, 1938, 2119),   # printed p. 97
     "blot-vi-5-4-2": (8, 640, 2075, 1610, 85),  # printed p. vi: the word a blot hides
+    "fig-2-1": (54, 500, 600, 1650, 2360),      # printed p. 33
+    "glyph-30-x-t": (51, 1190, 2480, 330, 130),  # printed p. 30: the T over-typed in {X}^T{m}
 }
 
 # Where each model's sketch sits inside its crop, in crop pixels: (left, top, right, bottom).

@@ -526,11 +526,17 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
                                           detail=f"{tags[0]} is not in this chapter's numbering "
                                                  "and is not a restatement of one the thesis "
                                                  "has"))
-                    elif t0 != toks:  # guard: restated
+                    elif t0 != toks:
+                        # A restatement printed unlike its first appearance fails, unless a
+                        # `kept` entry for this page and tag pins exactly that piece as printed.
+                        kept_here = {render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
+                                     if e["page"] == label and e["tag"] == tags[0]}
                         for here, there in diff_windows(toks, t0):
-                            fails.append(Fail(page=label, type="restated", where=name,
-                                              master=here, reading=there,
-                                              vs=f"its first appearance on {where0}"))
+                            if here in kept_here:  # guard: restated-kept
+                                continue
+                            fails.append(Fail(  # guard: restated
+                                page=label, type="restated", where=name, master=here,
+                                reading=there, vs=f"its first appearance on {where0}"))
                 else:
                     prev = last_new.get(chap)
                     if prev and t <= prev[0]:  # guard: tag-order
@@ -608,7 +614,10 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
         for m in REF.finditer(prose_of(text[a:b])):
             for r in REF_TAG.finditer(m.group(1)):
                 tag = "(" + r.group(1) + ")"
-                if tag not in defined:  # guard: reference
+                # "Eq. (2.10)" may name the group (2.10a), (2.10b) as a whole.
+                group = not tag[-2].isalpha() and any(  # guard: reference-group
+                    d[:-2] == tag[:-1] and d[-2].isalpha() for d in defined)
+                if tag not in defined and not group:  # guard: reference
                     fails.append(Fail(page=label, type="reference", where=tag,
                                       detail=f"{m.group(0).strip()!r} names {tag}, which no "
                                              "equation has"))
@@ -1148,6 +1157,35 @@ def self_check():
     found = cross(file_b, {})
     must(any(f["type"] == "tag" for f in found),
          "case 'restated-index': a restatement no file defines was accepted")
+    # restated-kept: a restatement printed unlike its first appearance passes when a `kept`
+    # entry for that page and tag pins exactly the differing piece; a kept entry for another
+    # tag, another page, or a different piece does not excuse it.
+    odd = sub("Restated:\n\n$$[\\bar{K}] = [K_{12}][K_{21}]",
+              "Restated:\n\n$$[\\bar{K}] = [K_{12}]|K_{21}]")
+    res = check_text(odd, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER, sections)
+    piece = next(f["master"] for f in res["fails"] if f["type"] == "restated")
+    pin = {"page": "2", "tag": "(2.1)", "master": piece, "reason": "t"}
+    must(render(eq_tokens(pin["master"])[0]) == piece, f"bad restated-kept pin {piece!r}")
+    for led, want in (({"settled": [], "kept": [pin]}, False),
+                      ({"settled": [], "kept": [{**pin, "tag": "(2.2)"}]}, True),
+                      ({"settled": [], "kept": [{**pin, "page": "1"}]}, True),
+                      ({"settled": [], "kept": [{**pin, "master": "|K_{21}]"}]}, True)):
+        found = check_text(odd, ["1", "2"], ocr, second, {"readings": {}}, led,
+                           sections)["fails"]
+        got = any(f["type"] == "restated" for f in found)
+        must(got == want, f"case 'restated-kept': kept {led['kept']} gave restated={got}")
+    # reference-group: "Eq. (2.1)" names the group when only (2.1a), (2.1b) exist; a
+    # reference to a lettered tag, or to a group nothing defines, still fails.
+    grouped = base.replace("\\tag{2.1}", "\\tag{2.1a}").replace("\\tag{2.2}", "\\tag{2.1b}")
+    found = check_text(grouped, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER,
+                       sections)["fails"]
+    must(not [f for f in found if f["type"] == "reference"],
+         f"case 'reference-group': a reference to a group failed: {found}")
+    for bad in ("From Eq. (2.1c)", "From Eq. (2.3)"):
+        found = check_text(grouped.replace("From Eq. (2.1)", bad), ["1", "2"], ocr, second,
+                           {"readings": {}}, EMPTY_LEDGER, sections)["fails"]
+        must(any(f["type"] == "reference" for f in found),
+             f"case 'reference-group': {bad!r} was accepted")
     # ledger-page: an entry on a page no checked file holds fails, settled or kept; the same
     # entry passes when another file sharing the ledger holds that page.
     stray_settled = {**entry_template(), "page": "83"}

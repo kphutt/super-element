@@ -1092,16 +1092,15 @@ def _box(quad):
     return [int(round(min(xs))), int(round(min(ys))), int(round(max(xs))), int(round(max(ys)))]
 
 
-def read_page(engine, png_path, height, roman=False):
-    """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
-    prints a lower-case roman page number (the front matter), so a top line that reads as one
-    is dropped as the page number; on any other page such a line (`x`, `ii`) is text."""
+def _segments(engine, png_path, dx=0, dy=0):
+    """RapidOCR's segments of one image, boxes shifted by (dx, dy) into page pixels."""
     result = engine(str(png_path), return_word_box=True)
     segs, dropped = [], []
     for quad, text, score, words in zip(result.boxes, result.txts, result.scores,
                                         result.word_results):
-        seg = {"text": text.strip(), "score": round(float(score), 4), "box": _box(quad),
-               "words": [[w[0], _box(w[2])] for w in words if w[0].strip()]}
+        seg = {"text": text.strip(), "score": round(float(score), 4),
+               "box": _shift(_box(quad), dx, dy),
+               "words": [[w[0], _shift(_box(w[2]), dx, dy)] for w in words if w[0].strip()]}
         if score < MIN_SCORE or not seg["text"]:
             dropped.append({**seg, "why": "below MIN_SCORE"})
             continue
@@ -1110,6 +1109,53 @@ def read_page(engine, png_path, height, roman=False):
             # by character count (the typewriter is monospaced).
             seg["words"] = _split_words(seg["text"], seg["box"])
         segs.append(seg)
+    return segs, dropped
+
+
+def _shift(box, dx, dy):
+    return [box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]
+
+
+def _meets(a, b):
+    """True when boxes a and b share any area."""
+    return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
+
+
+def band_segments(page_segs, band_segs):
+    """A band's segments, cut to the words that meet no segment of the full-page read.
+
+    A band re-reads a region of the page on its own, for a line the full-page read missed
+    (RapidOCR's detector can skip a whole line beside an overbar). It adds only what the page
+    read lacks: a word that meets a page segment is dropped, so nothing is read twice.
+    Returns (kept segments, dropped segments)."""
+    kept, dropped = [], []
+    for seg in band_segs:
+        words = [w for w in seg["words"]
+                 if not any(_meets(w[1], s["box"]) for s in page_segs)]  # guard: band-overlap
+        if len(words) < len(seg["words"]):
+            dropped.append({**seg, "why": "band: meets the full-page read"})
+        if words:
+            boxes = [b for _, b in words]
+            kept.append({"text": " ".join(w for w, _ in words), "score": seg["score"],
+                         "box": [min(b[0] for b in boxes), min(b[1] for b in boxes),
+                                 max(b[2] for b in boxes), max(b[3] for b in boxes)],
+                         "words": words, "band": True})
+    return kept, dropped
+
+
+def read_page(engine, png_path, height, roman=False, bands=()):
+    """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
+    prints a lower-case roman page number (the front matter), so a top line that reads as one
+    is dropped as the page number; on any other page such a line (`x`, `ii`) is text. bands:
+    [(x0, y0, png path)], regions of the page read again on their own (band_segments)."""
+    segs, dropped = _segments(engine, png_path)
+    extra = []
+    for x0, y0, path in bands:
+        more, low = _segments(engine, path, x0, y0)
+        kept, overlap = band_segments(segs, more)
+        extra += kept
+        dropped += low + overlap
+    segs += extra
     segs.sort(key=lambda s: (s["box"][1] + s["box"][3]) / 2)
     lines = []
     if segs:
@@ -1176,6 +1222,10 @@ def cmd_read(args):
         labels = parse_page_list(args.pages) if args.pages else section_pages(args.section)
         dest = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
     index = {page_label(p): p["index"] for p in page_map()["pages"]}
+    band_boxes = {}
+    for spec in args.band or []:  # PAGE:X0,Y0,X1,Y1 in 300 DPI page pixels
+        page, _, box = spec.partition(":")
+        band_boxes.setdefault(page, []).append([int(v) for v in box.split(",")])
     engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
     doc = pymupdf.open(PDF)
     dest.mkdir(parents=True, exist_ok=True)
@@ -1184,13 +1234,25 @@ def cmd_read(args):
         for label in labels:
             pix = doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
             pix.save(tmp)
+            bands = []
+            for n, (x0, y0, x1, y1) in enumerate(band_boxes.get(label, [])):
+                band = dest / f"_band{n}.png"
+                clip = pymupdf.Rect(x0, y0, x1, y1) * (72 / DPI)
+                doc[index[label]].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY,
+                                             clip=clip).save(band)
+                bands.append((x0, y0, band))
             lines, dropped = read_page(engine, tmp, pix.height,
-                                       roman=bool(re.fullmatch(r"[ivxlc]+", label)))
+                                       roman=bool(re.fullmatch(r"[ivxlc]+", label)),
+                                       bands=bands)
+            for _, _, band in bands:
+                band.unlink(missing_ok=True)
             out = {"page": label, "pdf_index": index[label], "dpi": DPI,
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
                              f"{version('onnxruntime')}, use_cls off, min_score {MIN_SCORE}",
                    "lines": lines, "dropped": dropped}
+            if bands:
+                out["bands"] = band_boxes[label]
             (dest / f"{stem(label)}.json").write_text(
                 json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                 newline="\n")
@@ -1595,6 +1657,27 @@ def self_check():
     got = [[seg["text"] for seg in line] for line in read_page(rows, "p.png", 1000)[0]]
     if got != [["top", "mid", "low", "v", "w"]]:
         sys.exit(f"self-check: case 'row-order': the rows read as {got}")
+    # read_page bands: a band read again on its own adds the words the page read missed, in
+    # page pixels, and drops a word that meets a segment the page read already has.
+    def banded(path, return_word_box=True):
+        if str(path) == "p.png":  # the page read: only the last word of row 1
+            spans = [("equation:", 900, 1000, 100, 140)]
+        else:  # the band, cut at (100, 90): the whole row, which repeats "equation:"
+            spans = [("effect", 0, 300, 10, 50), ("equation:", 800, 900, 10, 50)]
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=[[quads[0][0], quads[-1][1], quads[-1][2], quads[0][3]]],
+                               txts=[" ".join(t for t, *_ in spans)], scores=[0.99],
+                               word_results=[[(t, 0.99, q) for (t, *_), q in
+                                              zip(spans, quads)]])
+    lines, dropped = read_page(banded, "p.png", 1000, bands=[(100, 90, "b.png")])
+    got = [[(seg["text"], seg["box"]) for seg in line] for line in lines]
+    if got != [[("effect", [100, 100, 400, 140]), ("equation:", [900, 100, 1000, 140])]]:
+        sys.exit(f"self-check: case 'band': the banded page read as {got}")
+    if [d["why"] for d in dropped] != ["band: meets the full-page read"]:
+        sys.exit(f"self-check: case 'band-overlap': dropped {dropped}")
+    # _meets: boxes that only touch at an edge share no area.
+    if _meets([0, 0, 10, 10], [10, 0, 20, 10]) or not _meets([0, 0, 10, 10], [9, 9, 20, 20]):
+        sys.exit("self-check: case 'band-meets': _meets is wrong at an edge")
     # row_order: a row is a full half height above, measured at the middles of the boxes.
     for case, boxes, want in [("row-same", [[0, 110, 100, 150], [0, 100, 100, 140]], "ab"),
                               ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba")]:
@@ -1996,6 +2079,10 @@ def build_parser():
                            help="every disagreement, settled or not, read before or not")
         if name == "check":
             p.add_argument("-v", "--verbose", action="store_true")
+        if name == "read":
+            p.add_argument("--band", action="append", metavar="PAGE:X0,Y0,X1,Y1",
+                           help="also read this region of the page on its own, for a line the "
+                                "full-page read missed (300 DPI pixels; repeatable)")
     sp.add_parser("fixtures")
     return ap
 
