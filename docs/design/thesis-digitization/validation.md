@@ -431,9 +431,11 @@ where the file holds every page between, and a chapter whose first page the file
 at (n.1) (`tag`); a number seen before, or one in another chapter's numbering, is a
 restatement and must print the same tokens as its first appearance (`restated`), found
 earlier in the same file or, through a thesis-wide index of the equations each other chapter
-file defines in its own numbering, in another file; a restatement no file defines fails
-(`tag`); every
-"Eq. (n)" in the prose names an equation the thesis has (`reference`). One check reads the scan
+file defines in its own numbering, in another file. A `kept` entry for that page and tag may pin
+one differing piece as printed, and each pin excuses one occurrence on that page and tag. A
+restatement no file defines fails (`tag`). Every "Eq. (n)" in the prose names an equation the
+thesis has, or a group of lettered equations (na), (nb) when no unlettered (n) exists
+(`reference`). One check reads the scan
 without a vision model: RapidOCR's numbers at the right margin, top to bottom, must be the
 master's on that page (`ocr-tag`). Its first run flagged p. 20: "Eq. (2.15)." ends two prose
 lines at the right margin. A number right after "Eq.", "Eqs.", "and", "or" or "to" is now a
