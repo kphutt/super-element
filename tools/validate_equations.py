@@ -615,7 +615,7 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
             for r in REF_TAG.finditer(m.group(1)):
                 tag = "(" + r.group(1) + ")"
                 # "Eq. (2.10)" may name the group (2.10a), (2.10b) as a whole.
-                group = not tag[-2].isalpha() and any(  # guard: reference-group
+                group = any(  # guard: reference-group
                     d[:-2] == tag[:-1] and d[-2].isalpha() for d in defined)
                 if tag not in defined and not group:  # guard: reference
                     fails.append(Fail(page=label, type="reference", where=tag,
@@ -1186,6 +1186,11 @@ def self_check():
                            {"readings": {}}, EMPTY_LEDGER, sections)["fails"]
         must(any(f["type"] == "reference" for f in found),
              f"case 'reference-group': {bad!r} was accepted")
+    numbered = base.replace("\\tag{2.1}", "\\tag{2.12}").replace("\\tag{2.2}", "\\tag{2.13}")
+    found = check_text(numbered, ["1", "2"], ocr, second, {"readings": {}}, EMPTY_LEDGER,
+                       sections)["fails"]
+    must(any(f["type"] == "reference" for f in found),
+         "case 'reference-group': Eq. (2.1) was taken for the group of (2.12) and (2.13)")
     # ledger-page: an entry on a page no checked file holds fails, settled or kept; the same
     # entry passes when another file sharing the ledger holds that page.
     stray_settled = {**entry_template(), "page": "83"}

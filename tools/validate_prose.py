@@ -1663,7 +1663,8 @@ def self_check():
         if str(path) == "p.png":  # the page read: only the last word of row 1
             spans = [("equation:", 900, 1000, 100, 140)]
         else:  # the band, cut at (100, 90): the whole row, which repeats "equation:"
-            spans = [("effect", 0, 300, 10, 50), ("equation:", 800, 900, 10, 50)]
+            spans = [("ing", 0, 100, 10, 50), ("effect", 120, 300, 20, 60),
+                     ("equation:", 800, 900, 10, 50)]
         quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
         return SimpleNamespace(boxes=[[quads[0][0], quads[-1][1], quads[-1][2], quads[0][3]]],
                                txts=[" ".join(t for t, *_ in spans)], scores=[0.99],
@@ -1671,12 +1672,16 @@ def self_check():
                                               zip(spans, quads)]])
     lines, dropped = read_page(banded, "p.png", 1000, bands=[(100, 90, "b.png")])
     got = [[(seg["text"], seg["box"]) for seg in line] for line in lines]
-    if got != [[("effect", [100, 100, 400, 140]), ("equation:", [900, 100, 1000, 140])]]:
+    if got != [[("ing effect", [100, 100, 400, 150]), ("equation:", [900, 100, 1000, 140])]]:
         sys.exit(f"self-check: case 'band': the banded page read as {got}")
-    if [d["why"] for d in dropped] != ["band: meets the full-page read"]:
+    if lines[0][0]["words"] != [["ing", [100, 100, 200, 140]], ["effect", [220, 110, 400, 150]]]:
+        sys.exit(f"self-check: case 'band': the band kept the words {lines[0][0]['words']}")
+    if [(d["why"], d["box"]) for d in dropped] != [("band: meets the full-page read",
+                                                    [100, 100, 1000, 140])]:
         sys.exit(f"self-check: case 'band-overlap': dropped {dropped}")
     # _meets: boxes that only touch at an edge share no area.
-    if _meets([0, 0, 10, 10], [10, 0, 20, 10]) or not _meets([0, 0, 10, 10], [9, 9, 20, 20]):
+    if (_meets([0, 0, 10, 10], [10, 0, 20, 10]) or _meets([0, 0, 10, 10], [0, 10, 10, 20])
+            or not _meets([0, 0, 10, 10], [9, 9, 20, 20])):
         sys.exit("self-check: case 'band-meets': _meets is wrong at an edge")
     # row_order: a row is a full half height above, measured at the middles of the boxes.
     for case, boxes, want in [("row-same", [[0, 110, 100, 150], [0, 100, 100, 140]], "ab"),
