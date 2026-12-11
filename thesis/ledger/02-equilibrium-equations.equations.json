@@ -1,0 +1,223 @@
+{
+ "about": "Chapter II equation ledger: disagreements settled, and printed oddities kept.",
+ "settled": [
+  {
+   "page": "15",
+   "kind": "display",
+   "tag": "(2.5)",
+   "master": "[K]{φ}-ω^{2}[M]|φ}={0}(2.5)",
+   "reading": "[K]{φ}-ω^{2}[M]{φ}={0}(2.5)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the second reading has `{` where the master has `|` before the second phi; a zoomed crop of the 300 DPI page shows a straight vertical bar, with no brace hooks, between [M] and phi",
+   "reason": "the restated Eq. (2.5) prints a bar where p. 13 prints a brace; kept as printed and pinned by a kept entry"
+  },
+  {
+   "page": "17",
+   "kind": "inline",
+   "tag": "$\\bar{k}_{ij}$",
+   "master": "k̄_{ij}",
+   "reading": "k̄_{i?}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 44900c76d74cc211 is cut from RapidOCR's boxes and cuts off the j of the subscript at its right edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows k with an overbar and subscript ij",
+   "reason": "the crop missed part of the subscript; the page shows the master"
+  },
+  {
+   "page": "17",
+   "kind": "inline",
+   "tag": "$\\bar{m}_{ij}$",
+   "master": "m̄_{ij}",
+   "reading": "?_{ij}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 29c6b99edc68df01 is cut from RapidOCR's boxes and cuts off the base letter at its left edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows m with an overbar and subscript ij",
+   "reason": "the crop missed the base letter; the page shows the master"
+  },
+  {
+   "page": "17",
+   "kind": "inline",
+   "tag": "$\\rho_i$",
+   "master": "ρ_{i}",
+   "reading": "ρ_{i},{a}_{i}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5195cd67d23b6c66 holds both inline formulas of `$\\rho_i$,$\\{a\\}_i$` and the comma between them, so the reading adds `,{a}_{i}` after rho_i; the comma is the prose's and {a}_i is the next formula, checked on its own",
+   "reason": "two adjacent formulas share one crop; each matches the master"
+  },
+  {
+   "page": "17",
+   "kind": "inline",
+   "tag": "$\\{a\\}_i$",
+   "master": "{a}_{i}",
+   "reading": "ρ_{i},{a}_{i}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5195cd67d23b6c66 holds both inline formulas of `$\\rho_i$,$\\{a\\}_i$` and the comma, so the reading adds `rho_{i},` before {a}; its last token is the subscript i the master also prints",
+   "reason": "two adjacent formulas share one crop; each matches the master"
+  },
+  {
+   "page": "18",
+   "kind": "display",
+   "tag": "(2.11)",
+   "master": "[T]=[{ψ}_{1}{ψ}_{2},...,{ψ}_{q}](2.11)",
+   "reading": "[T]=[{ψ}_{1}{ψ}_{2},…,{ψ}_{q}](2.11)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the reading writes `\\ldots` where the master has `...`; a zoomed crop shows three typed periods between the commas, which the master keeps as typed",
+   "reason": "the same three printed dots, spelt two ways"
+  },
+  {
+   "page": "19",
+   "kind": "inline",
+   "tag": "$\\{x_1\\}$",
+   "master": "{x_{1}}",
+   "reading": "{x_{i}}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the reading has subscript i where the master has 1; a zoomed crop of `{x1} and {x2}` shows a typewriter 1 with a flag at the top and no dot above; the blot at its foot is a speck",
+   "reason": "the subscript is a 1, as the next formula {x2} also implies"
+  },
+  {
+   "page": "21",
+   "kind": "display",
+   "tag": "(2.19)",
+   "master": "([[K_{11}][K_{12}][K_{22}]]-ω^{2}[\\lceilM\\rfloor[0][0]]){{x_{1}}{x_{2}}}={0}(2.19)",
+   "reading": "([[K_{11}][K_{12}][K_{22}]]-ω^{2}[[M][0][0]]){{x_{1}}{x_{2}}}={0}(2.19)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the reading has `[M]` where the master has `\\lceil M \\rfloor` in the upper left of the mass matrix; a zoomed crop shows a tick only at the top left and the bottom right of M, the diagonal mass matrix symbol the Notation page (printed p. 235) lists",
+   "reason": "the half-bracket glyph marks the diagonal mass matrix"
+  },
+  {
+   "page": "21",
+   "kind": "display",
+   "tag": "(2.20)",
+   "master": "([K̄]-ω^{2}\\lceilM\\rfloor){x_{1}}={0}(2.20)",
+   "reading": "([K̄]-ω^{2}[M]){x_{1}}={0}(2.20)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the reading has `[M]` where the master has `\\lceil M \\rfloor`; a zoomed crop shows ticks only at the top left and bottom right of M, the diagonal mass matrix symbol of the Notation page (printed p. 235)",
+   "reason": "the half-bracket glyph marks the diagonal mass matrix"
+  },
+  {
+   "page": "22",
+   "kind": "display",
+   "tag": "(2.21a)",
+   "master": "[K]=[[K_{BB}][K_{BI}][K_{II}]](2.21a)",
+   "reading": "[K]=[[K_{BB}][K_{BI}]?](2.21a)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 4979425af2cb480f is cut from RapidOCR's boxes and stops above the matrix's second row, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows the second row [K_IB][K_II]",
+   "reason": "the crop missed the second row; the page shows the master"
+  },
+  {
+   "page": "23",
+   "kind": "inline",
+   "tag": "$[T_S] = -[K_{II}]^{-1}[K_{IB}]$",
+   "master": "[T_{S}]=-[K_{II}]^{-1}[K_{IB}]",
+   "reading": "K_{IB}]",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop bd0b1eaedd4dbc53 is cut to the reading's words and holds only `K_{IB}]`, so `[T_S] = -[K_II]^-1[` is missing from the reading; a zoomed crop shows `[T_S] = -[K_II]^-1[K_IB]` as the master has it",
+   "reason": "the crop missed most of the formula; the page shows the master"
+  },
+  {
+   "page": "23",
+   "kind": "display",
+   "tag": "(2.24)",
+   "master": "[T_{N}]=[{φ_{I}}_{1},{φ_{I}}_{2},...,{φ_{I}}_{p}](2.24)",
+   "reading": "?_{I}}_{p}](2.24)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f7144e9f88815ad0 is cut from RapidOCR's boxes and starts after `[T_N] = [{phi_I}_1,{phi_I}_2,...,{`, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows [T_N] = [{phi_I}_1,{phi_I}_2,...,{phi_I}_p]",
+   "reason": "the crop missed the left of the equation; the page shows the master"
+  },
+  {
+   "page": "24",
+   "kind": "display",
+   "tag": "(2.26)",
+   "master": "[K̄]=[[K̄_{BB}][0][K̄_{NN}]](2.26)",
+   "reading": "[K̄]=[[K̄_{BB}][0][K̄_{?}]](2.26)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 9a830bf4354fa0e8 is cut from RapidOCR's boxes and cuts the subscript of the lower right entry at its bottom edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows K-bar with subscript NN",
+   "reason": "the crop missed the subscript; the page shows the master"
+  },
+  {
+   "page": "25",
+   "kind": "display",
+   "tag": "(2.28a)",
+   "master": "[K̄]=[[K̄_{BB}]ω_{1}^{2}\\ddotsω_{p}^{2}](2.28a)",
+   "reading": "[K̄]=[[K̄_{BB}]ω_{1}^{2}\\ddotsω_{?}^{2}](2.28a)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop acbea16c3964b91f is cut from RapidOCR's boxes and cuts the subscript of the last omega squared at its bottom edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows omega squared with subscript p",
+   "reason": "the crop missed the subscript; the page shows the master"
+  },
+  {
+   "page": "25",
+   "kind": "inline",
+   "tag": "$\\omega_p$",
+   "master": "ω_{p}",
+   "reading": "ω_{?}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 568c21ef47fb4f21 is cut from RapidOCR's boxes and cuts the subscript at its bottom edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows omega with subscript p in `omega1 to omegap`",
+   "reason": "the crop missed the subscript; the page shows the master"
+  },
+  {
+   "page": "29",
+   "kind": "display",
+   "tag": "untagged",
+   "master": "P̄_{i}=P_{i}-P_{s}k_{is}/k_{ss}",
+   "reading": "?_{i}=P_{i}-P_{s}k_{is}/k_{ss}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 5b868c20b420dad0 is cut from RapidOCR's boxes and cuts the overbarred P at its left edge, so the second reading wrote `?` there; a zoomed crop of the 300 DPI page shows P with an overbar and subscript i",
+   "reason": "the crop missed the base letter; the page shows the master"
+  },
+  {
+   "page": "29",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "(2.31)",
+   "reading": "(2.31) (2.30)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR's extra (2.30) is the prose cross-reference `equation set (2.30). A` ending a line at the right margin, not an equation number; the page prints one number, (2.31)",
+   "reason": "a prose cross-reference at the right margin"
+  },
+  {
+   "page": "30",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "",
+   "reading": "(2.3)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR's (2.3) is `(see Section 2.3). Thus,` at the right margin, a section reference in the prose; the page prints no equation number",
+   "reason": "a section reference at the right margin"
+  }
+ ],
+ "kept": [
+  {
+   "page": "15",
+   "tag": "(2.5)",
+   "master": "[M]|\\phi\\}=",
+   "reason": "the restated Eq. (2.5) prints a bar before the second phi where its first appearance on p. 13 prints a brace"
+  },
+  {
+   "page": "20",
+   "tag": "(2.17)",
+   "master": "[K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}]",
+   "reason": "the last term of Eq. (2.17) is printed with K21 first and K12 last (SE-1 issue 4)"
+  },
+  {
+   "page": "25",
+   "tag": "",
+   "master": "\\{\\phi_I\\}_i [M_{II}]\\{\\phi_I\\}_j = \\delta_{ij}",
+   "reason": "the orthonormality condition is printed with no transpose on the first {phi_I}_i"
+  }
+ ]
+}
