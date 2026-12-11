@@ -348,11 +348,12 @@ def tables_in(tree, label, stem, text, reads):
         reads |= {lpath, tree.thesis / "readings" / "tables-judge.json"}
     ledger = vt.load_json(lpath, {"settled": []})
     for m in captions:
-        number = m.group(2)
+        number = vp.table_key(m)
         where = f"{label} p. {page_of(text, m.start())}"
         if number in seen:  # guard: table-twice
             fails.append(f"FAIL {where} TABLE {number} [table] captioned twice: only the first "
-                         "is checked (a table split over pages is not handled yet)")
+                         "is checked (a table continued on another page is captioned "
+                         f"`TABLE {m.group(2)} (continued)` there)")
             continue
         seen.add(number)
         t = vt.find_table(text, number)
@@ -394,6 +395,8 @@ def captions_in(label, text):
     out = {}
     for kind, pat, group in (("TABLE", vt.CAPTION, 2), ("FIG.", FIG_CAPTION, 2)):
         for m in pat.finditer(text):
+            if kind == "TABLE" and vp.table_key(m) != m.group(2):
+                continue  # guard: list-continued (a continued part is not a list entry)
             at = m.start("cap") if "cap" in pat.groupindex else m.start()
             out.setdefault((kind, m.group(group)), []).append((label, page_of(text, at)))
     return out
@@ -956,6 +959,10 @@ def list_cases(must):
     must(got == {("TABLE", "A.1"): [("c", "242")]}, f"case 'table-caption-appendix': {got}")
     must(vp.table_crop("A.1") == "table-a-1" and vp.table_crop("4.4") == "table-4-4",
          "case 'table-crop-appendix'")
+    # A table continued on another page: its continued caption is not a second list entry.
+    got = captions_in("c", "<!-- page 99 -->\n\nTABLE 4.6  FREQUENCIES\n\n| a |\n|---|\n| 1 |\n"
+                           "\n<!-- page 100 -->\n\nTABLE 4.6 (continued)\n\n| a |\n|---|\n| 2 |\n")
+    must(got == {("TABLE", "4.6"): [("c", "99")]}, f"case 'list-continued': {got}")
     # A body line wrapped to start with `FIG. 3.4` is not a second caption.
     text = ("<!-- page 68 -->\n\nFIG. 3.4  COUPLING IN LEVEL THREE\n\n<!-- page 70 -->\n"
             "FIG. 3.5  NEXT\n\nThe coupling is shown in\nFIG. 3.4 for the level three case.\n")
@@ -1148,6 +1155,18 @@ def self_check():
         case(edit_file(ch, "can be performed here.\n",
                        "can be performed here.\n\n" + SYN_TABLE + "\n" + SYN_TABLE),
              "captioned twice")
+        # A part continued on another page is a table of its own, with its own crop; a second
+        # caption of the same continued part is still captioned twice.
+        cont = SYN_TABLE.replace("*TABLE 1.1  SMALL TABLE*", "TABLE 1.1 (continued)")
+        case(edit_file(ch, "can be performed here.\n",
+                       "can be performed here.\n\n" + SYN_TABLE + "\n" + cont),
+             "no crop figures/table-1-1-continued.png")
+        case(edit_file(ch, "can be performed here.\n",
+                       "can be performed here.\n\n" + SYN_TABLE + "\n" + cont),
+             None, absent="captioned twice")
+        case(edit_file(ch, "can be performed here.\n",
+                       "can be performed here.\n\n" + cont + "\n" + cont),
+             "TABLE 1.1 (continued) [table] captioned twice")
         case(edit_file(ch, "can be performed here.\n",
                        "can be performed here.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"),
              "a pipe table no TABLE caption claims")

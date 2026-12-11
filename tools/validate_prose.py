@@ -108,9 +108,31 @@ COMMENT = re.compile(r"<!--.*?-->", re.S)
 TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
 
 
-def table_crop(number):
-    """The crop name for TABLE <number>: table-4-4, or table-a-1 for an appendix's TABLE A.1."""
-    return "table-" + number.lower().replace(".", "-")
+# A table continued on another page prints a caption of its own there, `TABLE 4.6 (continued)`,
+# over the rest of its rows. That part is checked as a table of its own, keyed `4.6 (continued)`,
+# against its own crop table-4-6-continued; the lists of tables name only the first part.
+CONTINUED = " (continued)"
+
+
+def table_key(m):
+    """The table a TABLE_CAPTION match names: its number, or `4.6 (continued)` when the whole
+    caption is `TABLE 4.6 (continued)`."""
+    rest = m.group(1)[m.end(2) - m.start(1):].strip()
+    return m.group(2) + CONTINUED if rest == CONTINUED.strip() else m.group(2)
+
+
+def table_crop(key):
+    """The crop name for TABLE <key>: table-4-4, table-a-1 for an appendix's TABLE A.1, or
+    table-4-6-continued for `4.6 (continued)`."""
+    number = key.removesuffix(CONTINUED)
+    return "table-" + number.lower().replace(".", "-") + ("-continued" if number != key else "")
+
+
+def crop_key(name):
+    """The table key a table crop name stands for: table_crop()'s inverse."""
+    body = name.removeprefix("table-")
+    number = body.removesuffix("-continued").replace("-", ".").upper()
+    return number + (CONTINUED if body.endswith("-continued") else "")
 
 
 PIPE_LINE = re.compile(r"(?m)^[ \t]*\|.*$")
@@ -312,8 +334,8 @@ def mask_page(page_text, reading, regions=None, lists=()):
                                              "no crop region, so the prose check cannot leave "
                                              "it out of the reading"))
             continue
-        number = cap.group(2)
-        crop = region(table_crop(number), f"TABLE {number}")
+        key = table_key(cap)
+        crop = region(table_crop(key), f"TABLE {key}")
         if crop is None:
             continue
         cut(cap.start(), cap.end())  # guard: table-master
@@ -339,8 +361,8 @@ def mask_page(page_text, reading, regions=None, lists=()):
     for name, crop in sorted(regions["crops"].items()):
         if (name.startswith("table-") and crop[0] == reading["pdf_index"]
                 and crop not in tables):  # guard: table-unclaimed
-            number = name[len("table-"):].replace("-", ".").upper()
-            problems.append((name, f"the scan page holds the crop {name}, but no TABLE {number} "
+            problems.append((name, f"the scan page holds the crop {name}, but no "
+                                   f"TABLE {crop_key(name)} "
                                    "caption with its pipe table on this page claims it"))
     tops = []
     for crop in figures:
@@ -1976,6 +1998,23 @@ def region_cases():
     linked = run(edit("| 1.5 | 2.5 |", "| 1.5 — [data](x.json) · [svg](x.svg) | 2.5 |"))
     if linked["fails"] or linked["windows"]:
         sys.exit(f"self-check: case 'model-link': a label-cell link failed: {linked['fails']}")
+    # table-continued: a part continued on another page is left out by its own caption,
+    # `TABLE 1.1 (continued)`, and its own crop table-1-1-continued; table-1-1 is not its crop.
+    cont_master = edit("TABLE 1.1  SMALL\n", "TABLE 1.1 (continued)\n")
+    cont_regions = {**REGIONS, "crops": {"table-1-1-continued": REGIONS["crops"]["table-1-1"],
+                                         "fig-1-1": REGIONS["crops"]["fig-1-1"]}}
+    cont = run(cont_master, regions=cont_regions)
+    if cont["fails"] or cont["windows"]:
+        sys.exit(f"self-check: case 'table-continued': the continued part failed: {cont['fails']}")
+    for key, name in (("4.6", "table-4-6"), ("4.6 (continued)", "table-4-6-continued"),
+                      ("A.1", "table-a-1"), ("A.1 (continued)", "table-a-1-continued")):
+        if table_crop(key) != name or crop_key(name) != key:
+            sys.exit(f"self-check: case 'table-key': {key!r} and {name!r} do not round-trip")
+    keys = [table_key(m) for m in TABLE_CAPTION.finditer(
+        "TABLE 4.6  FREQUENCIES (continued)\nTABLE 4.6 (continued)\nTABLE 4.6 (CONTINUED)\n")]
+    if keys != ["4.6", "4.6 (continued)", "4.6"]:
+        sys.exit(f"self-check: case 'table-key': only a caption that is just `TABLE n.n "
+                 f"(continued)` is a continued part: {keys}")
     other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
     cases = [  # (case, the FAIL types it may produce, the result)
         ("region-dropped-prose", {"line", "missing", "count"},
@@ -2013,6 +2052,8 @@ def region_cases():
             edit("TABLE 1.1  SMALL\n\n", ""),
             rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700],
             regions={**REGIONS, "crops": {"fig-1-1": REGIONS["crops"]["fig-1-1"]}})),
+        ("table-continued-crop", {"region"}, run(edit("TABLE 1.1  SMALL\n",
+                                                      "TABLE 1.1 (continued)\n"))),
         ("table-unclaimed", {"region"}, run(
             edit("TABLE 1.1  SMALL\n\n| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n", ""),
             rows=[r for r in REGION_ROWS if r[1][1] < 250 or r[1][1] > 700])),

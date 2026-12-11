@@ -82,8 +82,9 @@ CROP_ZOOM = 2
 SPAN_SHARE = 0.25       # a header segment belongs to a column it overlaps by this share
 PAIR_SHARE = 0.5        # a misread word is offered to the judge as the master word this alike
 TURNS = (0, 90, 180, 270)  # `read --rotate`: degrees clockwise that turn the crop upright
+STRIP_PAD = 60          # `read --cuts`: white px round each strip, so a cell at its edge reads
 
-# Where the sketches sit in a word-checked table's crop, in the reading's pixels (after any
+# Where the sketches sit in a table's crop, in the reading's pixels (after any
 # --rotate): crop name -> [(left, top, right, bottom)]. A reading segment wholly inside one is a
 # mark in a drawing, not a word of the table (the way the prose check leaves out a crop).
 SKETCH_REGIONS = {
@@ -91,6 +92,7 @@ SKETCH_REGIONS = {
     "table-3-2": [(700, 275, 1300, 1850)],                     # the element sketches
     "table-3-3": [(0, 330, 700, 1210), (0, 1280, 700, 2150)],  # the element sketches
     "table-3-5": [(270, 550, 520, 1770)],                      # the storage bar's side labels
+    "table-4-2": [(1453, 248, 1783, 2031)],                    # the node-numbering key
 }
 
 
@@ -117,9 +119,10 @@ CAPTION = vp.TABLE_CAPTION  # one definition, so the prose check leaves out what
 
 
 def find_table(text, number):
-    """{caption, header, rows, start, end} for TABLE <number>, or None."""
+    """{caption, header, rows, start, end} for TABLE <number>, or None. number is a table key
+    (validate_prose.table_key): `4.6 (continued)` finds the continued part."""
     for m in CAPTION.finditer(text):
-        if m.group(2) != number:
+        if vp.table_key(m) != number:
             continue
         lines = text[m.end():].split("\n")
         rows, off, started = [], m.end(), False
@@ -179,7 +182,11 @@ def lines_of(segs, height):
 def structure(reading, master):
     """Group a reading into caption, header, columns, rows and labels. Returns (parts, fails)."""
     fails = []
-    segs = reading["segments"]
+    # A mark in a sketch is not part of a number table either: TABLE 4.2's node-numbering key
+    # sits in its own bordered column, right of the last number column.
+    regions = SKETCH_REGIONS.get(reading["crop"], [])
+    segs = [s for s in reading["segments"]
+            if not any(vp._inside(s["box"], (None, *r)) for r in regions)]  # guard: sketch-number
     h = sorted(s["box"][3] - s["box"][1] for s in segs)[len(segs) // 2] if segs else 50
     ncols = numeric_columns(master["rows"]) if master["rows"] else []
     # Caption: from the line holding "TABLE" down to the first gap of 1.5 lines.
@@ -205,9 +212,11 @@ def structure(reading, master):
             clusters[-1].append(x)
         else:
             clusters.append([x])
-    # A printed column has a number in most rows; a few specks in a row of the sketch column
-    # do not make one. So a cluster needs numbers in at least half the master's rows.
-    min_size = max(1, (len(master["rows"]) + 1) // 2)
+    # A printed column has a number in most of the rows it fills; a few specks in a row of the
+    # sketch column do not make one. So a cluster needs numbers in at least half the rows of the
+    # master's sparsest number column: TABLE 4.2 prints each mode number once per six rows.
+    filled = min((sum(1 for r in master["rows"] if r[c]) for c in ncols), default=0)
+    min_size = max(1, (filled + 1) // 2)  # guard: sparse-column
     centres = [sum(c) / len(c) for c in clusters if len(c) >= min_size]
     if not ncols:  # no number column: the table is checked by its words (SE-55)
         return {"caption": cap_lines, "cap_bottom": cap_bottom, "words": True}, fails
@@ -234,12 +243,29 @@ def structure(reading, master):
     # Rows: segments inside the number columns, clustered by y.
     body = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and col_of(s) is not None]
-    grid_rows = []
-    for line in lines_of([s for s in body if NUMBERISH.fullmatch(s["text"])], h):
-        grid_rows.append(line)
+    # A column printed once per group of rows does not group the rows: TABLE 4.2 prints
+    # each mode number once, centred between the third and fourth rows of its group, where it
+    # would chain the two into one line. Rows are grouped by the other number columns; each
+    # value of a sparse column then joins the last row starting above it (a quarter line of
+    # slack), or is a line of its own above the first.
+    nums_body = [s for s in body if NUMBERISH.fullmatch(s["text"])]
+    # Only a column filled in under half the rows counts (TABLE 3.4's shorter columns are still
+    # printed row by row, so they group rows like any other).
+    rows = master["rows"]
+    sparse = {k for k, c in enumerate(ncols) if 2 * sum(1 for r in rows if r[c]) < len(rows)}
+    if len(sparse) == len(ncols):  # guard: all-sparse
+        sparse = set()
+    grid_rows = lines_of([s for s in nums_body if col_of(s) not in sparse], h)
+    for s in sorted((s for s in nums_body if col_of(s) in sparse), key=lambda s: s["box"][1]):
+        above = [r for r in grid_rows if min(t["box"][1] for t in r) <= s["box"][1] + h / 4]
+        if above:  # guard: sparse-row
+            above[-1].append(s)
+            above[-1].sort(key=lambda t: t["box"][0])
+        else:
+            grid_rows.insert(0, [s])
     # A printed row has two cells; where the master numbers its rows (TABLE 3.4), one of them is
     # the row's number, so digits in the header ("ND = 2") and specks above it are not a row.
-    numbered = ncols[0] == 0
+    numbered = ncols[0] == 0 and all(r[0] for r in master["rows"])  # guard: numbered-all
     printed = [r for r in grid_rows if len(r) >= 2
                and (not numbered or any(col_of(s) == 0 for s in r))]  # guard: numbered-row
     body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
@@ -519,28 +545,62 @@ def upright(img, turn):
     return img.rotate(-turn, expand=True) if turn else img
 
 
-def read_png(png, crop, turn=0):
+def strips(size, cuts):
+    """The regions `read` reads one at a time, (left, top, right, bottom): the whole crop, or
+    with cuts (top, [x, ...]) the whole width above top, then below it the strips between the
+    xs. RapidOCR runs the narrow columns of TABLE 4.1 together into one segment
+    ("34.0|34.0|34.062.0"); read apart at the ruled lines between them, each reads alone."""
+    w, h = size
+    if not cuts:
+        return [(0, 0, w, h)]
+    top, xs = cuts
+    edges = [0, *sorted(xs), w]
+    return [(0, 0, w, top)] + [(a, top, b, h) for a, b in zip(edges, edges[1:])]
+
+
+def shift(box, region):
+    """A box read in a padded strip (STRIP_PAD of white round it), in the crop's frame."""
+    dx, dy = region[0] - STRIP_PAD, region[1] - STRIP_PAD
+    return [box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]
+
+
+def read_png(png, crop, turn=0, cuts=None):
     """RapidOCR's reading of a crop, turned upright first: {crop, size, rotate, engine,
-    segments, dropped}, the boxes and size in the upright frame."""
+    segments, dropped}, the boxes and size in the upright frame. cuts: see strips()."""
     from importlib.metadata import version
-    from PIL import Image
+    from PIL import Image, ImageOps
     from rapidocr import RapidOCR
     img = upright(Image.open(png), turn)
     engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
-    res = engine(img)
     segs, dropped = [], []
-    for quad, text, score in zip(res.boxes, res.txts, res.scores):
-        seg = {"text": text.strip(), "score": round(float(score), 4), "box": vp._box(quad)}
-        (segs if score >= MIN_SCORE and seg["text"] else dropped).append(seg)
+    for region in strips(img.size, cuts):
+        part = img.crop(region) if cuts else img
+        res = engine(ImageOps.expand(part, border=STRIP_PAD, fill="white") if cuts else part)
+        found = res.boxes is not None and len(res.boxes)
+        for quad, text, score in zip(*((res.boxes, res.txts, res.scores) if found else ((),) * 3)):
+            box = vp._box(quad)
+            seg = {"text": text.strip(), "score": round(float(score), 4),
+                   "box": shift(box, region) if cuts else box}
+            (segs if score >= MIN_SCORE and seg["text"] else dropped).append(seg)
     segs.sort(key=lambda s: (s["box"][1], s["box"][0]))
-    return {"crop": crop, "size": list(img.size), "rotate": turn,
-            "engine": f"rapidocr {version('rapidocr')}, onnxruntime {version('onnxruntime')}, "
-                      f"use_cls off, min_score {MIN_SCORE}",
-            "segments": segs, "dropped": dropped}
+    out = {"crop": crop, "size": list(img.size), "rotate": turn,
+           "engine": f"rapidocr {version('rapidocr')}, onnxruntime {version('onnxruntime')}, "
+                     f"use_cls off, min_score {MIN_SCORE}",
+           "segments": segs, "dropped": dropped}
+    if cuts:
+        out["cuts"] = [cuts[0], sorted(cuts[1])]
+    return out
+
+
+def parse_cuts(text):
+    """`--cuts 700:1340,1483,1617` -> (700, [1340, 1483, 1617])."""
+    top, xs = text.split(":")
+    return int(top), [int(x) for x in xs.split(",")]
 
 
 def cmd_read(args):
-    out = read_png(FIGURES / f"{args.crop}.png", args.crop, args.rotate)
+    out = read_png(FIGURES / f"{args.crop}.png", args.crop, args.rotate,
+                   parse_cuts(args.cuts) if args.cuts else None)
     dest = Path(args.readings) if args.readings else FIXTURES / "rapidocr"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / f"{args.crop}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n",
@@ -840,6 +900,13 @@ def self_check():
     clean = check_table(master, "1.1", reading, empty)
     must(not clean["fails"], f"the clean synthetic table failed: {clean['fails']}")
     must(find_table(master, "1.1")["rows"][0][0].startswith("(1,2)"), "find_table is wrong")
+    # A table continued on another page: `4.6 (continued)` finds the continued part only.
+    split = ("TABLE 4.6  FREQUENCIES\n\n| a |\n|---|\n| 1 |\n\n"
+             "TABLE 4.6 (continued)\n\n| a |\n|---|\n| 2 |\n")
+    must(find_table(split, "4.6")["rows"] == [["1"]]
+         and find_table(split, "4.6 (continued)")["rows"] == [["2"]]
+         and find_table(split, "4.6 (continued)")["caption"] == "TABLE 4.6 (continued)",
+         "find_table does not tell a continued part from the first")
 
     def sub(old, new, text=master, count=1):
         must(text.count(old) == count, f"bad case text {old!r}")
@@ -1130,6 +1197,8 @@ def parser():
             p.add_argument("crop")
             p.add_argument("--rotate", type=int, choices=TURNS, default=0,
                            help="degrees clockwise that turn a sideways crop upright")
+            p.add_argument("--cuts", help="TOP:X1,X2,... read below TOP in strips cut at the "
+                                          "xs (crop pixels), for columns RapidOCR runs together")
         if name != "read":
             p.add_argument("--table")
             p.add_argument("--crop")
