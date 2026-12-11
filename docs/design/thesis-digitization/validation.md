@@ -378,7 +378,15 @@ python tools/validate_equations.py check thesis/02-x.md --section "Chapter II"  
 python tools/validate_equations.py fixtures
 python tools/validate_tables.py check thesis/04-x.md --table 4.4 --crop table-4-4
 python tools/validate_tables.py fixtures
+python tools/validate_tables.py crops OUT thesis/04-x.md --table 4.4 --crop table-4-4   # judge crops
+python tools/validate_tables.py settle thesis/04-x.md --table 4.4 --crop table-4-4      # judge -> ledger
 ```
+
+`check`, `crops` and `settle` take the chapter file and read the files named by `--readings`,
+`--ledger` and `--judge` that they use (`check` the readings and ledger, `crops` the readings
+and judge file, `settle` all three); given no file, they read the fixture. `judge-merge` writes
+the judge file named, and `merge` the second or judge file its `--as` names; both print that
+path relative to the repo inside it and as given outside it.
 
 The fixtures are in [`tests/equations/`](../../../tests/equations/) and
 [`tests/tables/`](../../../tests/tables/):
@@ -600,7 +608,10 @@ its sketch box, must pass; a word changed, dropped or added, and a speck outside
 on its edge, must fail; misread words are offered to the judge as the master prints them, a
 speck as nothing, and settle through the ledger; a missing word no segment answers for is
 one item with its count; one extra word is one item; and a master word answers for one
-misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id.
+misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id. SE-58: `crops`, `settle` and `judge-merge` act on a
+chapter file and paths outside the repo (a planted wrong cell writes its crop and its ledger
+entry; `judge-merge --judge` outside the repo exits 0), and `validate_equations.py merge`
+prints an outside path the same way.
 
 `python tools/validate_tables.py sideways` needs the RapidOCR wheels, so it is not in the
 self-test. It draws a small text-only table, turns it sideways, and runs `read` on it: with
@@ -614,7 +625,8 @@ on `validate_prose.py`, whose alignment phase 3 reuses through a new `page_align
 still catches 20 of 20, and its fixtures still pass.
 
 SE-55's word check and `--rotate` were hand-mutated the same way: 72 mutations of its
-changed lines, all caught by the self-test or by `sideways`.
+changed lines, all caught by the self-test or by `sideways`. SE-58's 17 mutations of the path
+printing and the `file` argument in both tools were all caught by the self-test.
 
 ## Proof for phase 4
 

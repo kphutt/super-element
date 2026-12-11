@@ -4,9 +4,9 @@ master against RapidOCR's reading of the table's ground-truth crop, cell by cell
 
     python tools/validate_tables.py check FILE --table 4.4 --crop table-4-4   # exit 1 on a FAIL
     python tools/validate_tables.py read table-4-4 [--rotate 90]              # RapidOCR reading
-    python tools/validate_tables.py crops OUTDIR [--plants]                   # judge crops
+    python tools/validate_tables.py crops OUTDIR [FILE] [--plants]            # judge crops
     python tools/validate_tables.py judge-merge RESULTS.json --model M
-    python tools/validate_tables.py settle                                    # judge -> ledger
+    python tools/validate_tables.py settle [FILE]                             # judge -> ledger
     python tools/validate_tables.py fixtures                                  # acceptance test
     python tools/validate_tables.py sideways                                  # the rotate test
     python tools/validate_tables.py --self-test                               # needs no scan
@@ -568,6 +568,11 @@ def render_crop(item, png, reading):
     return out
 
 
+def shown(path):
+    """A path as printed: relative to the repo inside it, as given outside it."""
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
 def resolve(args):
     path = Path(args.file).resolve() if getattr(args, "file", None) else FIXTURE["file"]
     number = getattr(args, "table", None) or FIXTURE["table"]
@@ -577,8 +582,7 @@ def resolve(args):
     judge = Path(args.judge) if getattr(args, "judge", None) else FIXTURES / "judge.json"
     rpath = rdir / f"{crop}.json"
     reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
-    label = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
-    return label, path.read_text(encoding="utf-8"), number, crop, reading, ledger, judge
+    return shown(path), path.read_text(encoding="utf-8"), number, crop, reading, ledger, judge
 
 
 def load_json(path, empty):
@@ -619,7 +623,7 @@ def cmd_judge_merge(args):
     jpath.parent.mkdir(parents=True, exist_ok=True)
     jpath.write_text(json.dumps(judge, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                      newline="\n")
-    print(f"{len(new)} judge readings merged into {jpath.relative_to(ROOT).as_posix()}")
+    print(f"{len(new)} judge readings merged into {shown(jpath)}")
     return 0
 
 
@@ -930,6 +934,7 @@ def self_check():
         words_check(must, seg, empty)
     finally:
         SKETCH_REGIONS.pop("synthetic-words")
+    files_check(must, master, reading, empty, sub)
     # rotate: --rotate N turns the crop N degrees clockwise, PIL's rotate(-N), never for 0.
     class Img:
         def rotate(self, angle, expand=False):
@@ -943,6 +948,77 @@ def self_check():
             turns.append(parser().parse_args(["read", "c", "--rotate", turn]).rotate)
     must(turns == [90, 180, 270] and parser().parse_args(["read", "c"]).rotate == 0,
          f"case 'rotate' took --rotate as {turns}")
+
+
+def files_check(must, master, reading, empty, sub):
+    """SE-58: `crops`, `settle` and `judge-merge` act on the chapter file and paths given."""
+    import contextlib
+    import io
+    import tempfile
+    broken = sub("0.239", "0.229")
+    it = next(f["item"] for f in check_table(broken, "1.1", reading, empty)["fails"])
+
+    def run(cmd, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cmd(parser().parse_args(list(argv)))
+        return code, out.getvalue()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        chapter, rdir = tmp / "chapter.md", tmp / "readings"
+        rdir.mkdir()
+        chapter.write_text(broken, encoding="utf-8")
+        (rdir / "synthetic.json").write_text(json.dumps(reading), encoding="utf-8")
+        opts = ["--table", "1.1", "--crop", "synthetic", "--readings", str(rdir),
+                "--ledger", str(tmp / "ledger.json"), "--judge", str(tmp / "judge.json")]
+        # crops: the chapter file is read (the fixture has no TABLE 1.1), one crop is cut.
+        real, made = globals()["render_crop"], []
+
+        class Stub:
+            def save(self, path):
+                made.append(Path(path).name)
+        globals()["render_crop"] = lambda *_: Stub()
+        try:
+            code, out = run(cmd_crops, "crops", str(tmp / "out"), str(chapter), *opts)
+        finally:
+            globals()["render_crop"] = real
+        must(code == 0 and made == [f"{it['crop']}.png"],
+             f"case 'crops-file' cut {made} from {out!r}")
+        # judge-merge: a judge file outside the repo is written and printed as given.
+        (tmp / "results.json").write_text(json.dumps({it["crop"]: it["master"]}), encoding="utf-8")
+        code, out = run(cmd_judge_merge, "judge-merge", str(tmp / "results.json"),
+                        "--model", "m", *opts)
+        must(code == 0 and str(tmp / "judge.json") in out
+             and list(json.loads((tmp / "judge.json").read_text(encoding="utf-8"))["readings"])
+             == [it["crop"]], f"case 'judge-outside' gave {code}, {out!r}")
+        parsed = [parser().parse_args(argv).file for argv in
+                  (["check", "f"], ["settle", "f"], ["crops", "o", "f"])]
+        parsed += [parser().parse_args([c]).file for c in ("check", "settle")]
+        must(parsed == ["f", "f", "f", None, None], f"case 'file-argument' parsed {parsed}")
+        must(resolve(parser().parse_args(["settle", str(ROOT / "docs" / "conversion-sample.md"),
+                                                *opts]))[0]
+             == "docs/conversion-sample.md", "case 'shown' printed a repo file with its path")
+        # printed paths: inside the repo relative, outside as given (SE-58's second fault).
+        must(shown(ROOT / "a" / "b.md") == "a/b.md" and shown(chapter) == str(chapter)
+             and resolve(parser().parse_args(["settle", str(chapter), *opts]))[0] == str(chapter),
+             "case 'shown' printed a path the wrong way")
+        real_root, real_prompt = globals()["ROOT"], globals()["JUDGE_PROMPT"]
+        (tmp / "prompt.md").write_text("p", encoding="utf-8")
+        globals().update(ROOT=tmp, JUDGE_PROMPT=tmp / "prompt.md")
+        try:
+            code, out = run(cmd_judge_merge, "judge-merge", str(tmp / "results.json"),
+                            "--model", "m", "--judge", str(tmp / "inside.json"))
+        finally:
+            globals().update(ROOT=real_root, JUDGE_PROMPT=real_prompt)
+        must(code == 0 and out == "1 judge readings merged into inside.json\n",
+             f"case 'judge-inside' printed {out!r}")
+        # settle: the judge's reading of the crop settles the planted cell in the ledger.
+        code, out = run(cmd_settle, "settle", str(chapter), *opts)
+        ledger = json.loads((tmp / "ledger.json").read_text(encoding="utf-8"))["settled"]
+        must(code == 0 and [e["where"] for e in ledger] == [it["where"]],
+             f"case 'settle-file' wrote {ledger} ({code}, {out!r})")
+        must(not check_table(broken, "1.1", reading, {"settled": ledger})["fails"],
+             "case 'settle-file': the entry does not settle the cell")
 
 
 def words_check(must, seg, empty):
@@ -1038,11 +1114,13 @@ def parser():
     sp = ap.add_subparsers(dest="cmd")
     for name in ("check", "crops", "settle", "judge-merge", "read", "fixtures", "sideways"):
         p = sp.add_parser(name)
-        if name == "check":
-            p.add_argument("file", nargs="?")
-            p.add_argument("-v", "--verbose", action="store_true")
         if name == "crops":
             p.add_argument("outdir")
+        if name in ("check", "crops", "settle"):
+            p.add_argument("file", nargs="?")
+        if name == "check":
+            p.add_argument("-v", "--verbose", action="store_true")
+        if name == "crops":
             p.add_argument("--plants", action="store_true")
             p.add_argument("--all", action="store_true")
         if name == "judge-merge":

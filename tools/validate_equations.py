@@ -804,6 +804,11 @@ def check_fixture(text, ocr, second, judge, ledger, sections):
     return out
 
 
+def shown(path):
+    """A path as printed: relative to the repo inside it, as given outside it."""
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
 def resolve(args):
     """(label, text, expected, ocr, second path, judge path, ledger path, tag index)."""
     if args.reference:
@@ -818,7 +823,7 @@ def resolve(args):
         expected = vp.section_pages(args.section)
     else:
         sys.exit("error: say which pages the file must hold, with --section or --pages")
-    label = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+    label = shown(path)
     rdir = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
     return (label, path.read_text(encoding="utf-8"), expected, vp.load_readings(rdir, expected),
             Path(args.second) if args.second else THESIS / "readings" / "equations.json",
@@ -892,7 +897,7 @@ def cmd_merge(args):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                     newline="\n")
-    print(f"{len(new)} readings merged into {path.relative_to(ROOT).as_posix()}")
+    print(f"{len(new)} readings merged into {shown(path)}")
     return 0
 
 
@@ -1293,6 +1298,55 @@ def self_check():
                         ("[K_{22}] = [L][\\tilde{L}]^T \\tag{2.3}", "split")):
         got, _ = verdict(it, {"readings": {it["crop"]: {"latex": latex}}})
         must(got == want, f"case 'judge-master' read {latex!r} as {got}, not {want}")
+    # merge-outside: a readings file outside the repo is written and printed as given.
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "results.json").write_text('{"c1": "x"}', encoding="utf-8")
+        args = argparse.Namespace(results=str(tmp / "results.json"), model="m", role="judge")
+        real = real_resolve = globals()["resolve"]
+        out = io.StringIO()
+        globals()["resolve"] = lambda a: (None, None, None, None, tmp / "second.json",
+                                          tmp / "judge.json", None, None)
+        try:
+            with contextlib.redirect_stdout(out):
+                code = cmd_merge(args)
+        finally:
+            globals()["resolve"] = real
+        must(code == 0 and str(tmp / "judge.json") in out.getvalue()
+             and "c1" in (tmp / "judge.json").read_text(encoding="utf-8"),
+             f"case 'merge-outside' gave {code}, {out.getvalue()!r}")
+    # shown: inside the repo a path prints relative, outside as given (resolve's label too).
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "c.md").write_text("<!-- page 1 -->\n", encoding="utf-8")
+        real = globals()["tags_in_thesis"], vp.load_readings
+        globals()["tags_in_thesis"], vp.load_readings = (lambda *a: {}), (lambda *a: {})
+        try:
+            labels = [resolve(argparse.Namespace(
+                reference=False, file=f, pages="1", section=None, readings=None, second=None,
+                judge=None, ledger=None))[0] for f in (str(tmp / "c.md"),
+                                 str(ROOT / "thesis" / "00-front-matter.md"))]
+        finally:
+            globals()["tags_in_thesis"], vp.load_readings = real
+        must(labels == [str(tmp / "c.md"), "thesis/00-front-matter.md"],
+             f"case 'shown' printed {labels}")
+        real_root, real_prompt = globals()["ROOT"], globals()["PROMPT"]
+        (tmp / "prompt.md").write_text("p", encoding="utf-8")
+        globals().update(ROOT=tmp, PROMPT=tmp / "prompt.md")
+        (tmp / "results.json").write_text('{"c1": "x"}', encoding="utf-8")
+        args = argparse.Namespace(results=str(tmp / "results.json"), model="m", role="judge")
+        globals()["resolve"] = lambda a: (None, None, None, None, tmp / "i.json",
+                                          tmp / "i.json", None, None)
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                cmd_merge(args)
+        finally:
+            globals().update(ROOT=real_root, PROMPT=real_prompt)
+            globals()["resolve"] = real_resolve
+        must(out.getvalue() == "1 readings merged into i.json\n",
+             f"case 'merge-inside' printed {out.getvalue()!r}")
     # exit: a FAIL exits 1, a clean result 0.
     for r, want in ((res, 1), (clean, 0)):
         with contextlib.redirect_stdout(io.StringIO()):
