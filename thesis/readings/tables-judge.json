@@ -1,0 +1,433 @@
+{
+ "prompt": "docs/design/thesis-digitization/judge-prompt.md",
+ "readings": {
+  "007195b6fed1ea52": {
+   "lines": [
+    "TYPE."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "009e640f231ad3cc": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "018165fe0aa18b2b": {
+   "lines": [
+    "Element",
+    "(1)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "01a8f56d619f986b": {
+   "lines": [
+    "Midside node is retained (NHN $\\geq$ 3)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0614128561fe3c84": {
+   "lines": [
+    "12"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "082d8615b2fbb745": {
+   "lines": [
+    "-3"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "09dd255c683982a1": {
+   "lines": [
+    "15 Eli"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0ebef4c10734c693": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "12c5cea54237ccdd": {
+   "lines": [
+    "?8"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "182221cabe9fd98e": {
+   "lines": [
+    "ND",
+    "Element",
+    "(1)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1a66e6010a1bcca1": {
+   "lines": [
+    "LOCATIONS DURING"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1bb17db7883df12b": {
+   "lines": [
+    "O Eliminated Nodes"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "229b2b81dbfdf4bb": {
+   "lines": [
+    "-4"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2bcfa5f48516d8eb": {
+   "lines": [
+    "7"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "338e6a819b6956da": {
+   "lines": [
+    "(6): Nodes next to corner nodes are retained (NHN"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "34e7cf691d40ac0f": {
+   "lines": [
+    "USING B2"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "36adbf5c343c225f": {
+   "lines": [
+    "TABLE 3.3 LEVEL TWO ELEMENTS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "38b33f08b084fe09": {
+   "lines": [
+    "$\\geq$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3961f5cdeac0f119": {
+   "lines": [
+    "Boundary Nodes are not shown."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "39ebf7589cab3eaa": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3bbb3cb343bcb39a": {
+   "lines": [
+    "6"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3ec0950f30f1c7ad": {
+   "lines": [
+    "for B1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4186d6ce09b23de7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "44de8f81bb773fc2": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "534ec66cbdb2c947": {
+   "lines": [
+    "LEVEL THREE"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5f37d2e422b34706": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6506896ce3b60ff3": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "679f08a4e041cbb1": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "67d2ab64a5d8cf7f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "69f056e37b2be329": {
+   "lines": [
+    "(3)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "72f0d6e77f79bc92": {
+   "lines": [
+    "(200)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "787ae69897dceb17": {
+   "lines": [
+    "FOR ARRAYS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7d83c8bbbb74fa8d": {
+   "lines": [
+    "NOTE:"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "80fd62f4c566d32e": {
+   "lines": [
+    "ELEMENTS"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8ece3bf4ad7049c0": {
+   "lines": [
+    "LEVEL ZERO"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8f7d60669d31f7df": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8faa0b6317f0564e": {
+   "lines": [
+    "TABLE 3.5 DYNAMIC STORAGE ARRAYS FOR MATRICES"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9582a5269555f880": {
+   "lines": [
+    "Eliminated nodes are not shown?"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "99d132a9f1b54859": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9be034e81e18708d": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9c1353a432d82aa0": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ac7b03dfb7fb6680": {
+   "lines": [
+    "Number of",
+    "Degrees",
+    "of Freedom"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b0b195849a47d2c3": {
+   "lines": [
+    "3",
+    "Element",
+    "(2)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b2f6ce86d5bf879a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b3cdc68b4a90b4b6": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b84efd59f5689b2f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bae08b2b5573c81a": {
+   "lines": [
+    "3 Stages"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bbf4534dd1097dbf": {
+   "lines": [
+    "TYPE (3): Corner and midside nodes are retained (NHN $\\geq$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bf080c1b06c561c8": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c0878ee2eb5f0bd4": {
+   "lines": [
+    "8"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c490d383bf216f19": {
+   "lines": [
+    "20"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c55970a5f9ac1a7d": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c6c20720ed853da4": {
+   "lines": [
+    "for B1"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c716e126fc7f78ae": {
+   "lines": [
+    "LOCATIONS DURING"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dbf5a1aaecd3dc7b": {
+   "lines": [
+    "16"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ebae91de3082a5a7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f58a0d1137eb6f05": {
+   "lines": [
+    "Element",
+    "(2)"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f6d72be433f81de1": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd5f2f96d5f74656": {
+   "lines": [
+    "?tions"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd9d412c8d6fbd9b": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  }
+ }
+}

@@ -86,7 +86,12 @@ TURNS = (0, 90, 180, 270)  # `read --rotate`: degrees clockwise that turn the cr
 # Where the sketches sit in a word-checked table's crop, in the reading's pixels (after any
 # --rotate): crop name -> [(left, top, right, bottom)]. A reading segment wholly inside one is a
 # mark in a drawing, not a word of the table (the way the prose check leaves out a crop).
-SKETCH_REGIONS = {}
+SKETCH_REGIONS = {
+    "table-3-1": [(0, 276, 1860, 2278)],                       # the growth-pattern sketches
+    "table-3-2": [(700, 275, 1300, 1850)],                     # the element sketches
+    "table-3-3": [(0, 330, 700, 1210), (0, 1280, 700, 2150)],  # the element sketches
+    "table-3-5": [(270, 550, 520, 1770)],                      # the storage bar's side labels
+}
 
 
 class Fail(dict):
@@ -232,8 +237,15 @@ def structure(reading, master):
     grid_rows = []
     for line in lines_of([s for s in body if NUMBERISH.fullmatch(s["text"])], h):
         grid_rows.append(line)
-    printed = [r for r in grid_rows if len(r) >= 2]
+    # A printed row has two cells; where the master numbers its rows (TABLE 3.4), one of them is
+    # the row's number, so digits in the header ("ND = 2") and specks above it are not a row.
+    numbered = ncols[0] == 0
+    printed = [r for r in grid_rows if len(r) >= 2
+               and (not numbered or any(col_of(s) == 0 for s in r))]  # guard: numbered-row
     body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
+    # Rows above the first printed row are the header's, which the header check compares.
+    grid_rows = [r for r in grid_rows
+                 if min(s["box"][1] for s in r) >= body_top]  # guard: header-rows
     # Header: everything between the caption and the first printed row.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and s["box"][3] < body_top]
@@ -462,8 +474,8 @@ def settle(number, reading, ledger, items, fails, notes):
         fails.append(Fail(part=it["part"], where=it["where"], master=it["master"],
                           reading=it["reading"], item=it))
     for e in ledger.get("settled", []):
-        if set(e) == LEDGER_KEYS and (e["table"], e["part"], e["where"], e["master"],
-                                      e["reading"]) not in used:
+        if set(e) == LEDGER_KEYS and e["table"] == number and (  # guard: other-table
+                e["table"], e["part"], e["where"], e["master"], e["reading"]) not in used:
             notes.append(f"stale ledger entry {e['part']} {e['where']}: matches no disagreement")
     return {"fails": fails, "items": items, "notes": notes}
 
@@ -884,6 +896,18 @@ def self_check():
     nread = {"crop": "synthetic-numbered", "size": [1000, 800], "segments": nsegs, "dropped": []}
     got = check_table(numbered, "1.2", nread, empty)["fails"]
     must(not got, f"case 'numbered-rows' failed: {[(f['part'], f.get('where')) for f in got]}")
+    # numbered-row, header-rows: a row of digits over the headings (TABLE 3.4's "ND = 2" and
+    # "ND = 3") is neither a printed row nor cells; the header check still reads the digits.
+    hsegs = nsegs + [seg("2", 435, 230, 465, 270), seg("3", 735, 230, 765, 270)]
+    hnum = numbered.replace("| No. | A | B |", "| No. | 2 A | 3 B |")
+    got = check_table(hnum, "1.2", {**nread, "segments": hsegs}, empty)["fails"]
+    must(not got, f"case 'numbered-row'/'header-rows' failed: "
+                  f"{[(f['part'], f.get('where')) for f in got]}")
+    # other-table: an entry for another table in the same ledger is not stale here.
+    other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
+             "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+    must(not check_table(master, "1.1", reading, {"settled": [other]})["notes"],
+         "case 'other-table' called another table's entry stale")
     try:
         SKETCH_REGIONS["synthetic-words"] = [(100, 400, 400, 700)]
         words_check(must, seg, empty)
