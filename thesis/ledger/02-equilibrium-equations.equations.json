@@ -218,6 +218,12 @@
    "tag": "",
    "master": "\\{\\phi_I\\}_i [M_{II}]\\{\\phi_I\\}_j = \\delta_{ij}",
    "reason": "the orthonormality condition is printed with no transpose on the first {phi_I}_i"
+  },
+  {
+   "page": "30",
+   "tag": "",
+   "master": "\\{X\\}^T\\{m\\}",
+   "reason": "the T is over-typed on another glyph (crop figures/glyph-30-x-t.png); it is read as T from the sentence, which describes the transpose product, and a person should check it against the crop"
   }
  ]
 }

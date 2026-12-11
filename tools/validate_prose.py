@@ -1152,7 +1152,7 @@ def read_page(engine, png_path, height, roman=False, bands=()):
     extra = []
     for x0, y0, path in bands:
         more, low = _segments(engine, path, x0, y0)
-        kept, overlap = band_segments(segs, more)
+        kept, overlap = band_segments(segs + extra, more)
         extra += kept
         dropped += low + overlap
     segs += extra
@@ -1679,6 +1679,12 @@ def self_check():
     if [(d["why"], d["box"]) for d in dropped] != [("band: meets the full-page read",
                                                     [100, 100, 1000, 140])]:
         sys.exit(f"self-check: case 'band-overlap': dropped {dropped}")
+    # Two bands over the same row: the second adds nothing the first already read.
+    lines, dropped = read_page(banded, "p.png", 1000,
+                               bands=[(100, 90, "b.png"), (100, 90, "b.png")])
+    got = [[(seg["text"], seg["box"]) for seg in line] for line in lines]
+    if got != [[("ing effect", [100, 100, 400, 150]), ("equation:", [900, 100, 1000, 140])]]:
+        sys.exit(f"self-check: case 'band-twice': two overlapping bands read as {got}")
     # _meets: boxes that only touch at an edge share no area.
     if (_meets([0, 0, 10, 10], [10, 0, 20, 10]) or _meets([0, 0, 10, 10], [0, 10, 10, 20])
             or not _meets([0, 0, 10, 10], [9, 9, 20, 20])):
