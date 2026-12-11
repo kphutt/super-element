@@ -2872,17 +2872,6 @@
    "reason": "the judge read the crop exactly as the master has it"
   },
   {
-   "page": "37",
-   "master": "assemblyfromtheithlevel,arepartitionedasfollows:",
-   "reading": "尊[[K11][K12]]",
-   "before": "entingan",
-   "after": "[K]=[K11",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop b5b43725e83b9f50: the reading matched the displayed matrix of Eq. (3.1a) below against this prose line; the 300 DPI page shows the line `assembly from the i-th level, are partitioned as follows:` as the master has it, and the matrix is the equation check's",
-   "reason": "the reading dropped or misplaced part of the line"
-  },
-  {
    "page": "40",
    "master": "and[M]=[M11]{h}{h}Tmnn(3.7b)",
    "reading": "V{g}Tand[M11]{h}[M](3.7b){h}Tmnn",
@@ -3137,17 +3126,6 @@
   },
   {
    "page": "56",
-   "master": "AppendixBandbySUBROUTINESTARinAppendixD.Thestress-displacementmatrixofthemthlevel,[S̄m],",
-   "reading": "AppendixB1eve1,0[S],",
-   "before": "-chartof",
-   "after": "isproduc",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop ece91a7d7260750c: the reading split the end of the paragraph and the next one; the 300 DPI page shows `... Appendix B and by SUBROUTINE STAR in Appendix D.` (the D under a blot, see the person-check list) then `The stress-displacement matrix of the m-th level, [S-bar_m],` as the master has it",
-   "reason": "the reading dropped or misplaced part of the line"
-  },
-  {
-   "page": "56",
    "master": "",
    "reading": "m",
    "before": "gseveral",
@@ -3398,6 +3376,61 @@
    "by": "agent",
    "evidence": "crop 8049d663673103ea: zoomed, the tick after `LEVEL` is a speck far smaller than a typed comma",
    "reason": "the reading took a scan speck for a character"
+  },
+  {
+   "page": "37",
+   "master": "",
+   "reading": "尊",
+   "before": "entingan",
+   "after": "assembly",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f9312fac575a99f0 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "37",
+   "master": "level,",
+   "reading": "1eve1,",
+   "before": "omtheith",
+   "after": "areparti",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 816a6502913ad902 read 'level,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "56",
+   "master": "mthlevel,[S̄m],",
+   "reading": "m=th1eve1,0[S],",
+   "before": "rixofthe",
+   "after": "isproduc",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop b54f9b2b9d997bc3 read '$m^{th}$ level, /  / $[\\\\bar{S}_{m}]$,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "37",
+   "master": "follows:[K]=[K11][K12][K21][K22](3.1a)",
+   "reading": "[[K11][K12]][κ]=(3.1a)[K21][K22],",
+   "before": "tionedas",
+   "after": "and[M]=[",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop cfb84f802a02d03d and the 300 DPI page at x 400-2100, y 1560-1960: the line ends 'are partitioned as follows:' and the display below prints [K] = [[K11] [K12]; [K21] [K22]] (3.1a), as the master has it. RapidOCR read the first matrix row twice, '[κ]' for [K], and a speck after 'follows:' at x 1938-1979 as a character; the judge read the same rows.",
+   "reason": "the reading split the display and doubled a row; a speck read as a character"
+  },
+  {
+   "page": "56",
+   "master": "D.",
+   "reading": "L",
+   "before": "Appendix",
+   "after": "Thestres",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 8bfa89eeceb01817 and the 300 DPI page at x 1200-2000, y 880-1060: the letter after 'Appendix' at the line end is covered by an ink blot (the master writes 'D.'; see the person check), and RapidOCR's 'L' is a 9 by 11 pixel speck at x 1755-1764, y 1004-1015, between that line and 'th' of the next, not the blotted letter.",
+   "reason": "RapidOCR read a speck between lines; the blotted letter is a person check"
   }
  ],
  "kept": [

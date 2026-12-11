@@ -1,0 +1,93 @@
+{
+ "settled": [
+  {
+   "page": "40",
+   "kind": "display",
+   "tag": "(3.7a)",
+   "master": "[K]=[[K_{11}]{g}{g}^{T}k_{nn}](3.7a)",
+   "reading": "[K]=[[K_{11}]{g}{g}^{T}k_{??}](3.7a)",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop ef7a37210885bb63 read '[K] = \\\\begin{bmatrix} [K_{11}] & \\\\{g\\\\} \\\\\\\\ \\\\{g\\\\}^{T} & k_{nn} \\\\end{bmatrix} \\\\tag{3.7a}'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "55",
+   "kind": "display",
+   "tag": "(3.17)",
+   "master": "[S]=[[S_{1}]{w}](3.17)",
+   "reading": "[S]=[[S_{i}]{w}](3.17)",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop b48efee3f3d21730 read '[S] = [[S_{1}]\\\\{w\\\\}] \\\\tag{3.17}'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "56",
+   "kind": "inline",
+   "tag": "$\\sigma_y$",
+   "master": "σ_{y}",
+   "reading": "?_{y}",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop fb63637d25ddb5e7 read '\\\\sigma_{y}'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "54",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "(3.15) (3.16)",
+   "reading": "(2.29) (3.15) (3.16)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR's extra (2.29) is the prose cross-reference 'Eqs. (2.29) through (2.31).' that ends a line at x 468-1243 near the top of p. 54, not an equation number at the right margin.",
+   "reason": "a prose cross-reference RapidOCR took for an equation number"
+  },
+  {
+   "page": "55",
+   "kind": "ocr-tag",
+   "tag": "-",
+   "master": "(3.17) (3.18)",
+   "reading": "(3.18)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "RapidOCR read the number of Eq. (3.17) as '.(3.17)' with a speck before it (box 1883,1678,2083,1735), so its tag pattern did not match; the number is printed at the right margin as (3.17).",
+   "reason": "RapidOCR fused a speck to the number (3.17)"
+  },
+  {
+   "page": "37",
+   "kind": "display",
+   "tag": "(3.1a)",
+   "master": "[K]=[[K_{11}][K_{12}][K_{21}][K_{22}]](3.1a)",
+   "reading": "[K]=[[K_{11}][K_{12}][K_{22}]](3.1a)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "Crop 3aa93b1c7ff18e34 prints the lower row as [K21] then [K22], and both the second reading and the judge's write [K_{21}]. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. ",
+   "reason": "the reading's row break swallows [K_{21}]; the crop prints it"
+  },
+  {
+   "page": "37",
+   "kind": "display",
+   "tag": "(3.1b)",
+   "master": "[M]=[[M_{11}][M_{12}][M_{21}][M_{22}]](3.1b)",
+   "reading": "[M]?[[M_{11}][M_{12}][M_{22}]](3.1b)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "Crop 34c1cd34d021b11c prints the lower row as [M21] then [M22], and both readings write [M_{21}]. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. A hand-drawn pen loop covers the sign between [M] and the bracket, where (3.1a) prints '='; both readers wrote '?'. The master writes '=' as (3.1a) does; a person should confirm the sign under the loop.",
+   "reason": "the reading's row break swallows [M_{21}]; a pen loop covers the equals sign"
+  },
+  {
+   "page": "54",
+   "kind": "display",
+   "tag": "(3.15)",
+   "master": "[S̄_{1}]=[S_{0}][T_{0}]⋮[S̄_{m}]=[S̄_{m-1}][T̄_{m-1}](3.15)",
+   "reading": "[S̄_{1}]=[S_{0}][T_{0}]⋮=[S̄_{m-1}][T̄_{m-1}](3.15)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "Crop 708813bd2e213690 prints a third line [S-bar m] = [S-bar m-1][T-bar m-1] after a column of dots, and both readings write [\bar{S}_{m}] there. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. ",
+   "reason": "the reading's row break swallows [\bar{S}_{m}]; the crop prints it"
+  }
+ ],
+ "kept": []
+}

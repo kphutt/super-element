@@ -2726,6 +2726,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "816a6502913ad902": {
+   "lines": [
+    "level,"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "81815aed52475123": {
    "lines": [
     "1,"
@@ -2941,6 +2948,13 @@
   "8bda3e01122a59be": {
    "lines": [
     "$[\\bar{M}]$"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8bfa89eeceb01817": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -3719,6 +3733,15 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "b54f9b2b9d997bc3": {
+   "lines": [
+    "$m^{th}$ level,",
+    "",
+    "$[\\bar{S}_{m}]$,"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "b5736c3de2ad3f42": {
    "lines": [
     "$\\{a\\}_i$ for back"
@@ -4378,6 +4401,16 @@
   "cfaa43b9a7e30eed": {
    "lines": [
     "directly"
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cfb84f802a02d03d": {
+   "lines": [
+    "$[K_{11}]$ $[K_{12}]$",
+    "$[K] =$ $[K_{11}]$ $[K_{12}]$ (3.1a)",
+    "$[K_{21}]$ $[K_{22}]$",
+    ""
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -5214,6 +5247,13 @@
   "f92c00401f883e8e": {
    "lines": [
     "Fig."
+   ],
+   "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f9312fac575a99f0": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"

@@ -52,11 +52,11 @@ In the following discussion of numerical aspects, only matrices $[K]$ and $[M]$ 
 
 In order to demonstrate a typical transformation, matrices $[K]$ and $[M]$ (both of order n), representing an assembly from the $i^{\underline{th}}$ level, are partitioned as follows:
 
-$$[K] = \begin{bmatrix} [K_{11}] & [K_{12}] \ [K_{21}] & [K_{22}] \end{bmatrix} \tag{3.1a}$$
+$$[K] = \begin{bmatrix} [K_{11}] & [K_{12}] \\ {[K_{21}]} & [K_{22}] \end{bmatrix} \tag{3.1a}$$
 
 and
 
-$$[M] = \begin{bmatrix} [M_{11}] & [M_{12}] \ [M_{21}] & [M_{22}] \end{bmatrix} \tag{3.1b}$$
+$$[M] = \begin{bmatrix} [M_{11}] & [M_{12}] \\ {[M_{21}]} & [M_{22}] \end{bmatrix} \tag{3.1b}$$
 
 where subscripts 1 and 2 indicate degrees of freedom to be retained and to be eliminated, respectively. Applying a congruence transformation using matrix $[T]$ from Eq.(2.15), of order n by (n-r), leads to reduced matrices $[\bar{K}]$ and $[\bar{M}]$ of Eqs.(2.16) and (2.17), representing level (i+1). The reduced system is then of order (n-r), where n is the order of the unreduced system, and r represents the
 
@@ -74,7 +74,7 @@ $$[\bar{K}] = [K_{11}] - [K_{12}][K_{22}]^{-1}[K_{21}] \tag{2.16}$$
 
 and
 
-$$\begin{aligned} [\bar{M}] = [M_{11}] - [M_{12}][K_{22}]^{-1}[K_{21}] - \ [K_{12}][K_{22}]^{-1}[M_{21}] + \ [K_{21}][K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}] \end{aligned} \tag{2.17}$$
+$$\begin{aligned} [\bar{M}] = [M_{11}] - [M_{12}][K_{22}]^{-1}[K_{21}] - \\ {[K_{12}]}[K_{22}]^{-1}[M_{21}] + \\ {[K_{21}]}[K_{22}]^{-1}[M_{22}][K_{22}]^{-1}[K_{12}] \end{aligned} \tag{2.17}$$
 
 Evaluation of the two equations is initiated by Cholesky decomposition of submatrix $[K_{22}]$
 
@@ -98,7 +98,7 @@ $$[\tilde{L}]^T[Y] = [R] \tag{3.5}$$
 
 where it can be shown that $[Y] = [K_{22}]^{-1}[K_{21}]$. The reduced mass matrix is then expressed as
 
-$$\begin{aligned} [\bar{M}] = [M_{11}] - [M_{12}][Y] - [Y]^T([M_{21}] - \ [M_{22}][Y]) \end{aligned} \tag{3.6}$$
+$$\begin{aligned} [\bar{M}] = [M_{11}] - [M_{12}][Y] - [Y]^T([M_{21}] - \\ {[M_{22}]}[Y]) \end{aligned} \tag{3.6}$$
 
 a formulation which is equivalent to Eq. (2.17).
 
@@ -108,15 +108,15 @@ a formulation which is equivalent to Eq. (2.17).
 
 In order to discuss this procedure, the partitioned matrices from Eq. (3.1) are rewritten as
 
-$$[K] = \begin{bmatrix} [K_{11}] & \{g\} \ \{g\}^T & k_{nn} \end{bmatrix} \tag{3.7a}$$
+$$[K] = \begin{bmatrix} [K_{11}] & \{g\} \\ \{g\}^T & k_{nn} \end{bmatrix} \tag{3.7a}$$
 
 and
 
-$$[M] = \begin{bmatrix} [M_{11}] & \{h\} \ \{h\}^T & m_{nn} \end{bmatrix} \tag{3.7b}$$
+$$[M] = \begin{bmatrix} [M_{11}] & \{h\} \\ \{h\}^T & m_{nn} \end{bmatrix} \tag{3.7b}$$
 
 where $\{g\}$ and $\{h\}$ are vectors of order (n-1) by 1, corresponding to submatrices $[K_{12}]$ and $[M_{12}]$ of Eq.(3.1). Transformation matrix $[T]$ from Eq. (2.15) is now of order n by (n-1) and is expressed as
 
-$$[T] = \begin{bmatrix} [I] \ - \frac{\{g\}^T}{k_{nn}} \end{bmatrix} \tag{3.8}$$
+$$[T] = \begin{bmatrix} [I] \\ - \frac{\{g\}^T}{k_{nn}} \end{bmatrix} \tag{3.8}$$
 
 Equations (3.7a) and (3.7b) are thus transformed into
 
@@ -326,7 +326,7 @@ $$\{\sigma\} = [S]\{u\}$$
 
 where $\{\sigma\}$ is the stress vector, $\{u\}$ represents the nodal displacement and $[S]$ is the stress-displacement matrix of order NS by ND, with NS the number of stress components and ND the number of degrees of freedom. The stress-displacement matrix is reassembled and transformed through several levels in an analog manner as demonstrated in Eqs. (2.29) and (2.30) for stiffness and mass matrix, i.e.,
 
-$$\begin{aligned} [\bar{S}_1] &= [S_0][T_0] \\ &\vdots \\ [\bar{S}_m] &= [\bar{S}_{m-1}][\bar{T}_{m-1}] \end{aligned} \tag{3.15}$$
+$$\begin{aligned} [\bar{S}_1] &= [S_0][T_0] \\ &\vdots \\ {[\bar{S}_m]} &= [\bar{S}_{m-1}][\bar{T}_{m-1}] \end{aligned} \tag{3.15}$$
 
 The final stress vector for the subregion, $[\sigma_m]$, is then expressed as
 
