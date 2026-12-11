@@ -998,6 +998,33 @@ def self_check():
     for g, w in zip(got, want):
         must(g.startswith(w), f"case 'diagram-line': {g!r} does not start {w!r}")
 
+    # real_diagrams: the tree check hands measure.evaluate the generated-file comparison
+    # (SE-50). Without the scan, a stub measure module records what it was handed.
+    sentinel, seen = object(), []
+
+    class FakeMeasure:
+        @staticmethod
+        def load_regen(elements):
+            return sentinel
+
+        @staticmethod
+        def evaluate(models, measured, figure_names, crop_ok, regen=None):
+            seen.append(regen)
+            return {"failures": []}
+    real = {name: globals()[name] for name in ("measure_scan", "committed_crops")}
+    globals()["measure_scan"] = lambda tree: (FakeMeasure, {}, {})
+    globals()["committed_crops"] = lambda tree, names: {}  # the real one needs numpy
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            stub = Tree(d)
+            stub.elements.mkdir()
+            stub.figures.mkdir()
+            real_diagrams(stub)
+    finally:
+        globals().update(real)
+    must(seen == [sentinel], f"case 'real-diagrams-regen': evaluate was handed {seen!r}, not "
+         "measure.load_regen's result")
+
     list_cases(must)
     with tempfile.TemporaryDirectory() as d:
         base = Path(d) / "base"
