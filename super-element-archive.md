@@ -5,6 +5,8 @@ Closed work, newest first. Open work is in [super-element-backlog.md](super-elem
 
 | # | Closed | Item | What wrapped up | Shipped in | Release |
 |---|---|---|---|---|---|
+| <a id="se-40"></a>SE-40 | 2026-12-10 | Convert the front matter into `thesis/00-front-matter.md` | `thesis/00-front-matter.md` holds the contents and both lists, `LEGACY` is empty, and `python tools/validate.py` prints `clean` with the scan in place. | #18, ca831e085c924eab1d4d5f58a566beeb02d718ee | |
+| <a id="se-50"></a>SE-50 | 2026-12-10 | Run the model regeneration check in `tools/validate.py` | `python tools/validate.py` fails when a generated model file no longer matches `tools/digitize.py`, shown by fixture plant R1. | #16, 67f31c436b90b40185497f0354bf820328c64395 | |
 | <a id="se-4"></a>SE-4 | 2026-12-01 | Convert the chapters into `thesis/NN-*.md` | Split into one row per chapter, SE-40 to SE-49, in the order of the table in `ROADMAP.md`. | #11; `ROADMAP.md`; the rows SE-40 to SE-49 in the backlog | |
 | <a id="se-32"></a>SE-32 | 2026-12-01 | Decide how to mark up the list of tables | The front matter's lists of tables and figures have a markup the prose check reads, and `tools/validate.py` cross-checks each entry against the page map, the crops and the captions, appendix numbers included. | #10, f34b1c639190c015ee36c5274b00ccc6c5a22b41 | |
 | <a id="se-35"></a>SE-35 | 2026-12-01 | Run the settings-script self-test in the pre-commit gate | The pre-commit gate runs the settings script's self-test at both stages. | #5, 612932c240162ccb7abb88ca5371282d0e2e41e0 | |
