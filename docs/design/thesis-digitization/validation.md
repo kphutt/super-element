@@ -594,7 +594,7 @@ its sketch box, must pass; a word changed, dropped or added, and a speck outside
 on its edge, must fail; misread words are offered to the judge as the master prints them, a
 speck as nothing, and settle through the ledger; a missing word no segment answers for is
 one item with its count; one extra word is one item; and a master word answers for one
-misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270.
+misread only; a spanning heading over sub-headings prints its words once. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id.
 
 `python tools/validate_tables.py sideways` needs the RapidOCR wheels, so it is not in the
 self-test. It draws a small text-only table, turns it sideways, and runs `read` on it: with
