@@ -3,11 +3,12 @@ validate_tables.py - phase 3 of the validation system (SE-5): check a numeric ta
 master against RapidOCR's reading of the table's ground-truth crop, cell by cell.
 
     python tools/validate_tables.py check FILE --table 4.4 --crop table-4-4   # exit 1 on a FAIL
-    python tools/validate_tables.py read table-4-4                            # RapidOCR reading
+    python tools/validate_tables.py read table-4-4 [--rotate 90]              # RapidOCR reading
     python tools/validate_tables.py crops OUTDIR [--plants]                   # judge crops
     python tools/validate_tables.py judge-merge RESULTS.json --model M
     python tools/validate_tables.py settle                                    # judge -> ledger
     python tools/validate_tables.py fixtures                                  # acceptance test
+    python tools/validate_tables.py sideways                                  # the rotate test
     python tools/validate_tables.py --self-test                               # needs no scan
 
 The fixture is TABLE 4.4: the hand-checked master in docs/conversion-sample.md against
@@ -37,10 +38,19 @@ The reading. RapidOCR on the committed crop, each text segment with its box, com
            the characters they print with the master's caption (`caption`)
   labels   the parenthesised labels in the first column, one per row group (`label`)
 
+A table with no number column (sketches and type labels, Chapter III) is checked by its words
+instead (SE-55): every whitespace-separated word of the master's pipe table, a spanning heading
+counted once, must match a word RapidOCR read in the crop below the caption, and the other way
+round, compared as multisets by the characters they print (`word`). Where a word sits is not
+checked. A reading segment wholly inside one of the crop's SKETCH_REGIONS is left out, so a
+speck in a sketch read as a digit does not count. `read --rotate 90` reads a sideways table
+turned upright; the reading's boxes are then in the upright frame, and the judge crops turn too.
+
 A disagreement is one FAIL line. The ledger settles it only where the blind judge (phase 2's
 prompt, docs/design/thesis-digitization/judge-prompt.md) read the crop of that cell, header,
 caption or label exactly as the master has it. `check`, `settle` and the self-test need only
-the standard library; `read` and `crops` need the wheels in tools/requirements-ocr-ab.txt.
+the standard library; `read`, `crops` and `sideways` need the wheels in
+tools/requirements-ocr-ab.txt.
 """
 import argparse
 import hashlib
@@ -49,6 +59,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -69,6 +80,13 @@ CONTEXT = 4             # characters of context each side of a caption disagreem
 CROP_PAD = 12           # judge crop padding, px
 CROP_ZOOM = 2
 SPAN_SHARE = 0.25       # a header segment belongs to a column it overlaps by this share
+PAIR_SHARE = 0.5        # a misread word is offered to the judge as the master word this alike
+TURNS = (0, 90, 180, 270)  # `read --rotate`: degrees clockwise that turn the crop upright
+
+# Where the sketches sit in a word-checked table's crop, in the reading's pixels (after any
+# --rotate): crop name -> [(left, top, right, bottom)]. A reading segment wholly inside one is a
+# mark in a drawing, not a word of the table (the way the prose check leaves out a crop).
+SKETCH_REGIONS = {}
 
 
 class Fail(dict):
@@ -183,10 +201,8 @@ def structure(reading, master):
     # do not make one. So a cluster needs numbers in at least half the master's rows.
     min_size = max(1, (len(master["rows"]) + 1) // 2)
     centres = [sum(c) / len(c) for c in clusters if len(c) >= min_size]
-    if not ncols:  # guard: no-numbers
-        fails.append(Fail(part="columns", where="-",
-                          detail="the master table has no number column; this check needs one"))
-        return None, fails
+    if not ncols:  # no number column: the table is checked by its words (SE-55)
+        return {"caption": cap_lines, "cap_bottom": cap_bottom, "words": True}, fails
     if len(centres) != len(ncols):  # guard: columns
         fails.append(Fail(part="columns", where="-",
                           detail=f"{len(centres)} number columns in the reading, "
@@ -256,6 +272,52 @@ def _box(segs):
             max(s["box"][2] for s in segs), max(s["box"][3] for s in segs)]
 
 
+def words(text):
+    """The words a text prints: split on whitespace, each by its glyphs."""
+    return [g for g in map(glyphs, text.split()) if g]
+
+
+def master_words(master):
+    """The words of a master pipe table: the header, a cell repeating the one left of it (a
+    spanning heading) counted once, then every body cell. An image link prints nothing, a link
+    prints its text, and " — " and after is ours, as in the first column (label_of)."""
+    head = master["header"]
+    cells = [c for k, c in enumerate(head) if k == 0 or c != head[k - 1]]
+    cells += [c for r in master["rows"] for c in r]
+    return [w for c in cells for w in words(label_of(re.sub(r"!\[[^\]]*\]\([^)]*\)", "", c)))]
+
+
+def word_items(master, reading, parts, add):
+    """Add one item per reading segment holding a word the master lacks, and one per master
+    word the reading lacks that no such segment answers for (`word`).
+
+    The segment's item offers the judge the segment as the master would print it: each extra
+    word swapped for the master word most like it (PAIR_SHARE or more alike), else dropped."""
+    regions = SKETCH_REGIONS.get(reading["crop"], [])
+    segs = [s for s in reading["segments"] if s["box"][1] > parts["cap_bottom"]
+            and not any(vp._inside(s["box"], (None, *r)) for r in regions)]
+    want = Counter(master_words(master))
+    got = Counter(w for s in segs for w in words(s["text"]))
+    missing, extra = want - got, got - want
+    for s in sorted(segs, key=lambda s: (s["box"][1], s["box"][0])):
+        ws, mine = words(s["text"]), []
+        for w in ws:
+            if extra[w] <= 0:
+                mine.append(w)
+                continue
+            extra[w] -= 1
+            best = max((m for m in missing if missing[m] > 0), default=None,
+                       key=lambda m: SequenceMatcher(None, w, m, autojunk=False).ratio())
+            if best and SequenceMatcher(None, w, best, autojunk=False).ratio() >= PAIR_SHARE:
+                missing[best] -= 1
+                mine.append(best)
+        if mine != ws:  # guard: word
+            add("word", f"at ({s['box'][0]}, {s['box'][1]})", " ".join(mine), " ".join(ws),
+                [s["box"]])
+    for w in sorted(w for w in missing if missing[w] > 0):  # guard: word-missing
+        add("word", "not read", " ".join([w] * missing[w]), "", [])
+
+
 # ----------------------------------------------------------------------------
 # The check
 # ----------------------------------------------------------------------------
@@ -295,9 +357,6 @@ def check_table(text, number, reading, ledger):
     fails += f
     if parts is None:
         return {"fails": fails, "items": [], "notes": []}
-    h = parts["line_h"]
-    ncols = numeric_columns(master["rows"])
-    names = master["header"]
 
     def add(part, where, m, r, pieces, whole=None):
         """whole: (master, reading) for the whole crop the judge reads, when the item is
@@ -317,6 +376,12 @@ def check_table(text, number, reading, ledger):
                 [_box(cap)] if cap else [], whole=(mg, rg))
     else:
         add("caption", "-", mg, rg, [_box(cap)] if cap else [])
+    if parts.get("words"):
+        word_items(master, reading, parts, add)
+        return settle(number, reading, ledger, items, fails, notes)
+    h = parts["line_h"]
+    ncols = numeric_columns(master["rows"])
+    names = master["header"]
     # Header, column by column.
     for k, name in enumerate(names):
         col = 0 if k not in ncols else ncols.index(k) + 1
@@ -366,7 +431,11 @@ def check_table(text, number, reading, ledger):
         m = groups[k] if k < len(groups) else ""
         r, pieces = got[k] if k < len(got) else ("", [])
         add("label", f"group {k + 1}", glyphs(m), glyphs(r), pieces)  # guard: label
-    # Settle against the ledger.
+    return settle(number, reading, ledger, items, fails, notes)
+
+
+def settle(number, reading, ledger, items, fails, notes):
+    """Settle the items against the ledger: {fails, items, notes}."""
     pins = {(e["table"], e["part"], e["where"], e["master"], e["reading"]): e
             for e in ledger.get("settled", []) if set(e) == LEDGER_KEYS}
     used = set()
@@ -418,33 +487,44 @@ def crop_id(reading, pieces):
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
-def cmd_read(args):
+def upright(img, turn):
+    """The image turned `turn` degrees clockwise (PIL's rotate turns counter-clockwise)."""
+    return img.rotate(-turn, expand=True) if turn else img
+
+
+def read_png(png, crop, turn=0):
+    """RapidOCR's reading of a crop, turned upright first: {crop, size, rotate, engine,
+    segments, dropped}, the boxes and size in the upright frame."""
     from importlib.metadata import version
     from PIL import Image
     from rapidocr import RapidOCR
-    png = FIGURES / f"{args.crop}.png"
+    img = upright(Image.open(png), turn)
     engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
-    res = engine(str(png))
+    res = engine(img)
     segs, dropped = [], []
     for quad, text, score in zip(res.boxes, res.txts, res.scores):
         seg = {"text": text.strip(), "score": round(float(score), 4), "box": vp._box(quad)}
         (segs if score >= MIN_SCORE and seg["text"] else dropped).append(seg)
     segs.sort(key=lambda s: (s["box"][1], s["box"][0]))
-    out = {"crop": args.crop, "size": list(Image.open(png).size),
-           "engine": f"rapidocr {version('rapidocr')}, onnxruntime {version('onnxruntime')}, "
-                     f"use_cls off, min_score {MIN_SCORE}",
-           "segments": segs, "dropped": dropped}
+    return {"crop": crop, "size": list(img.size), "rotate": turn,
+            "engine": f"rapidocr {version('rapidocr')}, onnxruntime {version('onnxruntime')}, "
+                      f"use_cls off, min_score {MIN_SCORE}",
+            "segments": segs, "dropped": dropped}
+
+
+def cmd_read(args):
+    out = read_png(FIGURES / f"{args.crop}.png", args.crop, args.rotate)
     dest = Path(args.readings) if args.readings else FIXTURES / "rapidocr"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / f"{args.crop}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n",
                                            encoding="utf-8", newline="\n")
-    print(f"{args.crop}: {len(segs)} segments, {len(dropped)} dropped")
+    print(f"{args.crop}: {len(out['segments'])} segments, {len(out['dropped'])} dropped")
     return 0
 
 
-def render_crop(item, crop):
+def render_crop(item, png, reading):
     from PIL import Image
-    page = Image.open(FIGURES / f"{crop}.png").convert("L")
+    page = upright(Image.open(png), reading.get("rotate", 0)).convert("L")
     parts = []
     for x0, y0, x1, y1 in item["pieces"]:
         box = (max(0, x0 - CROP_PAD), max(0, y0 - CROP_PAD), min(page.width, x1 + CROP_PAD),
@@ -494,7 +574,7 @@ def cmd_crops(args):
             if args.all or it["crop"] not in judge["readings"]:
                 seen[it["crop"]] = it
     for cid, it in seen.items():
-        render_crop(it, crop).save(out / f"{cid}.png")
+        render_crop(it, FIGURES / f"{crop}.png", reading).save(out / f"{cid}.png")
     print(f"wrote {len(seen)} crops to {out}")
     return 0
 
@@ -640,6 +720,61 @@ def cmd_fixtures(args):
     return status
 
 
+SIDEWAYS = ("*TABLE 9.1  SIDEWAYS PLANT*\n\n| TYPE | REMARKS |\n|---|---|\n"
+            "| (100) | start element |\n| (200) | end element last step |\n")
+
+
+def cmd_sideways(args):
+    """The rotate option on a planted sideways table, TABLE 9.1 drawn here and printed turned a
+    quarter counter-clockwise, as TABLE 3.5 is. Read with --rotate 90 it must pass the word
+    check, read as it lies it must fail, and a judge crop of one word, turned the same way,
+    must read as that word. Needs the OCR wheels, not the scan."""
+    import contextlib
+    import io
+    import tempfile
+    from PIL import Image, ImageDraw, ImageFont
+    global FIGURES
+    font = ImageFont.load_default(size=44)
+    img = Image.new("L", (1500, 760), 255)
+    draw = ImageDraw.Draw(img)
+    draw.text((60, 40), "TABLE 9.1  SIDEWAYS PLANT", font=font, fill=0)
+    for k, (a, b) in enumerate((("TYPE", "REMARKS"), ("(100)", "start element"),
+                                ("(200)", "end element last step"))):
+        draw.line((40, 170 + 170 * k, 1460, 170 + 170 * k), fill=0, width=4)
+        draw.text((80, 220 + 170 * k), a, font=font, fill=0)
+        draw.text((520, 220 + 170 * k), b, font=font, fill=0)
+    status, figures = 0, FIGURES
+    with tempfile.TemporaryDirectory() as tmp:
+        png = Path(tmp) / "sideways.png"
+        img.rotate(90, expand=True).save(png)
+        for turn, want in ((90, 0), (0, 1)):
+            FIGURES = Path(tmp)  # `read` as run from the command line, on the planted crop
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cmd_read(parser().parse_args(["read", "sideways", "--rotate", str(turn),
+                                                  "--readings", tmp]))
+            finally:
+                FIGURES = figures
+            reading = json.loads((Path(tmp) / "sideways.json").read_text(encoding="utf-8"))
+            res = check_table(SIDEWAYS, "9.1", reading, {"settled": []})
+            size = [img.width, img.height] if turn % 180 else [img.height, img.width]  # upright
+            got = 1 if res["fails"] or reading["size"] != size else 0
+            print(f"read --rotate {turn}: {len(res['fails'])} FAIL "
+                  f"({'as it should' if got == want else 'WRONG'})")
+            status |= got != want
+        reading = read_png(png, "sideways", 90)
+        seg = next((s for s in reading["segments"] if s["text"] == "REMARKS"), None)
+        if seg is None:
+            print("no segment REMARKS in the upright reading")
+            return 1
+        render_crop({"pieces": [seg["box"]]}, png, reading).save(Path(tmp) / "judge.png")
+        got = [s["text"] for s in read_png(Path(tmp) / "judge.png", "judge")["segments"]]
+        print(f"judge crop of REMARKS reads {got}")
+        status |= got != ["REMARKS"]
+    print("sideways " + ("passed" if status == 0 else "FAILED"))
+    return status
+
+
 # ----------------------------------------------------------------------------
 # Self-test
 # ----------------------------------------------------------------------------
@@ -692,9 +827,6 @@ def self_check():
         ("columns", "columns", master, with_segs(lambda s: [x for x in s
                                                             if x["text"] not in ("0.10", "35.0", "7.5")]), empty),
         ("stray", "cell", master, with_segs(lambda s: s + [seg("0", 950, 800, 970, 830)]), empty),
-        ("no-numbers", "columns", sub("| 1 | 0.10 | -2.8 |", "| one | 0.10 | -2.8x |")
-         .replace("| 7.5 |", "| x |").replace("| 35.0 |", "| y |").replace("| 0.10 |", "| z |"),
-         with_segs(lambda s: [x for x in s if not NUMBERISH.fullmatch(x["text"])]), empty),
         ("no-table", "table", sub("TABLE 1.1", "TABLE 1.2"), reading, empty),
         ("no-reading", "reading", master, None, empty),
         ("ledger-invalid", "ledger", master, reading, {"settled": [{"table": "1.1"}]}),
@@ -724,13 +856,105 @@ def self_check():
         with contextlib.redirect_stdout(io.StringIO()):
             code = report("t", "1.1", res)
         must(code == want, f"case 'exit' exited {code}, not {want}")
+    try:
+        SKETCH_REGIONS["synthetic-words"] = [(100, 400, 400, 700)]
+        words_check(must, seg, empty)
+    finally:
+        SKETCH_REGIONS.pop("synthetic-words")
+    # rotate: --rotate N turns the crop N degrees clockwise, PIL's rotate(-N), never for 0.
+    class Img:
+        def rotate(self, angle, expand=False):
+            return ("rotated", angle, expand)
+    img = Img()
+    must(upright(img, 0) is img and upright(img, 90) == ("rotated", -90, True),
+         "case 'rotate' turned the crop the wrong way")
+    turns = []
+    for turn in ("90", "180", "270", "45"):
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.suppress(SystemExit):
+            turns.append(parser().parse_args(["read", "c", "--rotate", turn]).rotate)
+    must(turns == [90, 180, 270] and parser().parse_args(["read", "c"]).rotate == 0,
+         f"case 'rotate' took --rotate as {turns}")
 
 
-def main(argv):
+def words_check(must, seg, empty):
+    """SE-55: a table with no number column, checked by its words."""
+    master = ("*TABLE 2.1  SKETCH TABLE*\n\n"
+              "| TYPE | DOUBLE PROGRESSION | DOUBLE PROGRESSION | TYPE |\n|---|---|---|---|\n"
+              "| ![sketch](e.svg) | [START](x.json) ELEMENTS | (1) or (100) | (2) — [m](m.json) |\n"
+              "| 19 Eliminations in 3 Stages | | | element B1 |\n")
+    segs = [seg("60", 1000, 10, 1060, 50), seg("TABLE 2.1 SKETCH TABLE", 100, 50, 700, 100),
+            seg("TYPE", 100, 200, 220, 250), seg("DOUBLE PROGRESSION", 300, 200, 800, 250),
+            seg("TYPE", 900, 200, 1020, 250), seg("1", 200, 500, 215, 520),
+            seg("START", 450, 450, 600, 500), seg("ELEMENTS", 450, 510, 700, 560),
+            seg("(1) or (100)", 750, 450, 1000, 500), seg("(2)", 1050, 450, 1120, 500),
+            seg("19 Eliminations", 100, 800, 500, 850), seg("in 3 Stages", 100, 860, 450, 910),
+            seg("element B1", 1050, 800, 1350, 850), seg("_", 600, 940, 900, 950)]
+    reading = {"crop": "synthetic-words", "size": [1300, 1000], "segments": segs, "dropped": []}
+
+    def check(text=master, rd=reading, led=empty):
+        return check_table(text, "2.1", rd, led)
+
+    def edit(old, new, text=master):
+        must(text.count(old) == 1, f"bad word case text {old!r}")
+        return text.replace(old, new)
+
+    def reread(old, new, box=None):
+        out = [dict(s) for s in segs]
+        hit = [s for s in out if s["text"] == old]
+        must(len(hit) == 1, f"bad word case reading {old!r}")
+        hit[0].update(text=new, box=box or hit[0]["box"])
+        return {**reading, "segments": out}
+
+    def items(res):
+        return [(i["where"], i["master"], i["reading"]) for i in res["items"]
+                if i["part"] == "word"]
+    clean = check()
+    must(not clean["fails"], f"the clean word table failed: {clean['fails']}")
+    for case, text, rd in (
+            ("word-changed", edit("3 Stages", "3 Stagez"), reading),
+            ("word-dropped", edit("ELEMENTS |", "|"), reading),
+            ("word-added", edit("| element B1 |", "| element B1 retained |"), reading),
+            ("speck-outside", master, reread("1", "1", [150, 380, 165, 400])),
+            ("speck-on-edge", master, reread("1", "1", [390, 500, 410, 520]))):
+        found = check(text, rd)["fails"]
+        must("word" in {f["part"] for f in found}, f"case '{case}' was accepted")
+    # The judge: a misread word is offered as the master would print its segment, swapped for
+    # the missing word most like it, if at least PAIR_SHARE alike ("Bl" and "B1" are just
+    # that), and a speck as nothing, so a speck unlike every missing word takes none of them.
+    rd = {**reading, "segments": [seg("x", 600, 780, 615, 795)] + [dict(
+        s, text={"in 3 Stages": "in 3 Stagez", "19 Eliminations": "19 Elimination5",
+                 "element B1": "element Bl"}.get(s["text"], s["text"])) for s in segs]}
+    res = check(rd=rd)
+    must(items(res) == [("at (600, 780)", "", "x"),
+                        ("at (100, 800)", "19 Eliminations", "19 Elimination5"),
+                        ("at (1050, 800)", "element B1", "element Bl"),
+                        ("at (100, 860)", "in 3 Stages", "in 3 Stagez")],
+         f"case 'word-judge' offered {items(res)}")
+    pins = [{"table": "2.1", "part": "word", "where": w, "master": m, "reading": r,
+             "scan": "master", "by": "t", "evidence": "t", "reason": "t"} for w, m, r in items(res)]
+    must(not check(rd=rd, led={"settled": pins})["fails"], "case 'word-settled' did not settle")
+    for it in res["items"][1:]:
+        got, _ = verdict(it, {"readings": {it["crop"]: {"lines": [it["master"]]}}})
+        must(got == "master", f"case 'word-judge' read {it['master']!r} as {got}")
+    # A word the reading lacks, with no misread to answer for it, is its own item, by count.
+    res = check(edit("| element B1 |", "| element B1 retained retained |"))
+    must(items(res) == [("not read", "retained retained", "")] and not res["items"][-1]["pieces"],
+         f"case 'word-missing' gave {items(res)}")
+    # One extra word is one item, and a master word answers for one misread only.
+    one = edit("DOUBLE PROGRESSION | TYPE |", "DOUBLE PROGRESSION | |")
+    must(items(check(one)) == [("at (100, 200)", "", "TYPE")], "case 'word-count' failed")
+    rd = {**reading, "segments": [dict(s, text="TYPF") if s["text"] == "TYPE" else s
+                                  for s in segs]}
+    got = items(check(one, rd))
+    must(got == [("at (100, 200)", "TYPE", "TYPF"), ("at (900, 200)", "", "TYPF")],
+         f"case 'word-used' gave {got}")
+
+
+def parser():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--self-test", action="store_true")
     sp = ap.add_subparsers(dest="cmd")
-    for name in ("check", "crops", "settle", "judge-merge", "read", "fixtures"):
+    for name in ("check", "crops", "settle", "judge-merge", "read", "fixtures", "sideways"):
         p = sp.add_parser(name)
         if name == "check":
             p.add_argument("file", nargs="?")
@@ -744,13 +968,19 @@ def main(argv):
             p.add_argument("--model", required=True)
         if name == "read":
             p.add_argument("crop")
+            p.add_argument("--rotate", type=int, choices=TURNS, default=0,
+                           help="degrees clockwise that turn a sideways crop upright")
         if name != "read":
             p.add_argument("--table")
             p.add_argument("--crop")
         p.add_argument("--readings")
         p.add_argument("--ledger")
         p.add_argument("--judge")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv):
+    args = parser().parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     self_check()
     if args.self_test or not args.cmd:
@@ -761,7 +991,7 @@ def main(argv):
         return report(label, number, check_table(text, number, reading,
                                                  load_json(lpath, {"settled": []})), args.verbose)
     return {"crops": cmd_crops, "settle": cmd_settle, "judge-merge": cmd_judge_merge,
-            "read": cmd_read, "fixtures": cmd_fixtures}[args.cmd](args)
+            "read": cmd_read, "fixtures": cmd_fixtures, "sideways": cmd_sideways}[args.cmd](args)
 
 
 if __name__ == "__main__":
