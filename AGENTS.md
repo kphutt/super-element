@@ -147,7 +147,12 @@ The three backlog files are written only by the maintainer's backlog-sync PRs, t
 `chore(backlog):`. A feature or contributor PR never edits them, whatever its title.
 
 Every PR body ends with a `Closes:` line naming the row it finishes, such as `Closes: SE-12`, or
-`Closes: none`. The squash commit body on `main` must keep that line.
+`Closes: none, <reason>`, such as `Closes: none, a dependency bump that finishes no row`. The merge
+gate refuses a bare `Closes: none`. The squash commit body on `main` must keep that line.
+
+A Dependabot PR's body has no `Closes:` line, and Dependabot rewrites what is pushed to its branch.
+Carry each update on our own `deps/<package>-<version>` branch and PR, with the line in place before
+the first review, then close the Dependabot PR with a pointer to ours.
 
 Our PRs are the ones authored by a maintainer named here: @kphutt. Outside PRs never edit a row
 and stay off the board while open.
@@ -175,7 +180,7 @@ The backlog step, run after merges as its own small PR, one sync PR open at a ti
    from every Rows cell.
 6. Run `python scripts/check_backlog.py super-element SE`; it must print `clean`. Then scan the
    three files for local paths, personal data, tracker links and unfixed security issues.
-7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with `Closes: none`.
+7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with `Closes: none, a backlog sync that finishes no row`.
    If it adds, changes, reorders or finishes a feature, its body starts with a "Features for
    review" list: each feature, what changed and why. The body also says that
    `scripts/check_backlog.py` matches the backlogs kit's copy at kit commit `<sha>`, and that a
