@@ -30,8 +30,11 @@ Checks that read nothing, on the master alone:
             (2.30b) after (2.30a). A gap counts only where the file holds every page between
             the two equations. A tag in another chapter's numbering, or a tag seen before, is
             a restatement: it must print the same tokens as its first appearance, in this
-            file or in the chapter file that defines it (`restated`); one no file defines fails
-  reference every "Eq. (n)" or "Eqs. (a) and (b)" in the prose names a tag the master has
+            file or in the chapter file that defines it (`restated`), except a piece that a
+            `kept` entry for that page and tag pins, one pin per occurrence; one no file
+            defines fails
+  reference every "Eq. (n)" or "Eqs. (a) and (b)" in the prose names a tag the master has,
+            or a group of lettered tags (na), (nb) when no unlettered (n) exists
 And one that reads the scan without a vision model:
   ocr-tag   RapidOCR's reading of each page has the same equation numbers at the right margin,
             in the same order, as the master's \\tag{}s on that page
@@ -532,7 +535,7 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
                         # `kept` entry for this page and tag pins exactly that piece as printed.
                         # Each pin excuses one window on its page and tag, so two identical
                         # differences need two pins, in one restatement or across several.
-                        kept_here = pins_left.setdefault((label, tags[0]), [  # guard: pins-per-page
+                        kept_here = pins_left.setdefault((label, tags[0]), [  # guard: restated-kept-twice
                             render(eq_tokens(e["master"])[0]) for e in ledger["kept"]
                             if e["page"] == label and e["tag"] == tags[0]])
                         for here, there in diff_windows(toks, t0):
