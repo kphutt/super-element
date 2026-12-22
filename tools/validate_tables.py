@@ -35,8 +35,8 @@ The reading. RapidOCR on the committed crop, each text segment with its box, com
   header   every segment above the first row and below the caption, given to each column it
            overlaps; per column, its characters top to bottom must equal the master's header
            cell with whitespace and the _ of ε_F removed (`header`)
-  caption  the lines from the one starting "TABLE" to the first gap of 1.5 lines, compared by
-           the characters they print with the master's caption (`caption`)
+  caption  the lines from the one starting "TABLE" (or "Table") to the first gap of 1.5
+           lines, compared by the characters they print with the master's caption (`caption`)
   labels   the parenthesised labels in the first column, one per row group (`label`)
 
 A table with no number column (sketches and type labels, Chapter III) is checked by its words
