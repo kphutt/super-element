@@ -374,6 +374,12 @@ def card(n, i, name, e, spot, pngs):
             f'<p>Agent: {esc(e["evidence"])}</p></details></section>\n')
 
 
+def sheet_id(data):
+    """Names one page by all it was made from, so a file that lost or changed any of it shows."""
+    held = [data[k] for k in ("seed", "drawn_from", "ledgers", "entries")]
+    return hashlib.sha256(json.dumps(held).encode()).hexdigest()[:12]
+
+
 def build(entries, spots, cut, seed=None, of=None):
     """The page for entries [(id, ledger name, entry)]. spots: {ledger name: located()};
     cut: a function from a spot to its PNGs. Raises SheetError on a missing entry or picture."""
@@ -387,9 +393,9 @@ def build(entries, spots, cut, seed=None, of=None):
             raise SheetError(f"{where_of(name, e)}: no picture of the scan")
         cards.append(card(n, i, name, e, spot, pngs))
     ids = [i for i, *_ in entries]
-    sheet = hashlib.sha256(json.dumps([seed, ids]).encode()).hexdigest()[:12]
-    data = {"sheet": sheet, "seed": seed, "drawn_from": of,
+    data = {"seed": seed, "drawn_from": of,
             "ledgers": sorted({name for _, name, _ in entries}), "entries": ids}
+    data["sheet"] = sheet_id(data)
     drawn = (f"A sample of {len(ids)} from {of}, seed {seed}." if seed is not None
              else f"All {len(ids)}.")
     blob = json.dumps(data).replace("<", "\\u003c")
@@ -750,9 +756,10 @@ def self_check():
             must(code == 1 and "leave them out" in said, f"--score refuses {extra[0]}: {said}")
         one = data["entries"][0]
         for bad in ("", "[]", *(json.dumps({**data, **x}) for x in (
-                {"entries": []}, {"entries": [one, one]}, {"ledgers": []}, {"answers": []},
-                {"drawn_from": 1})), *(json.dumps({k: v for k, v in data.items() if k != key})
-                                       for key in ("entries", "answers", "ledgers", "seed"))):
+                {"entries": []}, {"entries": [one]}, {"entries": [one, one]}, {"ledgers": []},
+                {"answers": []}, {"answers": {one: None}}, {"drawn_from": 9}, {"seed": 9})),
+                    *(json.dumps({k: v for k, v in data.items() if k != key})
+                      for key in ("sheet", "entries", "answers", "ledgers", "seed"))):
             val.write(Path(tmp) / "answers.json", bad)
             code, said = command("--score", Path(tmp) / "answers.json")
             must(code == 1 and "not a whole answers file" in said, f"a damaged file: {bad}, {said}")
@@ -809,10 +816,9 @@ def saved(path):
     """A saved answers file, whole: a cut or damaged one must not count as a clean sheet."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        whole = (isinstance(data["answers"], dict) and data["ledgers"] and data["entries"]
-                 and len(set(data["entries"])) == len(data["entries"]) <= data["drawn_from"]
-                 and "seed" in data)
-    except (OSError, ValueError, KeyError, TypeError):  # guard: score-unreadable
+        whole = (data["sheet"] == sheet_id(data)
+                 and all(isinstance(a, dict) for a in data["answers"].values()))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):  # guard: score-unreadable
         whole = False
     if not whole:  # guard: score-damaged
         raise SheetError(f"{path} is missing, or is not a whole answers file")
