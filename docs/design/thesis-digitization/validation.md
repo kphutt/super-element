@@ -654,7 +654,10 @@ misread only; a spanning heading over sub-headings prints its words once. SE-44 
 TABLE 4.2's shape, a mode number printed once per group of three rows with a sketch key to
 the right, which must pass, also with a mode number typed a little above its row; a stray
 mode number above the first row, which must fail as a cell and not crash; `--cuts` strips,
-boxes and parsing; and a continued part found apart from the first. Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id. SE-58: `crops`, `settle` and `judge-merge` act on a
+boxes and parsing; and a continued part found apart from the first. Chapter V adds three
+shapes, each passing as printed and failing with planted errors: labels that print as numbers
+(`number-labels`), header digits that bridge two columns (`header-digits`) and columns printed
+on alternate half-lines (`half-lines`). Last, `--rotate` turns a crop clockwise and takes only 0, 90, 180 or 270, and a judge crop cut from a turned reading gets its own id, while an unturned one keeps its old id. SE-58: `crops`, `settle` and `judge-merge` act on a
 chapter file and paths outside the repo (a planted wrong cell writes its crop and its ledger
 entry; `judge-merge --judge` outside the repo exits 0), and `validate_equations.py merge`
 prints an outside path the same way.
