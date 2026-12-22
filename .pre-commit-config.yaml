@@ -74,8 +74,8 @@ repos:
   #                          the real chapter list and page map agree, and that each LEGACY file
   #                          still matches its pin. The full `python tools/validate.py` needs the
   #                          scan, so it is not a hook: every chapter PR runs it (AGENTS.md).
-  #   review_sheet.py        what validate.py reads, except that its ledgers, cards and answers
-  #                          are synthetic.
+  #   review_sheet.py        itself, the scripts validate.py loads, and tools/measure.py (as text);
+  #                          its chapters, page map, ledgers, cards and answers are synthetic.
   #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
   #                          makes no network call and reads no other file).
   #
