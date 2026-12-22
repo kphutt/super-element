@@ -321,7 +321,7 @@ def structure(reading, master):
                 head_cols.setdefault(k, []).append(s)
     # Labels: parenthesised text left of the number columns, below the header.
     labels, cur = [], None
-    if numbers_left:  # one label a row, beside its row (`10` and a raised `5` read apart), with
+    if numbers_left and printed:  # one label a row, beside it (`10`, a raised `5` apart), with
         # every segment the header and the number columns leave out, however high the first row's
         # exponent stands or far right a label reaches
         labels = [[] for _ in printed]
@@ -1173,6 +1173,11 @@ def shapes_check(must, seg, empty):
     got = fails(master, head + nums + labels + [seg("4", 530, 565, 550, 585)])
     must(got == [("cell", "after row 1, column 2", "", "4")],
          f"case 'number-labels': a speck between rows gave {got}")
+    # A reading with no row at all fails on its rows, also with a label at the crop's bottom edge.
+    one = table(["k", "A"], [["10^7", "1.1"], ["2 (3)", "1.2"]])
+    got = fails(one, head[:3] + [seg("1.1", 500, 500, 580, 550), seg("1.2", 500, 600, 580, 650),
+                                 seg("10", 120, 500, 180, 550), seg("2", 120, 950, 150, 1000)])
+    must([g[0] for g in got][:1] == ["rows"], f"case 'number-labels': no printed row gave {got}")
     # One label for several rows (TABLE 4.6's `2x(102)`), or words, keep the element-label rule.
     must(number_labels([["1", "5"], ["2", "5"]], [1]) and not number_labels(
         [["2x(1)", "5"], ["2x(1)", "6"]], [1]) and not number_labels(
