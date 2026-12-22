@@ -375,6 +375,17 @@
    "reason": "checked by eye on the 300 DPI crop: the scan prints the master"
   },
   {
+   "table": "5.2",
+   "part": "label",
+   "where": "group 1",
+   "master": "1(1)∗",
+   "reading": "1(1)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "figures/table-5-2.png: '1  (1)*', the raised asterisk touching the rule on its right; it points to the note under the table",
+   "reason": "checked by eye on the 300 DPI crop: the scan prints the master"
+  },
+  {
    "table": "5.3",
    "part": "caption",
    "where": "at 'UETO'",

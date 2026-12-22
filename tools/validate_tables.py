@@ -530,7 +530,9 @@ def check_table(text, number, reading, ledger):
     for k in range(max(len(groups), len(got))):
         m = groups[k] if k < len(groups) else ""
         r, pieces = got[k] if k < len(got) else ("", [])
-        add("label", f"group {k + 1}", glyphs(m), glyphs(r), pieces)  # guard: label
+        # glyphs() drops a *, which marks emphasis in Markdown; in a label it is a footnote mark.
+        m, r = (glyphs(t.replace("*", "∗")) for t in (m, r))  # guard: label-mark
+        add("label", f"group {k + 1}", m, r, pieces)  # guard: label
     return settle(number, reading, ledger, items, fails, notes)
 
 
@@ -1149,6 +1151,15 @@ def shapes_check(must, seg, empty):
     must(got == [("label", "group 3", "106", "105")], f"case 'number-labels': 10^6 gave {got}")
     got = fails(master, head + nums + labels[:2] + labels[4:])
     must(got == [("label", "group 2", "2(3)", "")], f"case 'number-labels': a lost one gave {got}")
+    star = labels[:3] + [seg("(3)*", 170, 600, 245, 650)] + labels[4:]
+    got = fails(master.replace("2 (3)", "2 (3)*"), head + nums + star)
+    must(not got, f"case 'number-labels': a footnote mark gave {got}")
+    got = fails(master, head + nums + star)
+    must(got == [("label", "group 2", "2(3)", "2(3)∗")],
+         f"case 'number-labels': a footnote mark the master lost gave {got}")
+    got = fails(master.replace("2 (3)", "2 (3)*"), head + nums + labels)
+    must(got == [("label", "group 2", "2(3)∗", "2(3)")],
+         f"case 'number-labels': a footnote mark the reading lost gave {got}")
     # The first exponent still counts when its middle stands above the row, down to its last pixel.
     for y in (480, 465):
         high = [seg("7", 185, y, 205, y + 35)] + labels[1:]

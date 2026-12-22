@@ -276,7 +276,7 @@ In the following investigation of seismic behaviour, based on the preceding math
 
 $^1$g = gravitational constant
 
-$^2$Acceleration response according to NBCC-1977 for 5 per cent damping may be expressed as $S_a$ = 0.433 T$^{-1}$, where $S_a \leq$ 1.0 when normalized to peak response.
+$^2$Acceleration response according to NBCC-1977 for 5 per cent damping may be expressed as $S_a$ = 0.433 $T^{-1}$, where $S_a \leq$ 1.0 when normalized to peak response.
 
 <!-- page 136 -->
 
@@ -396,7 +396,7 @@ The preceding results show the transition from rigidly coupled shear walls to in
 
 a noticeable loss in stiffness of the structure as a whole does not occur unless vertical connector shear stiffness $k_v$ decreases below values between $10^6$ and $10^5$ kips/ft (14.6 x $10^6$ and 14.6 x $10^5$ kN/m).
 
-This was observed also by Lewicki and Pauw [48] for continuous joints between concrete panels, where a decrease in stiffness from fully rigid to approximately 25 kips/in.$^3$ (1821.0 kN/cm$^3$), (corresponding to lumped connector stiffness $k_v$ = 2.82 x $10^5$ kips/ft (41.2 x $10^5$ kN/m)) produced a decrease in rigidity of the total structure of about 5 per cent. Further decrease in connector shear stiffness, however, results in a significant loss in structural rigidity, as evident in Figs. 5.6, 5.7 and 5.8.
+This was observed also by Lewicki and Pauw [48] for continuous joints between concrete panels, where a decrease in stiffness from fully rigid to approximately 25 $\text{kips/in.}^3$ (1821.0 kN/cm$^3$), (corresponding to lumped connector stiffness $k_v$ = 2.82 x $10^5$ kips/ft (41.2 x $10^5$ kN/m)) produced a decrease in rigidity of the total structure of about 5 per cent. Further decrease in connector shear stiffness, however, results in a significant loss in structural rigidity, as evident in Figs. 5.6, 5.7 and 5.8.
 
 The 12-storey building of this study falls into the short period range, which means an increase in period of vibration - caused by softening of connector stiffness - leads to substantially reduced force attraction, in terms of base shear and overturning moment (Fig. 5.7). A designer can take advantage of this fact by using soft connectors if large deflections, particularly in the joints, can be accommodated. For severe earthquakes the structural damage can then deliberately be attracted to the vertical joints, allowing the panels themselves to remain elastic.
 
