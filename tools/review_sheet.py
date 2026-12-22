@@ -715,6 +715,8 @@ def self_check():
                            (("--score", Path(tmp) / "none.json", "--all"), "only one of them"),
                            (("--score", Path(tmp) / "none.json", folder / "01-one.json"),
                             "only one of them"),
+                           (("--score", Path(tmp) / "none.json"), "leave them out"),
+                           (("--all", "--seed", 5), "give --sample too"),
                            (("--all", "--sample", 0), "--sample takes a number above 0")):
             code, said = command(*argv, "--out", page_file)
             must(code == 1 and "ERROR " in said and want in said and not page_file.exists(),
@@ -722,6 +724,7 @@ def self_check():
         for argv, count, seed, stem in (
                 (("--all",), 2, None, "all"),
                 (("--all", "--sample", 1, "--seed", 5), 1, 5, "all-sample1-seed5"),
+                (("--all", "--sample", 2), 2, 1, "all-sample2-seed1"),
                 ((folder / "01-one.json", folder / "02-none.json"), 2, None, "01-one+02-none")):
             code, said = command(*argv, "--out", page_file)
             data = json.loads(re.search(r'(?s)id="sheet">(.*?)</script>',
@@ -731,10 +734,10 @@ def self_check():
                  and data["seed"] == seed and (seed is None or data["entries"] == [
                      i for i, *_ in chosen({"01-one.json": {"settled": two}}, count, seed)]),
                  f"{argv} writes its page: {code}, {said}")
-            must(out_file(parser().parse_args([str(a) for a in argv]),
-                          ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
+            args = parser().parse_args([str(a) for a in argv])
+            args.seed = args.seed or 1
+            must(out_file(args, ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
                  f"{argv} names its page {stem}.html")
-        must(parser().parse_args(["--all"]).seed == 1, "the default seed is 1")
         data["answers"] = {i: {"answer": "right"} for i in data["entries"]}
         val.write(Path(tmp) / "answers.json", json.dumps(data))
         code, said = command("--score", Path(tmp) / "answers.json")
@@ -742,6 +745,19 @@ def self_check():
         del data["answers"][data["entries"][0]]
         val.write(Path(tmp) / "answers.json", json.dumps(data))
         must(command("--score", Path(tmp) / "answers.json")[0] == 1, "a lost answer exits 1")
+        for extra in (("--sample", 1), ("--seed", 1), ("--out", page_file)):
+            code, said = command("--score", Path(tmp) / "answers.json", *extra)
+            must(code == 1 and "leave them out" in said, f"--score refuses {extra[0]}: {said}")
+        one = data["entries"][0]
+        for bad in ("", "[]", *(json.dumps({**data, **x}) for x in (
+                {"entries": []}, {"entries": [one, one]}, {"ledgers": []}, {"answers": []},
+                {"drawn_from": 1})), *(json.dumps({k: v for k, v in data.items() if k != key})
+                                       for key in ("entries", "answers", "ledgers", "seed"))):
+            val.write(Path(tmp) / "answers.json", bad)
+            code, said = command("--score", Path(tmp) / "answers.json")
+            must(code == 1 and "not a whole answers file" in said, f"a damaged file: {bad}, {said}")
+        code, said = command("--score", Path(tmp) / "none.json")
+        must(code == 1 and "none.json is missing" in said, f"no answers file: {said}")
 
     # Counting.
     data = {**blob, "answers": {i: {"answer": "right"} for i in ids}}
@@ -775,7 +791,7 @@ def parser():
     ap.add_argument("ledger", nargs="*", help="ledger files under thesis/ledger/")
     ap.add_argument("--all", action="store_true", help="every ledger under thesis/ledger/")
     ap.add_argument("--sample", type=int, metavar="N", help="draw N of the entries")
-    ap.add_argument("--seed", type=int, default=1, help="which sample to draw (default 1)")
+    ap.add_argument("--seed", type=int, help="which sample to draw, with --sample (default 1)")
     ap.add_argument("--out", help="the HTML file to write (default under review/)")
     ap.add_argument("--score", metavar="ANSWERS", help="count a saved answers file")
     ap.add_argument("--self-test", action="store_true")
@@ -789,14 +805,33 @@ def out_file(args, names):
     return OUT / f"{stem}{drawn}.html"
 
 
+def saved(path):
+    """A saved answers file, whole: a cut or damaged one must not count as a clean sheet."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        whole = (isinstance(data["answers"], dict) and data["ledgers"] and data["entries"]
+                 and len(set(data["entries"])) == len(data["entries"]) <= data["drawn_from"]
+                 and "seed" in data)
+    except (OSError, ValueError, KeyError, TypeError):  # guard: score-unreadable
+        whole = False
+    if not whole:  # guard: score-damaged
+        raise SheetError(f"{path} is missing, or is not a whole answers file")
+    return data
+
+
 def run(args, tree, locate=located, cutter=pictures):
     """Write the page, or count a saved answers file: the exit code."""
     folder = tree.thesis / "ledger"
     try:
         if (args.score is not None) + args.all + bool(args.ledger) > 1:  # guard: one-source
             raise SheetError("give ledgers, --all or --score, only one of them")
-        if args.score:
-            data = json.loads(Path(args.score).read_text(encoding="utf-8"))
+        if args.score is not None and (args.sample, args.seed, args.out) != (None,) * 3:
+            raise SheetError("--sample, --seed and --out make a page: leave them out of --score")
+        if args.seed is not None and args.sample is None:  # guard: seed-alone
+            raise SheetError("--seed picks a sample: give --sample too")
+        args.seed = 1 if args.seed is None else args.seed
+        if args.score is not None:
+            data = saved(args.score)
             names = data["ledgers"]
         elif args.all:
             names = [p.name for p in sorted(folder.glob("*.json"))]
@@ -810,7 +845,7 @@ def run(args, tree, locate=located, cutter=pictures):
             if not (folder / n).exists():
                 raise SheetError(f"no ledger thesis/ledger/{n}")
         ledgers = {n: json.loads((folder / n).read_text(encoding="utf-8")) for n in names}
-        if args.score:
+        if args.score is not None:
             lines, status = score(data, ledgers)
             print("\n".join(lines))
             return status
