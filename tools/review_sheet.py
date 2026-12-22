@@ -285,20 +285,39 @@ def unplaced(spot):
     return "table" in spot and bool((spot["printed"] or "").strip()) and not spot["boxes"]
 
 
+# What the transcription or its check writes differently from the page, by kind of entry. A
+# reader told nothing about it would mark a right entry wrong.
+WRITTEN = {
+    "prose": ("A word split at a line end is joined, maths is written in LaTeX ($k_v$ is a k with "
+              "a small v below the line, $10^4$ is 10 with a raised 4), and # | and <!-- --> mark "
+              "headings, tables and pages: none of these is an error."),
+    "equation": ("It is written in LaTeX: k_v is a k with a small v below the line, 10^4 is 10 "
+                 "with a raised 4, and an equation's number is its \\tag. A symbol cut off by the "
+                 "box's edge is not an error if the wider picture has it."),
+    "table": ("Its spaces and a line-end hyphen may be left out, it may start or stop inside a "
+              "word, and a heading over several columns is repeated in each: none of these is an "
+              "error."),
+}
+
+
 def question(e, spot):
-    """What the card asks. An empty transcription needs its own question for each kind of entry:
-    the other reading found something there that the check could match to nothing."""
+    """What the card asks. Each kind of entry needs its own words: the reader sees a picture and
+    a transcription in the check's own form, and an empty one means that the other reading found
+    something there that the check could match to nothing."""
+    printed = (spot["printed"] or "").strip()
+    if e.get("kind") == "ocr-tag":
+        return (f"Which displayed equations on this page have a number? The transcription has "
+                f"{printed or 'none'}, and the other reading has {e['reading'] or 'none'}. Is the "
+                "transcription right? A number inside a sentence, such as one after Eq. or "
+                "Section, is not an equation's own.")
     if unplaced(spot):
         return ("At the place the note names, does the scan print the highlighted text, and does "
-                "the table above have it there? Several words may come from different places, "
-                "and a label is shown without its spaces: neither is an error.")
-    if (spot["printed"] or "").strip():
-        return "Does the scan print the highlighted text?"
-    if e.get("kind") == "ocr-tag":
-        return (f"The other reading took {e['reading']} for the number of a displayed equation, "
-                "and the transcription has no such number. Does this page print it as one? If "
-                "not, answer Right.")
-    if "table" in spot:
+                "the table above have it there? Several words may come from different places. "
+                + WRITTEN["table"])
+    kind = "table" if "table" in spot else "equation" if e.get("kind") else "prose"
+    if printed:
+        return "Does the scan print the highlighted text? " + WRITTEN[kind]
+    if kind == "table":
         return ("Is anything printed in the box that the table above is missing? If not, answer "
                 "Right. A heading or label that the table has anywhere is not missing.")
     return ("Is anything printed in the box that the transcription is missing? If not, answer "
@@ -468,8 +487,9 @@ def self_check():
     must(blob["entries"] == ids and blob["seed"] == 1 and blob["drawn_from"] == 40,
          "the answers file names the entries, the seed and the ledger's size")
     empty, full = (card(1, "ab", "01-one.json", entry(1), spot(printed=x), [b"p"])
-                   for x in ("", "a"))
-    must("(nothing here)" in empty and "is missing?" in empty and "highlighted text?" not in empty,
+                   for x in (" ", "a"))
+    must("(nothing here)" in empty and "transcription is missing?" in empty
+         and "highlighted text?" not in empty,
          "an empty reading asks whether something printed was left out")
     must("highlighted text?" in full and "is missing?" not in full,
          "a reading with text asks whether the scan prints it")
@@ -489,10 +509,21 @@ def self_check():
     must(not any(unplaced(spot(**s)) for s in (
         {"boxes": []}, {"table": "7"}, {"table": "7", "printed": " ", "boxes": []},
         {"table": "7", "printed": None, "boxes": []})), "only that kind of entry is unplaced")
-    empty = card(1, "ab", "01-one.equations.json", {**entry(1), "kind": "ocr-tag"},
+    for x, has in (("(2.1)", "(2.1)"), ("", "none"), (None, "none")):
+        for reading in ("(2.2)", ""):
+            ask = question({"kind": "ocr-tag", "reading": reading}, spot(printed=x, boxes=[]))
+            must(f"transcription has {has}, and the other reading has {reading or 'none'}." in ask
+                 and "highlighted" not in ask and "in the box" not in ask,
+                 f"an equation-number entry names both readings' numbers: {ask}")
+    shown = card(1, "ab", "01-one.equations.json", {**entry(1), "kind": "ocr-tag"},
                  spot(printed="", boxes=[]), [b"p"])
-    must("took r&lt;b&gt; for the number" in empty and "in the box" not in empty,
-         "an equation-number entry asks about the number, not a box")
+    must("other reading has r&lt;b&gt;." in shown, "the question is on the card, escaped")
+    # Each kind says what its transcription writes differently from the page.
+    for e, s, kind in (({}, {}, "prose"), ({"kind": "inline"}, {}, "equation"),
+                       ({"part": "header"}, {"table": "7"}, "table"),
+                       ({"part": "label"}, {"table": "7", "boxes": []}, "table")):
+        ask = question({**entry(1), **e}, spot(**s))
+        must([k for k, v in WRITTEN.items() if v in ask] == [kind], f"{kind} entry asks: {ask}")
     # One formula printed more than once on a page: each place gets its own entry.
     twins = [{**entry(1), "evidence": x, "reason": x}
              for x in ("crop aa", "crop bb", "seen", "also seen")]
