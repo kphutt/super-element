@@ -22,6 +22,7 @@ that matches no disagreement, or whose picture cannot be cut, stops the run (exi
 """
 import argparse
 import base64
+import contextlib
 import hashlib
 import html
 import importlib.util
@@ -621,9 +622,13 @@ def self_check():
         val.write(tree.thesis / "ledger" / "01-one.equations.json", json.dumps({"settled": pair}))
         items = [{"settled": pair[1], "crop": x, "pdf_index": 0, "box": [n], "tex": "k"}
                  for n, x in enumerate(("aa", "bb"))]
+        note = ["stale ledger entry p. 1: matches no disagreement"]
         real, ve.check_text = ve.check_text, lambda *a: {"notes": [], "items": items}
         try:
             got = located(tree, "01-one.equations.json")
+            ve.check_text = lambda *a: {"notes": note, "items": items}
+            must(refuses(lambda: located(tree, "01-one.equations.json"), "stale"),
+                 "a stale equation entry stops the run")
         finally:
             ve.check_text = real
         must([got[json.dumps(e, sort_keys=True)]["boxes"] for e in pair] == [[[0]], [[1]]],
@@ -638,6 +643,9 @@ def self_check():
             "notes": [], "items": [{"settled": e, "pieces": [[1]], "master": ""}]}
         try:
             got = located(tree, "01-one.tables.json")[json.dumps(e, sort_keys=True)]
+            vt.check_table = lambda *a: {"notes": note, "items": []}
+            must(refuses(lambda: located(tree, "01-one.tables.json"), "stale"),
+                 "a stale table entry stops the run")
         finally:
             vt.check_table = real
         must(got["table"] == "TABLE 1.1  X\nNode | F\n7 | 8.5" and got["boxes"] == [[1]]
@@ -646,6 +654,52 @@ def self_check():
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
              "an unknown ledger kind stops the run")
+
+        # The command itself, from the arguments to the saved page and the count.
+        val.write(md, "<!-- page idx 2 -->\n<!-- page 1 -->\n<!-- page 2 -->\n")
+        folder, page_file = tree.thesis / "ledger", Path(tmp) / "new" / "sheet.html"
+        for p in folder.glob("*.json"):
+            p.unlink()
+        two = [entry(1), entry(2)]
+        val.write(folder / "01-one.json", json.dumps({"settled": two}))
+        val.write(folder / "02-none.json", json.dumps({"settled": []}))
+        val.write(Path(tmp) / "01-one.json", json.dumps({"settled": two}))
+
+        def command(*argv):
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                code = run(parser().parse_args([str(a) for a in argv]), tree,
+                           lambda tree, name: {json.dumps(x, sort_keys=True): spot() for x in two},
+                           lambda tree: lambda s: [b"png"])
+            return code, said.getvalue()
+        for argv, want in (((Path(tmp) / "01-one.json",), "is not in thesis/ledger/"),
+                           ((folder / "09-none.json",), "no ledger thesis/ledger/09-none.json"),
+                           ((folder / "02-none.json",), "no agent-settled entries in 02-none.json"),
+                           ((), "name a ledger, or use --all"),
+                           (("--all", "--sample", 0), "--sample takes a number above 0")):
+            code, said = command(*argv, "--out", page_file)
+            must(code == 1 and "ERROR " in said and want in said and not page_file.exists(),
+                 f"{argv} stops the run and writes nothing: {code}, {said}")
+        for argv, count, seed, stem in (
+                (("--all",), 2, None, "all"),
+                (("--all", "--sample", 1, "--seed", 5), 1, 5, "all-sample1-seed5"),
+                ((folder / "01-one.json", folder / "02-none.json"), 2, None, "01-one+02-none")):
+            code, said = command(*argv, "--out", page_file)
+            data = json.loads(re.search(r'(?s)id="sheet">(.*?)</script>',
+                                        page_file.read_text(encoding="utf-8")).group(1))
+            must(code == 0 and f"wrote {count} readings to {page_file}" in said
+                 and len(data["entries"]) == count and data["drawn_from"] == 2
+                 and data["seed"] == seed, f"{argv} writes its page: {code}, {said}")
+            must(out_file(parser().parse_args([str(a) for a in argv]),
+                          ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
+                 f"{argv} names its page {stem}.html")
+        data["answers"] = {i: {"answer": "right"} for i in data["entries"]}
+        val.write(Path(tmp) / "answers.json", json.dumps(data))
+        code, said = command("--score", Path(tmp) / "answers.json")
+        must(code == 0 and "2 right, 0 wrong, 0 unsure, of 2" in said, f"saved answers: {said}")
+        del data["answers"][data["entries"][0]]
+        val.write(Path(tmp) / "answers.json", json.dumps(data))
+        must(command("--score", Path(tmp) / "answers.json")[0] == 1, "a lost answer exits 1")
 
     # Counting.
     data = {**blob, "answers": {i: {"answer": "right"} for i in ids}}
@@ -671,7 +725,7 @@ def self_check():
          "an answer for a changed entry fails the count")
 
 
-def main(argv):
+def parser():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ledger", nargs="*", help="ledger files under thesis/ledger/")
@@ -681,27 +735,31 @@ def main(argv):
     ap.add_argument("--out", help="the HTML file to write (default under review/)")
     ap.add_argument("--score", metavar="ANSWERS", help="count a saved answers file")
     ap.add_argument("--self-test", action="store_true")
-    args = ap.parse_args(argv)
-    sys.stdout.reconfigure(encoding="utf-8")
-    self_check()
-    if args.self_test:
-        print("self-test passed")
-        return 0
-    tree = val.Tree(ROOT)
+    return ap
+
+
+def out_file(args, names):
+    """The page's file when --out does not give one."""
+    stem = "all" if args.all else "+".join(Path(n).stem for n in names)
+    drawn = f"-sample{args.sample}-seed{args.seed}" if args.sample else ""
+    return OUT / f"{stem}{drawn}.html"
+
+
+def run(args, tree, locate=located, cutter=pictures):
+    """Write the page, or count a saved answers file: the exit code."""
     folder = tree.thesis / "ledger"
-    if args.score:
-        data = json.loads(Path(args.score).read_text(encoding="utf-8"))
-        names = data["ledgers"]
-    else:
-        names = [p.name for p in sorted(folder.glob("*.json"))] if args.all else \
-            None
-    if names is None and not args.ledger:
-        ap.error("name a ledger, or use --all")
-    if args.sample is not None and args.sample < 1:
-        ap.error("--sample takes a number above 0")
     try:
-        if names is None:
+        if args.score:
+            data = json.loads(Path(args.score).read_text(encoding="utf-8"))
+            names = data["ledgers"]
+        elif args.all:
+            names = [p.name for p in sorted(folder.glob("*.json"))]
+        else:
             names = named(folder, args.ledger)
+        if not names:  # guard: no-ledger
+            raise SheetError("name a ledger, or use --all")
+        if args.sample is not None and args.sample < 1:  # guard: sample
+            raise SheetError("--sample takes a number above 0")
         for n in names:
             if not (folder / n).exists():
                 raise SheetError(f"no ledger thesis/ledger/{n}")
@@ -713,19 +771,27 @@ def main(argv):
         entries = chosen(ledgers, args.sample, args.seed)
         if not entries:
             raise SheetError("no agent-settled entries in " + ", ".join(names))
-        spots = {n: located(tree, n) for n in {name: None for _, name, _ in entries}}
+        spots = {n: locate(tree, n) for n in {name: None for _, name, _ in entries}}
         seed = args.seed if args.sample else None
-        page = build(entries, spots, pictures(tree), seed, len(chosen(ledgers)))
+        page = build(entries, spots, cutter(tree), seed, len(chosen(ledgers)))
     except SheetError as err:
         print(f"ERROR {err}")
         return 1
-    stem = "all" if args.all else "+".join(Path(n).stem for n in names)
-    out = Path(args.out) if args.out else \
-        OUT / (stem + (f"-sample{args.sample}-seed{args.seed}" if seed is not None else "") + ".html")
+    out = Path(args.out) if args.out else out_file(args, names)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8", newline="\n")
     print(f"wrote {len(entries)} readings to {out}")
     return 0
+
+
+def main(argv):
+    args = parser().parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")
+    self_check()
+    if args.self_test:
+        print("self-test passed")
+        return 0
+    return run(args, val.Tree(ROOT))
 
 
 if __name__ == "__main__":
