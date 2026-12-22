@@ -306,9 +306,10 @@ def structure(reading, master):
     # compares; a row that reaches into the body stays, so a mark there is still a stray.
     grid_rows = [r for r in grid_rows
                  if not numbered or max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
-    # Header: everything between the caption and the first printed row.
+    # Header: everything between the caption and the first printed row, with a segment that
+    # starts above the body's top and reaches into the row, which the body leaves out.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
-            and s["box"][3] < body_top]
+            and (s["box"][3] < body_top or s["box"][1] <= top)]  # guard: straddle
     label_left = col_ranges[0][0]
     head_cols = {}
     for s in head:
@@ -320,10 +321,11 @@ def structure(reading, master):
                 head_cols.setdefault(k, []).append(s)
     # Labels: parenthesised text left of the number columns, below the header.
     labels, cur = [], None
-    if numbers_left:  # one label a row, beside its row (`10` and a raised `5` read apart)
+    if numbers_left:  # one label a row, beside its row (`10` and a raised `5` read apart), with
+        # every segment the header leaves out, however high the first row's exponent stands
         labels = [[] for _ in printed]
         for s in (s for s in segs if s["box"][2] <= label_left
-                  and body_top <= _mid(s["box"], 1)):
+                  and body_top <= s["box"][3]):  # guard: first-exponent
             min(zip(printed, labels), key=lambda row: abs(
                 _mid(_box(row[0]), 1) - _mid(s["box"], 1)))[1].append(s)
         labels = [sorted(lab, key=lambda s: s["box"][0]) for lab in labels]
@@ -1136,6 +1138,14 @@ def shapes_check(must, seg, empty):
     must(got == [("label", "group 3", "106", "105")], f"case 'number-labels': 10^6 gave {got}")
     got = fails(master, head + nums + labels[:2] + labels[4:])
     must(got == [("label", "group 2", "2(3)", "")], f"case 'number-labels': a lost one gave {got}")
+    # The first exponent still counts when its middle stands above the row, down to its last pixel.
+    for y in (480, 465):
+        high = [seg("7", 185, y, 205, y + 35)] + labels[1:]
+        got = fails(master, head + nums + high)
+        must(not got, f"case 'number-labels': a high exponent gave {got}")
+        got = fails(master.replace("10^7", "10"), head + nums + high)
+        must(got == [("label", "group 1", "10", "107")],
+             f"case 'number-labels': a lost high exponent gave {got}")
     # A label the reading garbles into letters is no cluster, so no number column is dropped.
     odd = [seg("IO7", 120, 500, 200, 550), seg("2(3)", 120, 600, 230, 650),
            seg("IO5", 120, 700, 200, 750)]
@@ -1176,6 +1186,11 @@ def shapes_check(must, seg, empty):
     got = fails(master, head + body + [seg("8", 495, 850, 505, 870)])
     must(("cell", "after row 3, column 3", "", "8") in got and len(got) == 2,
          f"case 'header-digits': a speck below the body gave {got}")
+    # A number the master lacks is reported wherever it starts, above the first row or in it.
+    for y in range(440, 550, 5):
+        got = fails(master, head + body + [seg("6.6", 465, y, 535, y + 45)])
+        must(len(got) > 1 and any("6.6" in str(g) or g[0] == "rows" for g in got),
+             f"case 'header-digits': an extra number at {y} gave {got}")
     got = fails(master, head + body[:3] + body[6:])  # a body row the reading lost
     must(any(g[0] in ("rows", "cell") for g in got), f"case 'header-digits': a lost row gave {got}")
     got = fails(master, [cap, body[1]])
