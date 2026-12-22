@@ -12,7 +12,7 @@ Buildings made from large precast concrete panels are hard to simulate: the more
 model, the more equations the computer has to solve. This thesis develops a shortcut. It can
 treat a whole wall panel as one reusable **"super element"**, which leaves fewer equations.
 
-How much that helps depends on the wall (Chapter IV, pages 84 to 88):
+How much that helps depends on the wall (Chapter IV, pages 84 to 88, and Table 4.7 on page 101):
 
 - **Time.** On a five-storey test wall, one version saved no time, and the other two took about
   50 and 30 per cent of the full model's time. On a second wall it took 85 to 90 per cent, and
@@ -38,7 +38,7 @@ earthquakes.
 > by the development of a substructuring scheme which is described as a multilevel
 > super-finite element technique, based on a series of static condensations. The "panel
 > element" thus derived consists of a rectangular substructure with interior nodes eliminated
-> and flexible boundary node arrangement. Inertia characterization is represented by either a
+> and flexible boundary node arrangement. Inertia characteristics are represented by either a
 > consistent or a lumped mass matrix. A substructure stress-displacement matrix allows full
 > stress recovery. The present coded version for the panel element is attached to a
 > multipurpose linear analysis program (SAP4) in the form of SUBROUTINE PANEL.
