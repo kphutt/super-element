@@ -116,6 +116,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "0a5d7d47599dbe3f": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "0b2d9d688fe90304": {
    "latex": "\\varepsilon_{S}",
    "model": "claude-opus-5-5",
@@ -193,6 +198,11 @@
   },
   "14e2d44d0d5bd229": {
    "latex": "10^{3}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "150007a00b495b37": {
+   "latex": "\\{P\\}_{ix}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -331,6 +341,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "1f4acfd7d43a9156": {
+   "latex": "\\{u\\}_{i}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "1f56c3e51cdd294e": {
    "latex": "(k_{v}",
    "model": "claude-opus-5-6",
@@ -386,6 +401,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "225077caf0fbedaf": {
+   "latex": "[K]_{c}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "22ef0858bf3da1ab": {
    "latex": "k_{v} \\text{ a}",
    "model": "claude-opus-5-6",
@@ -393,6 +413,11 @@
   },
   "2348fa4a7baf5862": {
    "latex": "\\{u\\}_{i} = \\{\\phi\\}_{i} \\gamma_{i} S_{d} \\tag{5.4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "235b7329b599d853": {
+   "latex": "M_{i}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -513,6 +538,11 @@
   },
   "301b91292b74795a": {
    "latex": "10^{4} \\text{ kips/ft to fully rig}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "30258ee62c38ba44": {
+   "latex": "10^{7}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -831,6 +861,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "47ed1269602a7aee": {
+   "latex": "x_{j}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "482b7ad8dc3bab43": {
    "latex": "10^{7}",
    "model": "claude-opus-5-6",
@@ -938,6 +973,11 @@
   },
   "50c1a8bf4ab1de17": {
    "latex": "\\text{kg/cm}^{3}).",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5119fabcbb2f6019": {
+   "latex": "10^{2}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -1201,6 +1241,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "65c4d515db1a4b72": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "670d4b33f423a0f5": {
    "latex": "\\{x_{2}\\}",
    "model": "claude-opus-5-5",
@@ -1211,13 +1256,33 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "68974f7add3a93d7": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "69a7a036906ea757": {
+   "latex": "10^{7}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "69d3842a0ddb51c5": {
    "latex": "10^{6}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "69dd9cd8e0113866": {
+   "latex": "10^{7}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "6a0bd4b11738e14f": {
    "latex": "10^{7}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6a1c0ada77c4c4b9": {
+   "latex": "k_{v}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -1249,6 +1314,11 @@
   "6af6e71093d29d34": {
    "latex": "\\{x_{1}\\}",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6b541d82b9654976": {
+   "latex": "k_{a}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "6bbf3234e7ad8ed2": {
@@ -1436,6 +1506,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "7cdacdf4e1816cdb": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "7d83921e8e3c8dbd": {
    "latex": "c_{i}",
    "model": "claude-opus-5-5",
@@ -1546,6 +1621,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "87ed5b878e3bcba7": {
+   "latex": "i^{\\underline{th}}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "881cc39be5c1b1b0": {
    "latex": "V = ASKW",
    "model": "claude-opus-5-6",
@@ -1569,6 +1649,16 @@
   "8a11d6defaf3b973": {
    "latex": "[T'] = \\begin{bmatrix}[I] & [0] \\\\ [T_{S}] & [T_{N}]\\end{bmatrix} \\tag{2.22}",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8b2d8c11228fdc72": {
+   "latex": "\\text{with}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8b457ea4756566fb": {
+   "latex": "10^{3}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "8b6d775d475ce478": {
@@ -1636,9 +1726,24 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "94b9ce893f217788": {
+   "latex": "\\{P\\}_{i}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "951adcf4e60bb277": {
    "latex": "\\text{kips/ft } (14.6 \\times 10^{5} \\text{ kN/m}))",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9586d07d17c44d91": {
+   "latex": "k_{a}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "95a89c5e4dd9037a": {
+   "latex": "i^{\\underline{th}}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "96af97fd7924b969": {
@@ -1788,6 +1893,16 @@
   },
   "a1ddca805f3a7294": {
    "latex": "\\text{between } 10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a2d21a2d9e745374": {
+   "latex": "?_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a2d5b7b51e9a8916": {
+   "latex": "10^{3}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -2091,6 +2206,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "b9e0abc312ef4ef9": {
+   "latex": "k_{v} \\leq",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "ba2c29dd0d4fe314": {
    "latex": "\\omega_{1}",
    "model": "claude-opus-5-5",
@@ -2361,6 +2481,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "cebabab5973744bf": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "cf087e92814bfa4a": {
    "latex": "S_{a} = \\omega^{2} S_{d} \\tag{5.6}",
    "model": "claude-opus-5-6",
@@ -2426,6 +2551,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "d5322210c5ebf0aa": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "d5f41dd584ebb1b5": {
    "latex": "10^{5}",
    "model": "claude-opus-5-6",
@@ -2453,6 +2583,11 @@
   },
   "d894cb9a76c95137": {
    "latex": "S_{a}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "d96b94cd4f49854d": {
+   "latex": "F_{a}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -2581,6 +2716,11 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "e7c13036dafdd90a": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "e7fa8790b02b1d72": {
    "latex": "\\text{kips/in}^{2}. (2.76",
    "model": "claude-opus-5-6",
@@ -2618,6 +2758,11 @@
   },
   "ed0c8cbe1bf652e5": {
    "latex": "F_{a}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ed312fcf7a526288": {
+   "latex": "10^{7} \\text{ to } 10^{?}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
@@ -2769,6 +2914,11 @@
   "f7d3070fb94cbceb": {
    "latex": "(k_{v} = 10^{5} \\text{ kips/ft } (14.6 \\times 10^{5} \\text{ kN/m})).",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f8160cead58ccc8d": {
+   "latex": "10^{3}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "f82fdea2310c6ca5": {

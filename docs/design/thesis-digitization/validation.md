@@ -419,6 +419,14 @@ with. The number anchors the equation. Without it, plant E8 (a dropped minus in 
 matrix of Eq. (2.15)) tipped a half-misread line below the 50% mark, and the equation could not
 be found. A formula the check cannot find fails (`locate`), never passes.
 
+RapidOCR's full-page read can skip a formula line, or read it in part (`T` for T to the -1).
+The formula then fails as `locate`, and the fix is a better reading, never a skip.
+`validate_prose.py read --band PAGE:X0,Y0,X1,Y1` also reads that region on its own and adds
+the words that meet nothing the full-page read has. `--reread` takes the same box, but its
+reading replaces the page segments whose middle lies in the box, for a line that was read in
+part. The reading file records both kinds of box, and lists what a reread replaced under
+`dropped`.
+
 A fresh Opus context read each crop alone with the equation prompt, as LaTeX; a second fresh
 context, the judge, read the same crops with the same prompt. Neither saw the master or the
 other reading. `eq_tokens` reduces both LaTeX strings to the glyphs they print, each tagged
@@ -512,6 +520,10 @@ continued rows as a pipe table with the same header. That part is checked as a t
 own, keyed `4.6 (continued)`, against its own crop `table-4-6-continued`, with its own
 reading; only a caption that is exactly `TABLE n.n (continued)` is one. The lists of tables
 name only the first part, so the continued caption is not a list entry.
+
+Chapter V prints one caption as `Table 5.3  FORCES ...`, not `TABLE 5.3`, and a prose
+paragraph that opens with "Table 5.2 shows". A mixed-case line is a caption only with two
+spaces after the number, as the master writes it; with one space it is prose.
 
 ### Results on the real pages
 
