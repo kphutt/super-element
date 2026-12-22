@@ -301,7 +301,9 @@ WRITTEN = {
     "equation": ("It is written in LaTeX: k_v is a k with a small v below the line, 10^4 is 10 "
                  "with a raised 4, and an equation's number is its \\tag. A symbol cut off by the "
                  "box's edge is not an error if the wider picture has it, and a stop or comma "
-                 "after the formula belongs to its sentence and is left out."),
+                 "after the formula belongs to its sentence and is left out. The highlight holds "
+                 "this formula only: words, units, brackets or another formula beside it in the "
+                 "box are not missing."),
     "table": ("Its spaces and a line-end hyphen may be left out, it may start or stop inside a "
               "word, a small lowered letter may stand on the line, and a heading over several "
               "columns is repeated in each: none of these is an error."),
@@ -541,6 +543,8 @@ def self_check():
         ask = question({**entry(1), **e}, spot(**s))
         must([k for k, v in WRITTEN.items() if v in ask] == [kind], f"{kind} entry asks: {ask}")
         must(LEFT_OUT in ask, f"{kind} entry asks about a mark left out: {ask}")
+        must(("beside it in the box are not missing" in ask) == (kind == "equation"),
+             f"only an equation's box holds more than the entry shows: {ask}")
     # One formula printed more than once on a page: each place gets its own entry.
     twins = [{**entry(1), "evidence": x, "reason": x}
              for x in ("crop aa", "crop bb", "seen", "also seen")]
