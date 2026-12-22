@@ -1260,9 +1260,11 @@ def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
         if n < len(rereads):
             if not replaced[n]:  # guard: reread-nothing
                 raise SystemExit(f"--reread {rereads[n]}: no page segment has its middle in it")
-            gone = [s["text"] for s in lost(replaced[n], kept)]
+            missed = lost(replaced[n], kept)
+            gone = [s["text"] for s in missed]
             if gone:
-                near = [s["text"] for s in overlap]
+                near = [s["text"] for s in overlap
+                        if any(_meets(s["box"], m["box"]) for m in missed)]
                 raise SystemExit(f"--reread {rereads[n]}: its own reading, "
                                  f"{[s['text'] for s in kept]}, does not cover {gone}"
                                  + (f"; dropped for meeting another segment: {near}, so take "
@@ -1832,7 +1834,8 @@ def self_check():
             ("T", "read again on its own"), ("bel", "band: meets the full-page read")]:
         sys.exit(f"self-check: case 'reread': dropped {dropped}")
     # A reread that misses what it replaces fails: nothing read, another line only, half the line.
-    for spans in ([], [("x", 10, 90, 60, 90)], [("T", 10, 19, 5, 45)], [("T", 21, 30, 5, 45)],
+    # A sliver dropped from a line that was not missed is no part of the error.
+    for spans in ([], [("x", 10, 90, 60, 90)], [("bel", 10, 60, 50, 60)], [("T", 10, 19, 5, 45)], [("T", 21, 30, 5, 45)],
                   [("T", 10, 30, 26, 45)], [("T", 10, 30, 5, 24)]):
         def partly(path, return_word_box=True, spans=spans):
             if str(path) == "p.png":
@@ -1846,7 +1849,7 @@ def self_check():
             read_page(partly, "p.png", 1000, bands=[(90, 95, "b.png")],
                       rereads=[[90, 95, 320, 142]])
         except SystemExit as exc:
-            if "does not cover ['T']" in str(exc):
+            if str(exc).endswith("does not cover ['T']"):
                 continue
         sys.exit(f"self-check: case 'reread-lost': a reread that read {spans} replaced a line")
     # The cover rule, on a line 40 high: `the` and `is` 20 and 30 pixels in, `1` narrow, `not` last.
@@ -1961,6 +1964,12 @@ def self_check():
         out = read_regions("8", reread, "p.png", 1000, note, td, [], [])
         if set(out) != {"lines", "dropped"}:
             sys.exit(f"self-check: case 'read-regions': a page with no box recorded {set(out)}")
+        for box, key in (([90, 95, 320, 142], "rereads"), ([700, 1, 800, 9], "bands")):
+            out = read_regions("8", lambda path, **kw: reread(
+                "b.png" if "band" in str(path) else path, **kw), "p.png", 1000, note, td,
+                               *(([], [box]) if key == "rereads" else ([box], [])))
+            if set(out) != {"lines", "dropped", key}:
+                sys.exit(f"self-check: case 'read-regions': {key} alone recorded {set(out)}")
         try:
             read_regions("8", lambda path, **kw: nothing, "p.png", 1000, note, td, [], [])
             got = "nothing raised"
