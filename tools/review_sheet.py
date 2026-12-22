@@ -291,11 +291,17 @@ WRITTEN = {
               "headings, tables and pages: none of these is an error."),
     "equation": ("It is written in LaTeX: k_v is a k with a small v below the line, 10^4 is 10 "
                  "with a raised 4, and an equation's number is its \\tag. A symbol cut off by the "
-                 "box's edge is not an error if the wider picture has it."),
+                 "box's edge is not an error if the wider picture has it, and a stop or comma "
+                 "after the formula belongs to its sentence and is left out."),
     "table": ("Its spaces and a line-end hyphen may be left out, it may start or stop inside a "
               "word, a small lowered letter may stand on the line, and a heading over several "
               "columns is repeated in each: none of these is an error."),
 }
+# Many entries turn on a mark that only the other reading has, so asking about the words alone
+# would count a dropped stop as right.
+LEFT_OUT = ("Answer Wrong too if the scan prints a mark there that the transcription leaves out, "
+            "such as a stop, comma or hyphen. A speck, a pen mark or the row of dots in a list is "
+            "not one. ")
 
 
 def question(e, spot):
@@ -315,9 +321,10 @@ def question(e, spot):
         return ("Does the scan print the highlighted words where the table above has them? The "
                 "red box and the note say where the check looked, which can be the wrong spot: "
                 "if the words are not there, look for them in the whole picture. They may come "
-                "from different places, with others between them left out. " + WRITTEN["table"])
+                "from different places, with others between them left out. " + LEFT_OUT +
+                WRITTEN["table"])
     if printed:
-        return "Does the scan print the highlighted text? " + WRITTEN[kind]
+        return "Does the scan print the highlighted text? " + LEFT_OUT + WRITTEN[kind]
     if kind == "table":
         return ("Is anything printed in the box that the table above is missing? If not, answer "
                 "Right. A heading or label that the table has anywhere is not missing.")
@@ -524,6 +531,7 @@ def self_check():
                        ({"part": "label"}, {"table": "7", "boxes": []}, "table")):
         ask = question({**entry(1), **e}, spot(**s))
         must([k for k, v in WRITTEN.items() if v in ask] == [kind], f"{kind} entry asks: {ask}")
+        must(LEFT_OUT in ask, f"{kind} entry asks about a mark left out: {ask}")
     # One formula printed more than once on a page: each place gets its own entry.
     twins = [{**entry(1), "evidence": x, "reason": x}
              for x in ("crop aa", "crop bb", "seen", "also seen")]
@@ -597,14 +605,15 @@ def self_check():
         e = {**entry(1), "table": "1.1"}
         del e["page"]
         val.write(tree.thesis / "ledger" / "01-one.tables.json", json.dumps({"settled": [e]}))
-        val.write(tree.thesis.joinpath(*val.TABLE_READING_DIR, "table-1-1.json"), "{}")
+        val.write(tree.thesis.joinpath(*val.TABLE_READING_DIR, "table-1-1.json"), '{"rotate": 90}')
         real, vt.check_table = vt.check_table, lambda *a: {
             "notes": [], "items": [{"settled": e, "pieces": [[1]], "master": ""}]}
         try:
             got = located(tree, "01-one.tables.json")[json.dumps(e, sort_keys=True)]
         finally:
             vt.check_table = real
-        must(got["table"] == "TABLE 1.1  X\nNode | F\n7 | 8.5" and got["boxes"] == [[1]],
+        must(got["table"] == "TABLE 1.1  X\nNode | F\n7 | 8.5" and got["boxes"] == [[1]]
+             and got["turn"] == 90,
              f"a table entry carries its table: {got}")
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
