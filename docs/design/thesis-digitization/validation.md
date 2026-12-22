@@ -425,7 +425,8 @@ The formula then fails as `locate`, and the fix is a better reading, never a ski
 the words that meet nothing the full-page read has. `--reread` takes the same box, but its
 reading replaces the page segments whose middle lies in the box, for a line that was read in
 part. A reread that does not cover both ends of every word it replaces fails, so it cannot take
-a word out of the reading, and so does a page or a band that reads as nothing. The reading file records both kinds of box, and lists what a reread
+a word out of the reading, and so do a reread that replaces nothing and a page or a band that
+reads as nothing. The reading file records both kinds of box, and lists what a reread
 replaced under `dropped`.
 
 A fresh Opus context read each crop alone with the equation prompt, as LaTeX; a second fresh
