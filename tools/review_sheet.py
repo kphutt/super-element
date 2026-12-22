@@ -76,16 +76,26 @@ def chosen(ledgers, sample=None, seed=1):
     return [x for x in out if x[0] in drawn]
 
 
-def entry_for(it, settled, taken):
-    """The entry of settled that belongs to one place: it["settled"], unless twins of it (the
-    same reading of a formula printed more than once on the page) are there. Then it is the twin
-    whose evidence names this place's crop, else the next one not in taken."""
+def paired(items, settled):
+    """[(place, its entry)] for the settled items: an item's own entry, unless twins of it (the
+    same reading of a formula printed more than once on the page) are there. Then a place gets
+    the twin whose evidence names its crop. Those go first, so that no other place takes one;
+    the rest get the twins still free, in order."""
     def same(e):
         return {k: v for k, v in e.items() if k not in ("by", "evidence", "reason")}
-    twins = [e for e in settled if same(e) == same(it["settled"])]
-    named = [e for e in twins if it.get("crop") and it["crop"] in e["evidence"]]
-    free = [e for e in twins if json.dumps(e, sort_keys=True) not in taken]
-    return (named or free or twins)[0]
+    out, rest = [], []
+    for it in items:
+        if "settled" in it:
+            twins = [e for e in settled if same(e) == same(it["settled"])]
+            named = [e for e in twins if it.get("crop") and it["crop"] in e["evidence"]]
+            if named:
+                out.append((it, named[0]))
+            else:
+                rest.append((it, twins))
+    for it, twins in rest:
+        free = [e for e in twins if all(e != got for _, got in out)]
+        out.append((it, (free or twins)[0]))
+    return out
 
 
 def located(tree, name):
@@ -121,10 +131,8 @@ def located(tree, name):
         second = ve.load_json(tree.thesis / "readings" / "equations.json", {"readings": {}})
         res = ve.check_text(text, expected, ocr, second, {"readings": {}}, ledger, sections)
         notes = res["notes"]
-        for it in res["items"]:
-            if "settled" in it:
-                put(entry_for(it, ledger["settled"], spots), pdf_index=it["pdf_index"],
-                    boxes=[it["box"]], printed=it["tex"])
+        for it, e in paired(res["items"], ledger["settled"]):
+            put(e, pdf_index=it["pdf_index"], boxes=[it["box"]], printed=it["tex"])
     elif kind == "tables":
         for number in {e["table"]: None for e in ledger["settled"]}:
             crop = vp.table_crop(number)
@@ -132,10 +140,12 @@ def located(tree, name):
             reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
             res = vt.check_table(text, number, reading, ledger)
             notes = notes + res["notes"]
+            held = vt.find_table(text, number)
+            rows = "\n".join(" | ".join(r) for r in [held["header"], *held["rows"]])
             for it in res["items"]:
                 if "settled" in it:
                     put(it["settled"], crop=crop, turn=reading.get("rotate", 0),
-                        boxes=it["pieces"], printed=it["master"])
+                        boxes=it["pieces"], printed=it["master"], table=rows)
     else:  # guard: ledger-kind
         raise SheetError(f"{name}: not a prose, equations or tables ledger")
     stale = [n for n in notes if n.startswith("stale ledger entry")]
@@ -269,6 +279,23 @@ def where_of(name, e):
     return f"{stem}, {place}"
 
 
+def question(e, spot):
+    """What the card asks. An empty transcription needs its own question for each kind of entry:
+    the other reading found something there that the check could match to nothing."""
+    if (spot["printed"] or "").strip():
+        return "Does the scan print the highlighted text?"
+    if e.get("kind") == "ocr-tag":
+        return (f"The other reading took {e['reading']} for the number of a displayed equation, "
+                "and the transcription has no such number. Does this page print it as one? If "
+                "not, answer Right.")
+    if "table" in spot:
+        return ("Is anything printed in the box that the table above is missing? If not, answer "
+                "Right. A heading or label that the table has anywhere is not missing.")
+    return ("Is anything printed in the box that the transcription is missing? If not, answer "
+            "Right. A page number, or a character that the text beside it already has, is not "
+            "missing.")
+
+
 def card(n, i, name, e, spot, pngs):
     esc = html.escape
     printed = spot["printed"] or ""
@@ -276,16 +303,14 @@ def card(n, i, name, e, spot, pngs):
     images = "".join(
         f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
         for p in pngs)
-    ask = ("Does the scan print the highlighted text?" if printed.strip() else
-           "Is anything printed in the box that the transcription is missing? If not, answer "
-           "Right. A page number, or a character that the text beside it already has, is not "
-           "missing.")
+    if "table" in spot and not printed.strip():
+        shown = esc(spot["table"])
     hint = "" if spot["boxes"] else "<p>The exact spot is not recorded, so this is all of it.</p>"
     buttons = "".join(f'<button type="button" value="{a}">{a.capitalize()}</button>'
                       for a in ANSWERS)
     return (f'<section data-id="{i}"><h2>{n}. {esc(where_of(name, e))}</h2>{hint}{images}'
             f'<p>The transcription says:</p><p class="text">{esc(spot.get("before", ""))}{shown}'
-            f'{esc(spot.get("after", ""))}</p><p>{ask}</p>'
+            f'{esc(spot.get("after", ""))}</p><p>{esc(question(e, spot))}</p>'
             f'<div class="answers">{buttons}</div>'
             '<input aria-label="Note" placeholder="Note, such as what the scan shows">'
             f'<details><summary>What the other reading and the agent said</summary>'
@@ -434,14 +459,26 @@ def self_check():
          "an empty reading asks whether something printed was left out")
     must("highlighted text?" in full and "is missing?" not in full,
          "a reading with text asks whether the scan prints it")
-    # One formula printed three times on a page: each place gets its own entry.
-    twins = [{**entry(1), "evidence": x, "reason": x} for x in ("crop aa", "crop bb", "seen", "also seen")]
+    empty = card(1, "ab", "01-one.tables.json", entry(1),
+                 spot(printed="", table="a<b | 7"), [b"p"])
+    must("a&lt;b | 7" in empty and "table above is missing?" in empty and "nothing here" not in empty,
+         "an empty table entry shows the table and asks about it")
+    full = card(1, "ab", "01-one.tables.json", entry(1),
+                spot(printed="7", table="a<b | 7"), [b"p"])
+    must("highlighted text?" in full and "a&lt;b | 7" not in full, "a table entry with text")
+    empty = card(1, "ab", "01-one.equations.json", {**entry(1), "kind": "ocr-tag"},
+                 spot(printed="", boxes=[]), [b"p"])
+    must("took r&lt;b&gt; for the number" in empty and "in the box" not in empty,
+         "an equation-number entry asks about the number, not a box")
+    # One formula printed more than once on a page: each place gets its own entry.
+    twins = [{**entry(1), "evidence": x, "reason": x}
+             for x in ("crop aa", "crop bb", "seen", "also seen")]
     other = {**entry(2), "evidence": "crop aa"}
-    taken = {}
-    for crop, want in (("bb", 1), ("aa", 0), ("cc", 2), (None, 3), ("dd", 0)):
-        got = entry_for({"settled": twins[3], "crop": crop}, [other] + twins, taken)
-        must(got == twins[want], f"the place with crop {crop} gets its own entry")
-        taken[json.dumps(got, sort_keys=True)] = 1
+    places = [{"settled": twins[3], "crop": c} for c in ("cc", "bb", None, "aa", "dd")]
+    got = paired(places + [{"crop": "aa"}], [other] + twins)
+    must({it["crop"]: e["evidence"] for it, e in got} == {
+        "aa": "crop aa", "bb": "crop bb", "cc": "seen", None: "also seen", "dd": "crop aa"},
+        f"each place gets its own entry, the named ones first: {got}")
     must("exact spot" in card(1, "ab", "01-one.json", entry(1), spot(boxes=[]), [b"p"]),
          "an entry with no spot says so")
     # A missing entry: no spot for it, or no card on the finished page.
@@ -488,6 +525,20 @@ def self_check():
             ve.check_text = real
         must([got[json.dumps(e, sort_keys=True)]["boxes"] for e in pair] == [[[0]], [[1]]],
              f"a formula printed twice is shown at both places: {got}")
+        # A table entry carries the table's own rows, for the card of an empty label.
+        val.write(md, "TABLE 1.1  X\n\n| Node | F |\n|---|---|\n| 7 | 8.5 |\n")
+        e = {**entry(1), "table": "1.1"}
+        del e["page"]
+        val.write(tree.thesis / "ledger" / "01-one.tables.json", json.dumps({"settled": [e]}))
+        val.write(tree.thesis.joinpath(*val.TABLE_READING_DIR, "table-1-1.json"), "{}")
+        real, vt.check_table = vt.check_table, lambda *a: {
+            "notes": [], "items": [{"settled": e, "pieces": [[1]], "master": ""}]}
+        try:
+            got = located(tree, "01-one.tables.json")[json.dumps(e, sort_keys=True)]
+        finally:
+            vt.check_table = real
+        must(got["table"] == "Node | F\n7 | 8.5" and got["boxes"] == [[1]],
+             f"a table entry carries its table: {got}")
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
              "an unknown ledger kind stops the run")
