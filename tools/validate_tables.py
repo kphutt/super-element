@@ -38,6 +38,10 @@ The reading. RapidOCR on the committed crop, each text segment with its box, com
   caption  the lines from the one starting "TABLE" (or "Table") to the first gap of 1.5
            lines, compared by the characters they print with the master's caption (`caption`)
   labels   the parenthesised labels in the first column, one per row group (`label`)
+Three shapes in Chapter V bend these rules (validation.md, "How the table check works"):
+first-column labels that print as numbers are left out of the columns and compared one per row;
+digits in the header that bridge two columns make the columns be taken again from the last
+lines; and where the columns print on alternate half-lines, a one-cell line can be a printed row.
 
 A table with no number column (sketches and type labels, Chapter III) is checked by its words
 instead (SE-55): every whitespace-separated word of the master's pipe table, a spanning heading
@@ -113,6 +117,11 @@ def glyphs(text):
     return "".join(c for c in text if not c.isspace() and c not in "${}_^*")
 
 
+def label_glyphs(text):
+    """glyphs() of a row label, where a * is a printed footnote mark, not Markdown emphasis."""
+    return glyphs(unicodedata.normalize("NFKC", text).replace("*", "∗"))
+
+
 # ----------------------------------------------------------------------------
 # The master table
 # ----------------------------------------------------------------------------
@@ -180,6 +189,21 @@ def lines_of(segs, height):
     return [sorted(line, key=lambda s: s["box"][0]) for line in out]
 
 
+def staggered(rows, ncols):
+    """True when the number columns print on alternate half-lines, as TABLE 5.4 sets each
+    multiple between two exponents: no row fills two number columns side by side."""
+    return len(ncols) > 1 and not any(r[a] and r[b] for r in rows
+                                      for a, b in zip(ncols, ncols[1:]))
+
+
+def number_labels(rows, ncols):
+    """True when the first column is a label that prints as a number, one to a row: TABLE 5.1's
+    10^7, TABLE 5.2's `1 (1)*`, TABLE 5.6's 10-11. TABLE 4.6's `2x(102)` stands for four rows."""
+    labels = [label_of(r[0]) for r in rows]
+    return 0 not in ncols and len(set(labels)) == len(rows) \
+        and all(re.match("[0-9]", lab) for lab in labels)
+
+
 def structure(reading, master):
     """Group a reading into caption, header, columns, rows and labels. Returns (parts, fails)."""
     fails = []
@@ -206,19 +230,31 @@ def structure(reading, master):
     # Columns: x-centres of number-shaped segments below the caption.
     nums = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
             and NUMBERISH.fullmatch(s["text"])]
-    xs = sorted(_mid(s["box"], 0) for s in nums)
-    clusters = []
-    for x in xs:
-        if clusters and x - clusters[-1][-1] <= COLUMN_GAP:
-            clusters[-1].append(x)
-        else:
-            clusters.append([x])
     # A printed column has a number in most of the rows it fills; a few specks in a row of the
     # sketch column do not make one. So a cluster needs numbers in at least half the rows of the
     # master's sparsest number column: TABLE 4.2 prints each mode number once per six rows.
     filled = min((sum(1 for r in master["rows"] if r[c]) for c in ncols), default=0)
     min_size = max(1, (filled + 1) // 2)  # guard: sparse-column
-    centres = [sum(c) / len(c) for c in clusters if len(c) >= min_size]
+
+    def column_centres(nums):
+        clusters = []
+        for x in sorted(_mid(s["box"], 0) for s in nums):
+            if clusters and x - clusters[-1][-1] <= COLUMN_GAP:
+                clusters[-1].append(x)
+            else:
+                clusters.append([x])
+        out = [sum(c) / len(c) for c in clusters if len(c) >= min_size]
+        # Labels that print as numbers cluster too, left of the number columns.
+        return out[1:] if numbers_left and len(out) == len(ncols) + 1 else out  # guard: left
+    numbers_left = number_labels(master["rows"], ncols)
+    centres = column_centres(nums)
+    top = cap_bottom
+    if len(centres) != len(ncols):
+        # Digits in the header can bridge two columns (TABLE 5.3's `n = 7` stands between CASE 1
+        # and CASE 2). Then the body is the last lines, as many as the master has rows.
+        last = [line for line in lines_of(nums, h) if len(line) >= 2][-len(master["rows"]):]
+        top = min((s["box"][1] for line in last for s in line), default=0) - 1
+        centres = column_centres([s for s in nums if s["box"][1] > top])  # guard: header-digits
     if not ncols:  # no number column: the table is checked by its words (SE-55)
         return {"caption": cap_lines, "cap_bottom": cap_bottom, "words": True}, fails
     if len(centres) != len(ncols):  # guard: columns
@@ -242,7 +278,7 @@ def structure(reading, master):
                 return k
         return None
     # Rows: segments inside the number columns, clustered by y.
-    body = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
+    body = [s for s in segs if id(s) not in cap_ids and s["box"][1] > top
             and col_of(s) is not None]
     # A column printed once per group of rows does not group the rows: TABLE 4.2 prints
     # each mode number once, centred between the third and fourth rows of its group, where it
@@ -254,6 +290,9 @@ def structure(reading, master):
     # printed row by row, so they group rows like any other).
     rows = master["rows"]
     sparse = {k for k, c in enumerate(ncols) if 2 * sum(1 for r in rows if r[c]) < len(rows)}
+    halves = staggered(rows, ncols)
+    if halves:
+        sparse = set()  # every column is about half blank there, and all of them group rows
     grid_rows = lines_of([s for s in nums_body if col_of(s) not in sparse], h)
     for s in sorted((s for s in nums_body if col_of(s) in sparse), key=lambda s: s["box"][1]):
         above = [r for r in grid_rows if min(t["box"][1] for t in r) <= s["box"][1] + h / 4]
@@ -266,14 +305,21 @@ def structure(reading, master):
     numbered = ncols[0] == 0 and all(r[0] for r in master["rows"])  # guard: numbered-all
     printed = [r for r in grid_rows if len(r) >= 2
                and (not numbered or any(col_of(s) == 0 for s in r))]  # guard: numbered-row
+    if halves and printed:
+        # A half-line may hold one number (TABLE 5.4's last two). So every line from the first
+        # with two counts, but for one-cell lines past the master's last row, which stay strays.
+        printed = grid_rows[grid_rows.index(printed[0]):]
+        while len(printed) > len(rows) and len(printed[-1]) == 1:  # guard: half-stray
+            printed.pop()
     body_top = min((s["box"][1] for r in printed for s in r), default=reading["size"][1])
     # Rows wholly above the first printed row are the header's, which the header check
     # compares; a row that reaches into the body stays, so a mark there is still a stray.
     grid_rows = [r for r in grid_rows
                  if not numbered or max(s["box"][3] for s in r) >= body_top]  # guard: header-rows
-    # Header: everything between the caption and the first printed row.
+    # Header: everything between the caption and the first printed row, with a segment that
+    # starts above the body's top and reaches into the row, which the body leaves out.
     head = [s for s in segs if id(s) not in cap_ids and s["box"][1] > cap_bottom
-            and s["box"][3] < body_top]
+            and (s["box"][3] < body_top or s["box"][1] <= top)]  # guard: straddle
     label_left = col_ranges[0][0]
     head_cols = {}
     for s in head:
@@ -285,7 +331,17 @@ def structure(reading, master):
                 head_cols.setdefault(k, []).append(s)
     # Labels: parenthesised text left of the number columns, below the header.
     labels, cur = [], None
-    for s in sorted((s for s in segs if s["box"][2] <= label_left and s["box"][1] >= body_top
+    if numbers_left and printed:  # one label a row, beside it (`10`, a raised `5` apart), with
+        # every segment the header and the number columns leave out, however high the first row's
+        # exponent stands or far right a label reaches
+        labels = [[] for _ in printed]
+        for s in (s for s in segs if _mid(s["box"], 0) < label_left  # guard: wide-label
+                  and body_top <= s["box"][3]):  # guard: first-exponent
+            min(zip(printed, labels), key=lambda row: abs(
+                _mid(_box(row[0]), 1) - _mid(s["box"], 1)))[1].append(s)
+        labels = [sorted(lab, key=lambda s: s["box"][0]) for lab in labels]
+    for s in sorted((s for s in segs if not numbers_left  # guard: label-rows
+                     and s["box"][2] <= label_left and s["box"][1] >= body_top
                      and re.search(r"[()/]", s["text"])), key=lambda s: _mid(s["box"], 1)):
         if cur is None or s["text"].lstrip().startswith("("):
             cur = [s]
@@ -474,11 +530,13 @@ def check_table(text, number, reading, ledger):
         lab = label_of(r[0])
         if not groups or groups[-1] != lab:
             groups.append(lab)
-    got = [("".join(s["text"] for s in lab), [_box(lab)]) for lab in parts["labels"]]
+    got = [("".join(s["text"] for s in lab), [_box(lab)] if lab else [])
+           for lab in parts["labels"]]
     for k in range(max(len(groups), len(got))):
         m = groups[k] if k < len(groups) else ""
         r, pieces = got[k] if k < len(got) else ("", [])
-        add("label", f"group {k + 1}", glyphs(m), glyphs(r), pieces)  # guard: label
+        m, r = label_glyphs(m), label_glyphs(r)  # guard: label-mark
+        add("label", f"group {k + 1}", m, r, pieces)  # guard: label
     return settle(number, reading, ledger, items, fails, notes)
 
 
@@ -689,7 +747,8 @@ def verdict(item, judge):
     r = judge.get("readings", {}).get(item["crop"]) if item.get("crop") else None
     if r is None:
         return None, None
-    got = glyphs("".join(r["lines"]))
+    norm = label_glyphs if item["part"] == "label" else glyphs  # guard: judge-mark
+    got = norm("".join(r["lines"]))
     master, reading = item.get("whole", (item["master"], item["reading"]))
     if got == glyphs(master):  # guard: judge-master
         return "master", r["lines"]
@@ -952,6 +1011,15 @@ def self_check():
     for lines, want in ((["0.229"], "master"), (["0.239"], "reading"), (["0.2?9"], "split")):
         got, _ = verdict(it, {"readings": {it["crop"]: {"lines": lines}}})
         must(got == want, f"case 'judge-master' read {lines} as {got}, not {want}")
+    # judge-mark: a label's footnote mark counts for the judge too, on either side; in a cell a
+    # * is emphasis. A full-width one is the same mark.
+    for part, m, r, line, want in (("label", "1(1)", "1(1)∗", "1 (1)*", "reading"),
+                                   ("label", "1(1)∗", "1(1)", "1 (1)＊", "master"),
+                                   ("label", "1(1)∗", "1(1)", "1 (1)", "reading"),
+                                   ("cell", "0.2", "0.3", "*0.2*", "master")):
+        got, _ = verdict({"part": part, "master": m, "reading": r, "crop": "c"},
+                         {"readings": {"c": {"lines": [line]}}})
+        must(got == want, f"case 'judge-mark' read {line} in a {part} as {got}, not {want}")
     # exit
     for res, want in ((check_table(broken, "1.1", reading, empty), 1), (clean, 0)):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -1028,6 +1096,7 @@ def self_check():
              f"case 'sparse-row' dropped the stray: {[(f['part'], f.get('where')) for f in got]}")
     finally:
         del SKETCH_REGIONS["synthetic-sparse"]
+    shapes_check(must, seg, empty)
     # cuts: `read --cuts` reads the band above TOP whole and the strips below it apart, and a
     # box read in a padded strip comes back in the crop's frame.
     must(parse_cuts("700:1340,1483") == (700, [1340, 1483]), "case 'cuts': parse_cuts is wrong")
@@ -1061,6 +1130,153 @@ def self_check():
             turns.append(parser().parse_args(["read", "c", "--rotate", turn]).rotate)
     must(turns == [90, 180, 270] and parser().parse_args(["read", "c"]).rotate == 0,
          f"case 'rotate' took --rotate as {turns}")
+
+
+def shapes_check(must, seg, empty):
+    """The three shapes of Chapter V's tables: labels that print as numbers, digits in the
+    header between two columns, and columns printed on alternate half-lines."""
+    def fails(master, segs):
+        reading = {"crop": "synthetic-shape", "size": [1200, 1000], "segments": segs,
+                   "dropped": []}
+        try:
+            return [(f["part"], f.get("where"), f.get("master"), f.get("reading"))
+                    for f in check_table(master, "1.4", reading, empty)["fails"]]
+        except Exception as err:
+            sys.exit(f"self-check: a 'shapes' case crashed: {err!r}")
+
+    def table(header, rows):
+        return "TABLE 1.4  SHAPES\n\n" + "\n".join(
+            "| " + " | ".join(r) + " |" for r in [header, ["---"] * len(header), *rows]) + "\n"
+    cap = seg("TABLE 1.4 SHAPES", 100, 50, 700, 100)
+    # number-labels: `10` and its raised exponent are two segments beside the row, the first
+    # exponent starting above the row's numbers; `2 (3)` has a bracket like an element label.
+    master = table(["k", "A", "B"], [["10^7", "1.1", "2.1"], ["2 (3)", "1.2", "2.2"],
+                                     ["10^5", "1.3", "2.3"]])
+    head = [cap, seg("k", 130, 300, 160, 350), seg("A", 520, 300, 560, 350),
+            seg("B", 820, 300, 860, 350)]
+    nums = [seg(f"{c}.{i + 1}", x, 500 + 100 * i, x + 80, 550 + 100 * i)
+            for i in range(3) for c, x in ((1, 500), (2, 800))]
+    labels = [seg("7", 185, 485, 205, 520), seg("10", 120, 500, 180, 550),
+              seg("2", 120, 600, 150, 650), seg("(3)", 170, 600, 230, 650),
+              seg("10", 120, 700, 180, 750), seg("5", 185, 685, 205, 720)]
+    got = fails(master, head + nums + labels)
+    must(not got, f"case 'number-labels' failed: {got}")
+    got = fails(master.replace("10^5", "10^6"), head + nums + labels)
+    must(got == [("label", "group 3", "106", "105")], f"case 'number-labels': 10^6 gave {got}")
+    got = fails(master, head + nums + labels[:2] + labels[4:])
+    must(got == [("label", "group 2", "2(3)", "")], f"case 'number-labels': a lost one gave {got}")
+    star = labels[:3] + [seg("(3)*", 170, 600, 245, 650)] + labels[4:]
+    got = fails(master.replace("2 (3)", "2 (3)*"), head + nums + star)
+    must(not got, f"case 'number-labels': a footnote mark gave {got}")
+    got = fails(master, head + nums + star)
+    must(got == [("label", "group 2", "2(3)", "2(3)∗")],
+         f"case 'number-labels': a footnote mark the master lost gave {got}")
+    got = fails(master.replace("2 (3)", "2 (3)*"), head + nums + labels)
+    must(got == [("label", "group 2", "2(3)∗", "2(3)")],
+         f"case 'number-labels': a footnote mark the reading lost gave {got}")
+    # The first exponent still counts when its middle stands above the row, down to its last pixel.
+    for y in (480, 465):
+        high = [seg("7", 185, y, 205, y + 35)] + labels[1:]
+        got = fails(master, head + nums + high)
+        must(not got, f"case 'number-labels': a high exponent gave {got}")
+        got = fails(master.replace("10^7", "10"), head + nums + high)
+        must(got == [("label", "group 1", "10", "107")],
+             f"case 'number-labels': a lost high exponent gave {got}")
+    # So does a label piece that reaches into the first number column (which starts at x = 390).
+    for x in (330, 340, 359):
+        wide = labels[:3] + [seg("(3)", x, 600, x + 60, 650)] + labels[4:]
+        got = fails(master, head + nums + wide)
+        must(not got, f"case 'number-labels': a wide label at {x} gave {got}")
+        got = fails(master.replace("2 (3)", "2"), head + nums + wide)
+        must(got == [("label", "group 2", "2", "2(3)")],
+             f"case 'number-labels': a lost wide label at {x} gave {got}")
+    # A label the reading garbles into letters is no cluster, so no number column is dropped.
+    odd = [seg("IO7", 120, 500, 200, 550), seg("2(3)", 120, 600, 230, 650),
+           seg("IO5", 120, 700, 200, 750)]
+    got = fails(master, head + nums + odd)
+    must([g[:2] for g in got] == [("label", "group 1"), ("label", "group 3")],
+         f"case 'number-labels': garbled labels gave {got}")
+    # Two clusters too many is still a columns failure, not two columns of labels.
+    got = fails(master, head + nums + labels + [seg("8", 320, y, 340, y + 50)
+                                                for y in (500, 600, 700)])
+    must([g[0] for g in got] == ["columns"], f"case 'number-labels': an extra column gave {got}")
+    # A cluster beside word labels is a column the master lacks, and is not dropped.
+    worded = master.replace("10^7", "one").replace("2 (3)", "two").replace("10^5", "three")
+    got = fails(worded, head + nums + labels)
+    must([g[0] for g in got] == ["columns"], f"case 'number-labels': word labels gave {got}")
+    # A speck between two rows is a stray there, not a row.
+    got = fails(master, head + nums + labels + [seg("4", 530, 565, 550, 585)])
+    must(got == [("cell", "after row 1, column 2", "", "4")],
+         f"case 'number-labels': a speck between rows gave {got}")
+    # A reading with no row at all fails on its rows, also with a label at the crop's bottom edge.
+    one = table(["k", "A"], [["10^7", "1.1"], ["2 (3)", "1.2"]])
+    got = fails(one, head[:3] + [seg("1.1", 500, 500, 580, 550), seg("1.2", 500, 600, 580, 650),
+                                 seg("10", 120, 500, 180, 550), seg("2", 120, 950, 150, 1000)])
+    must([g[0] for g in got][:1] == ["rows"], f"case 'number-labels': no printed row gave {got}")
+    # One label for several rows (TABLE 4.6's `2x(102)`), or words, keep the element-label rule.
+    must(number_labels([["1", "5"], ["2", "5"]], [1]) and not number_labels(
+        [["2x(1)", "5"], ["2x(1)", "6"]], [1]) and not number_labels(
+        [["1", "5"], ["x", "6"]], [1]) and not number_labels([["1", "5"]], [0, 1]),
+        "case 'number-labels' took the wrong first columns")
+    # header-digits: the 7 stands between two columns 120 pixels apart, over `1` and `2`.
+    master = table(["", "Floor", "n = 7 CASE 1", "n = 7 CASE 2"],
+                   [["UP", "11", "1.8", "3.5"], ["UP", "10", "2.3", "4.5"],
+                    ["UP", "9", "4.3", "8.6"]])
+    head = [cap, seg("Floor", 60, 300, 200, 350), seg("n = ", 420, 200, 690, 250),
+            seg("7", 545, 200, 575, 250), seg("CASE", 420, 300, 480, 350),
+            seg("1", 485, 300, 515, 350), seg("CASE", 560, 300, 602, 350),
+            seg("2", 605, 300, 635, 350)]
+    body = [seg(v, x, 500 + 100 * i, x + 80, 550 + 100 * i)
+            for i, r in enumerate((("11", "1.8", "3.5"), ("10", "2.3", "4.5"), ("9", "4.3", "8.6")))
+            for v, x in zip(r, (80, 460, 580))]
+    up = ("label", "group 1", "UP", "")  # the words down the side, which the reading lacks
+    got = fails(master, head + body)
+    must(got == [up], f"case 'header-digits' gave {got}")
+    got = fails(master, head + body + [seg("8", 495, 850, 505, 870)])
+    must(("cell", "after row 3, column 3", "", "8") in got and len(got) == 2,
+         f"case 'header-digits': a speck below the body gave {got}")
+    # A number the master lacks is reported wherever it starts, above the first row or in it.
+    for y in range(440, 550, 5):
+        got = fails(master, head + body + [seg("6.6", 465, y, 535, y + 45)])
+        must(len(got) > 1 and any("6.6" in str(g) or g[0] == "rows" for g in got),
+             f"case 'header-digits': an extra number at {y} gave {got}")
+    got = fails(master, head + body[:3] + body[6:])  # a body row the reading lost
+    must(any(g[0] in ("rows", "cell") for g in got), f"case 'header-digits': a lost row gave {got}")
+    got = fails(master, [cap, body[1]])
+    must([g[0] for g in got] == ["columns"], f"case 'header-digits': one number gave {got}")
+    # half-lines: TABLE 5.4's shape, each pair of numbers half a line below the last, the two
+    # numbers of a pair 15 pixels apart (the page is tilted), the last rows one number each.
+    rows = [["7.00", "", "7.10", ""], ["", "5.62", "", "3.98"], ["6.25", "", "6.40", ""],
+            ["", "5.63", "", "3.97"], ["", "", "4.00", ""]]
+    master = table(["n", "m", "N", "M"], rows)
+    segs = [cap] + [seg(h, x, 300, x + 40, 350) for h, x in
+                    (("n", 120), ("m", 420), ("N", 720), ("M", 1020))]
+    segs += [seg(v, 100 + 300 * c, 500 + 45 * i + 5 * c, 200 + 300 * c, 550 + 45 * i + 5 * c)
+             for i, r in enumerate(rows) for c, v in enumerate(r) if v]
+    segs = [{**s, "box": [s["box"][0], s["box"][1] + 5, s["box"][2], s["box"][3] + 5]}
+            if s["text"] == "7.10" else s for s in segs]
+    got = fails(master, segs)
+    must(not got, f"case 'half-lines' failed: {got}")
+    moved = table(["n", "m", "N", "M"], [rows[0], ["", "5.62", "", ""], ["6.25", "", "6.40", ""],
+                                         ["", "5.63", "", "3.98"], ["", "", "4.00", "3.97"]])
+    must(fails(moved, segs), "case 'half-lines': numbers moved down a row were accepted")
+    got = fails(master, segs + [seg("6", 450, 800, 470, 830), seg("3", 450, 220, 470, 250)])
+    must(("cell", "after row 5, column 2", "", "6") in got
+         and ("cell", "after row 0, column 2", "", "3") in got and len(got) == 3,
+         f"case 'half-lines': specks above and below the rows gave {got}")
+    got = fails(master, segs[:-1])  # the last one-number row is not in the reading
+    must([g[0] for g in got] == ["rows"], f"case 'half-lines': a lost last row gave {got}")
+    got = fails(master, segs + [seg("9", 130, 760, 160, 800), seg("8", 730, 760, 760, 800)])
+    must([g[0] for g in got] == ["rows"], f"case 'half-lines': a row too many gave {got}")
+    apart = [cap] + [seg(v, 100 + 300 * c, y, 200 + 300 * c, y + 40) for v, c, y in
+                     (("7.00", 0, 400), ("7.10", 2, 460), ("5.62", 1, 520), ("3.98", 3, 580))]
+    got = fails(master, apart)  # no line of two numbers at all
+    must(got and got[0][0] == "rows", f"case 'half-lines': single numbers gave {got}")
+    got = fails(master, segs[:5])
+    must([g[0] for g in got] == ["columns"], f"case 'half-lines': an empty body gave {got}")
+    must(staggered([["1", "", "2"], ["", "3", ""]], [0, 1, 2])
+         and not staggered([["1", "", "2"], ["", "3", "4"]], [0, 1, 2])
+         and not staggered([["1"], [""]], [0]), "case 'half-lines': staggered is wrong")
 
 
 def files_check(must, master, reading, empty, sub):
