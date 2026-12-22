@@ -1243,7 +1243,7 @@ def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
     a band that reads as nothing."""
     segs, dropped = _segments(engine, png_path)
     if not segs:  # guard: page-empty
-        raise SystemExit(f"{png_path}: nothing was read on the page")
+        raise SystemExit("nothing was read on the page")
     replaced = [[] for _ in rereads]
     for n, box in enumerate(rereads):
         for s in [s for s in segs if _centred(s["box"], box)]:
@@ -1318,13 +1318,16 @@ def row_order(line, h):
                 line[i], line[i + 1] = b, a
 
 
-def read_regions(engine, png_path, height, render, dest, boxes, rereads, roman=False):
+def read_regions(label, engine, png_path, height, render, dest, boxes, rereads, roman=False):
     """read_page with the page's --band boxes and --reread boxes, each drawn by render(box,
-    path): the part of the reading file that depends on them."""
-    lines, dropped = band_files(
-        render, rereads + boxes, dest,
-        lambda bands: read_page(engine, png_path, height, roman=roman, bands=bands,
-                                rereads=rereads))
+    path): the part of the reading file that depends on them. An error names the page, label."""
+    try:
+        lines, dropped = band_files(
+            render, rereads + boxes, dest,
+            lambda bands: read_page(engine, png_path, height, roman=roman, bands=bands,
+                                    rereads=rereads))
+    except SystemExit as exc:
+        raise SystemExit(f"p. {label}: {exc}") from None
     out = {"lines": lines, "dropped": dropped}
     if boxes:
         out["bands"] = boxes
@@ -1371,7 +1374,7 @@ def cmd_read(args):
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
                              f"{version('onnxruntime')}, use_cls off, min_score {MIN_SCORE}",
-                   **read_regions(engine, tmp, pix.height, render, dest,
+                   **read_regions(label, engine, tmp, pix.height, render, dest,
                                   band_boxes.get(label, []), reread_boxes.get(label, []),
                                   roman=bool(re.fullmatch(r"[ivxlc]+", label)))}
             (dest / f"{stem(label)}.json").write_text(
@@ -1871,7 +1874,7 @@ def self_check():
             sys.exit(f"self-check: case 'reread-lost': {name}: lost should be {want}")
     # A page, or a plain band, that reads as nothing fails: its lines would be missing unseen.
     nothing = SimpleNamespace(boxes=None, txts=None, scores=None, word_results=None)
-    for empty, bands, want in (("p.png", [], "p.png: nothing was read on the page"),
+    for empty, bands, want in (("p.png", [], "nothing was read on the page"),
                                ("b.png", [(90, 95, "b.png")],
                                 "--band at 90,95: nothing was read in it")):
         try:
@@ -1947,19 +1950,26 @@ def self_check():
         def note(box, path):
             drawn.append(box)
             Path(path).write_bytes(b"png")
-        out = read_regions(lambda path, **kw: reread("b.png" if "band0" in str(path) else "none"
-                                                     if "band" in str(path) else path, **kw),
+        out = read_regions("8", lambda path, **kw: reread(
+            "b.png" if "band0" in str(path) else "none" if "band" in str(path) else path, **kw),
                            "p.png", 1000, note, td, [[700, 1, 800, 9]], [[90, 95, 320, 142]])
         if drawn != [[90, 95, 320, 142], [700, 1, 800, 9]] or (out["bands"], out["rereads"]) != (
                 [[700, 1, 800, 9]], [[90, 95, 320, 142]]):
             sys.exit(f"self-check: case 'read-regions': drew {drawn}, recorded {out}")
         if "read again on its own" not in [d["why"] for d in out["dropped"]]:
             sys.exit(f"self-check: case 'read-regions': the reread was not used: {out['lines']}")
-        out = read_regions(reread, "p.png", 1000, note, td, [], [])
+        out = read_regions("8", reread, "p.png", 1000, note, td, [], [])
         if set(out) != {"lines", "dropped"}:
             sys.exit(f"self-check: case 'read-regions': a page with no box recorded {set(out)}")
+        try:
+            read_regions("8", lambda path, **kw: nothing, "p.png", 1000, note, td, [], [])
+            got = "nothing raised"
+        except SystemExit as exc:
+            got = str(exc)
+        if got != "p. 8: nothing was read on the page":
+            sys.exit(f"self-check: case 'read-regions': the error names no page: {got}")
         for roman, why in ((False, []), (True, ["page number"])):
-            out = read_regions(stub, "p.png", 1000, note, td, [], [], roman=roman)
+            out = read_regions("8", stub, "p.png", 1000, note, td, [], [], roman=roman)
             if [d["why"] for d in out["dropped"]] != why:
                 sys.exit(f"self-check: case 'read-regions': roman={roman} dropped {out['dropped']}")
     # band-page: a --band on a page that is not being read fails rather than being skipped.
