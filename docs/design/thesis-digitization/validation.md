@@ -424,8 +424,9 @@ The formula then fails as `locate`, and the fix is a better reading, never a ski
 `validate_prose.py read --band PAGE:X0,Y0,X1,Y1` also reads that region on its own and adds
 the words that meet nothing the full-page read has. `--reread` takes the same box, but its
 reading replaces the page segments whose middle lies in the box, for a line that was read in
-part. The reading file records both kinds of box, and lists what a reread replaced under
-`dropped`.
+part. A reread whose words do not span each segment it replaces fails, so it cannot take a line
+out of the reading. The reading file records both kinds of box, and lists what a reread
+replaced under `dropped`.
 
 A fresh Opus context read each crop alone with the equation prompt, as LaTeX; a second fresh
 context, the judge, read the same crops with the same prompt. Neither saw the master or the

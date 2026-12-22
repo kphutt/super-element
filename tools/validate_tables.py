@@ -16,7 +16,8 @@ figures/table-4-4.png, with the files in tests/tables/. `check`, `crops`, `settl
 `judge-merge` default to it; give FILE, --table, --crop and the file options for another table.
 The design is docs/design/thesis-digitization/validation.md, phase 3.
 
-The master table. A caption paragraph starting "TABLE n.n" (italics allowed), then the first
+The master table. A caption paragraph starting "TABLE n.n", or "Table n.n" and two
+spaces where the scan prints mixed case (italics allowed), then the first
 Markdown pipe table after it. Its first row is the header, one cell per printed column, the
 words of a spanning heading repeated in each column it spans. A body cell that parses as a
 number is a number; the first column holds the row's element label, repeated on every row of
