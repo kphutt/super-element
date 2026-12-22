@@ -81,6 +81,7 @@ The tools in `tools/`:
 - `build_page_map.py` — builds `source/page-map.json` from the printed page numbers read off the scan
 - `montage_pagenums.py` — tiles page corners into contact sheets for reading those page numbers
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
+- `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
 `digitize.py` is organized internally around these concerns, and will split into a small package
 only when a second handler needs the shared core:

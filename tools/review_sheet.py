@@ -1,0 +1,533 @@
+"""
+review_sheet.py - one local HTML page for checking the readings an agent settled, against the scan.
+
+    python tools/review_sheet.py thesis/ledger/04-applications.json     # every one in a ledger
+    python tools/review_sheet.py --all --sample 30                      # 30 drawn from them all
+    python tools/review_sheet.py --score review-answers.json            # count the answers
+    python tools/review_sheet.py --self-test                            # needs no scan
+
+A ledger entry marked `by: agent` is a disagreement between the transcription and a second
+reading that an agent settled by looking at the scan. No person has confirmed it. The page shows
+each one beside its place on the scan, with three buttons: right, wrong, unsure. The answers are
+kept in the browser as you go, and "Save answers" writes them to a file, which --score reads.
+Neither the page nor --score changes a ledger or marks anything as confirmed by a person.
+
+--sample N draws N entries, always the same ones for the same --seed and the same ledgers, so a
+person can estimate how often the agent was wrong without reading them all. The seed is on the
+page and in the answers file. --score gives the share marked wrong, with a 95% range.
+
+The page needs source/Peter-Thesis.pdf (python tools/fetch_scan.py) and tools/requirements.txt.
+Nothing is written unless every entry chosen has its card and every card its picture: an entry
+that matches no disagreement, or whose picture cannot be cut, stops the run (exit 1).
+"""
+import argparse
+import base64
+import hashlib
+import html
+import importlib.util
+import io
+import json
+import math
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("validate", ROOT / "tools" / "validate.py")
+val = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(val)
+vp, ve, vt = val.vp, val.ve, val.vt
+
+OUT = ROOT / "review"   # gitignored
+ANSWERS = ("right", "wrong", "unsure")
+MARGIN = 170            # scan pixels at 300 DPI shown above and below the spot, about three lines
+KINDS = {"equations": "equation", "tables": "table"}
+
+
+class SheetError(Exception):
+    """An entry or a picture is missing, so no page is written."""
+
+
+# ----------------------------------------------------------------------------
+# Which entries, and where each one sits
+# ----------------------------------------------------------------------------
+def entry_id(ledger, entry):
+    """Names one reading. Any edit to the entry changes it, so an old answer cannot be counted
+    for a reading that has since changed."""
+    key = json.dumps([ledger, entry], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def chosen(ledgers, sample=None, seed=1):
+    """[(id, ledger name, entry)] of the agent-settled entries of {ledger name: ledger}, in
+    ledger order; with sample, that many of them, drawn by a hash of the seed and the id."""
+    out, seen = [], set()
+    for name, ledger in ledgers.items():
+        for e in ledger.get("settled", []):
+            i = entry_id(name, e)
+            if e["by"] == "agent" and i not in seen:  # guard: agent-only
+                seen.add(i)
+                out.append((i, name, e))
+    if sample is None:
+        return out
+    order = sorted(out, key=lambda x: hashlib.sha256(f"{seed}:{x[0]}".encode()).hexdigest())
+    drawn = {i for i, *_ in order[:sample]}
+    return [x for x in out if x[0] in drawn]
+
+
+def located(tree, name):
+    """{entry as JSON: spot} for one ledger: where each settled entry sits on the scan.
+
+    A spot is {pdf_index or crop, boxes, before, printed, after}. An entry the checks use but
+    tie to no words of the reading (such as an equation number) has no boxes: the page shows its
+    whole page or table. An entry that matches no disagreement raises SheetError."""
+    stem, _, kind = Path(name).stem.partition(".")
+    chapters, sections, fails = val.coverage(tree)
+    expected = {Path(n).stem: pages for n, _, pages in chapters}.get(stem)
+    path = tree.thesis / f"{stem}.md"
+    if fails or expected is None or not path.exists():  # guard: no-chapter
+        raise SheetError(f"{name}: no chapter file thesis/{stem}.md in ROADMAP.md")
+    text = path.read_text(encoding="utf-8")
+    ledger = json.loads((tree.thesis / "ledger" / name).read_text(encoding="utf-8"))
+    ocr = vp.load_readings(tree.thesis.joinpath(*val.READING_DIR), expected)
+    spots, notes = {}, []
+
+    def put(entry, **spot):
+        spots.setdefault(json.dumps(entry, sort_keys=True), spot)
+
+    if kind == "":
+        res = vp.check_text(text, expected, ocr, ledger)
+        notes = res["notes"]
+        for w in res["windows"]:
+            if "settled" in w:
+                a, b = w["src"]
+                put(w["settled"], pdf_index=w["reading_obj"]["pdf_index"],
+                    boxes=vp.crop_pieces(w), before=text[max(0, a - 60):a], printed=text[a:b],
+                    after=text[b:b + 60])
+    elif kind == "equations":
+        second = ve.load_json(tree.thesis / "readings" / "equations.json", {"readings": {}})
+        res = ve.check_text(text, expected, ocr, second, {"readings": {}}, ledger, sections)
+        notes = res["notes"]
+        for it in res["items"]:
+            if "settled" in it:
+                put(it["settled"], pdf_index=it["pdf_index"], boxes=[it["box"]],
+                    printed=it["tex"])
+    elif kind == "tables":
+        for number in {e["table"]: None for e in ledger["settled"]}:
+            crop = vp.table_crop(number)
+            rpath = tree.thesis.joinpath(*val.TABLE_READING_DIR, f"{crop}.json")
+            reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
+            res = vt.check_table(text, number, reading, ledger)
+            notes = notes + res["notes"]
+            for it in res["items"]:
+                if "settled" in it:
+                    put(it["settled"], crop=crop, turn=reading.get("rotate", 0),
+                        boxes=it["pieces"], printed=it["master"])
+    else:  # guard: ledger-kind
+        raise SheetError(f"{name}: not a prose, equations or tables ledger")
+    stale = [n for n in notes if n.startswith("stale ledger entry")]
+    if stale:  # guard: stale
+        raise SheetError(f"{name}: " + "; ".join(stale))
+    for e in ledger["settled"]:
+        if "page" in e and e["page"] in ocr:
+            put(e, pdf_index=ocr[e["page"]]["pdf_index"], boxes=[], printed=e["master"])
+    return spots
+
+
+# ----------------------------------------------------------------------------
+# Pictures
+# ----------------------------------------------------------------------------
+def _png(img):
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def pictures(tree):
+    """A function from a spot to its PNGs: [close-up, strip of the page], or [whole page]."""
+    import pymupdf
+    from PIL import Image, ImageDraw
+    if not vp.PDF.exists():  # guard: no-scan
+        raise SheetError("no scan at source/Peter-Thesis.pdf: run python tools/fetch_scan.py")
+    doc = pymupdf.open(vp.PDF)
+    held = {}
+
+    def page_of(spot):
+        key = spot.get("crop") or spot["pdf_index"]
+        if key not in held:
+            held.clear()
+            if "crop" in spot:
+                path = tree.figures / f"{spot['crop']}.png"
+                if not path.exists():  # guard: no-crop-file
+                    raise SheetError(f"no picture figures/{spot['crop']}.png")
+                held[key] = vt.upright(Image.open(path), spot["turn"]).convert("L")
+            else:
+                pix = doc[key].get_pixmap(dpi=vp.DPI, colorspace=pymupdf.csGRAY)
+                held[key] = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+        return held[key]
+
+    def cut(spot):
+        page = page_of(spot)
+        if not spot["boxes"]:
+            whole = page.copy()
+            whole.thumbnail((1600, 2200))
+            return [_png(whole)]
+        x0, y0 = (min(b[k] for b in spot["boxes"]) for k in (0, 1))
+        x1, y1 = (max(b[k] for b in spot["boxes"]) for k in (2, 3))
+        near = page.crop((max(0, x0 - 90), max(0, y0 - 30), min(page.width, x1 + 90),
+                          min(page.height, y1 + 30)))
+        top = max(0, y0 - MARGIN)
+        strip = page.crop((0, top, page.width, min(page.height, y1 + MARGIN))).convert("RGB")
+        draw = ImageDraw.Draw(strip)
+        for a, b, c, d in spot["boxes"]:
+            draw.rectangle((a - 9, b - top - 9, c + 9, d - top + 9), outline=(200, 30, 30),
+                           width=4)
+        return [_png(near), _png(strip.quantize(32))]
+    return cut
+
+
+# ----------------------------------------------------------------------------
+# The page
+# ----------------------------------------------------------------------------
+STYLE = """
+body{font:17px/1.45 system-ui,sans-serif;margin:0 auto;max-width:900px;padding:12px;color:#1b1b1b;
+background:#f4f4f2}
+section{background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px;margin:0 0 20px}
+section.done{border-left:8px solid #35633f}
+h2{font-size:16px;margin:0 0 8px}
+img{display:block;max-width:100%;margin:8px 0;border:1px solid #ddd}
+.text{font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{background:#ffe08a}
+.answers{display:flex;gap:8px;margin:10px 0}
+.answers button{flex:1;padding:14px 4px;font-size:17px;border:1px solid #888;border-radius:6px;
+background:#fff;color:#1b1b1b}
+.answers button[aria-pressed=true]{background:#1f4f7a;color:#fff}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:8px}
+footer{position:sticky;bottom:0;background:#f4f4f2;padding:10px 0}
+#save{font-size:17px;padding:12px 18px}
+"""
+SCRIPT = """
+const sheet = JSON.parse(document.getElementById('sheet').textContent);
+const key = 'review-sheet-' + sheet.sheet;
+let state = {};
+try { state = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+function show() {
+  let n = 0;
+  for (const card of document.querySelectorAll('section[data-id]')) {
+    const got = state[card.dataset.id] || {};
+    if (got.answer) n++;
+    card.classList.toggle('done', !!got.answer);
+    for (const b of card.querySelectorAll('button'))
+      b.setAttribute('aria-pressed', String(b.value === got.answer));
+  }
+  document.getElementById('count').textContent = n + ' of ' + sheet.entries.length + ' answered';
+}
+function keep() {
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+  show();
+}
+for (const card of document.querySelectorAll('section[data-id]')) {
+  const id = card.dataset.id, note = card.querySelector('input');
+  note.value = (state[id] || {}).note || '';
+  note.addEventListener('input', () => {
+    state[id] = Object.assign({}, state[id], {note: note.value}); keep(); });
+  for (const b of card.querySelectorAll('button'))
+    b.addEventListener('click', () => {
+      state[id] = Object.assign({}, state[id], {answer: b.value}); keep(); });
+}
+document.getElementById('save').addEventListener('click', () => {
+  const out = Object.assign({}, sheet, {answers: state});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)],
+                                        {type: 'application/json'}));
+  a.download = 'review-answers-' + sheet.sheet + '.json';
+  a.click();
+});
+show();
+"""
+
+
+def where_of(name, e):
+    stem, _, kind = Path(name).stem.partition(".")
+    if "table" in e:
+        place = f"TABLE {e['table']}, {e['part']}, {e['where']}"
+    else:
+        place = f"p. {e['page']}" + (f", {KINDS[kind]}" if kind else "")
+    return f"{stem}, {place}"
+
+
+def card(n, i, name, e, spot, pngs):
+    esc = html.escape
+    printed = spot["printed"] or ""
+    shown = f"<mark>{esc(printed)}</mark>" if printed.strip() else "<mark>(nothing here)</mark>"
+    images = "".join(
+        f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
+        for p in pngs)
+    hint = "" if spot["boxes"] else "<p>The exact spot is not recorded, so this is all of it.</p>"
+    buttons = "".join(f'<button type="button" value="{a}">{a.capitalize()}</button>'
+                      for a in ANSWERS)
+    return (f'<section data-id="{i}"><h2>{n}. {esc(where_of(name, e))}</h2>{hint}{images}'
+            f'<p>The transcription says:</p><p class="text">{esc(spot.get("before", ""))}{shown}'
+            f'{esc(spot.get("after", ""))}</p>'
+            f'<div class="answers">{buttons}</div>'
+            '<input aria-label="Note" placeholder="Note, such as what the scan shows">'
+            f'<details><summary>What the other reading and the agent said</summary>'
+            f'<p>Other reading:</p><p class="text">{esc(str(e["reading"])) or "(nothing)"}</p>'
+            f'<p>Agent: {esc(e["evidence"])}</p></details></section>\n')
+
+
+def build(entries, spots, cut, seed=None, of=None):
+    """The page for entries [(id, ledger name, entry)]. spots: {ledger name: located()};
+    cut: a function from a spot to its PNGs. Raises SheetError on a missing entry or picture."""
+    cards = []
+    for n, (i, name, e) in enumerate(entries, 1):
+        spot = spots[name].get(json.dumps(e, sort_keys=True))
+        if spot is None:  # guard: no-spot
+            raise SheetError(f"{where_of(name, e)}: the entry matches nothing on the scan")
+        pngs = cut(spot)
+        if not all(pngs):  # guard: no-picture (page_gaps catches a card with none at all)
+            raise SheetError(f"{where_of(name, e)}: no picture of the scan")
+        cards.append(card(n, i, name, e, spot, pngs))
+    ids = [i for i, *_ in entries]
+    sheet = hashlib.sha256(json.dumps([seed, ids]).encode()).hexdigest()[:12]
+    data = {"sheet": sheet, "seed": seed, "drawn_from": of,
+            "ledgers": sorted({name for _, name, _ in entries}), "entries": ids}
+    drawn = (f"A sample of {len(ids)} from {of}, seed {seed}." if seed is not None
+             else f"All {len(ids)}.")
+    blob = json.dumps(data).replace("<", "\\u003c")
+    page = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Check the readings</title><style>{STYLE}</style></head><body>\n"
+            "<h1>Check the readings</h1>\n"
+            f"<p>{drawn} An agent settled each of these by looking at the scan; no person has "
+            "confirmed them. Does the scan print the highlighted text? The transcription keeps "
+            "the author's own spelling and errors, so a printed mistake that is copied exactly "
+            "is right. The red box marks the spot.</p>\n" + "".join(cards) +
+            '<footer><span id="count"></span> <button type="button" id="save">Save answers'
+            "</button></footer>\n"
+            f'<script type="application/json" id="sheet">{blob}</script>\n'
+            f"<script>{SCRIPT}</script>\n</body></html>\n")
+    missing = page_gaps(page, ids)
+    if missing:  # guard: gaps
+        raise SheetError("; ".join(missing))
+    return page
+
+
+def page_gaps(page, ids):
+    """What the finished page lacks: each entry must have one card, holding a picture."""
+    held = {}
+    for i, body in re.findall(r'(?s)<section data-id="([0-9a-f]+)">(.*?)</section>', page):
+        held.setdefault(i, []).append(body)
+    out = []
+    for i in ids:
+        bodies = held.get(i, [])
+        if len(bodies) != 1:  # guard: gap-entry
+            out.append(f"entry {i} has {len(bodies)} cards")
+        elif not re.search(r'src="data:image/png;base64,[A-Za-z0-9+/=]+"', bodies[0]):
+            out.append(f"entry {i} has no picture")  # guard: gap-picture
+    return out
+
+
+# ----------------------------------------------------------------------------
+# Counting the answers
+# ----------------------------------------------------------------------------
+def wilson(k, n, z=1.96):
+    """The 95% Wilson score interval for k of n."""
+    p, d = k / n, 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, mid - half), min(1.0, mid + half)
+
+
+def score(data, ledgers):
+    """([line], exit status) for an answers file against the ledgers as they are now."""
+    known = {i: where_of(name, e) for i, name, e in chosen(ledgers)}
+    answers = data["answers"]
+    lines, problems, count = [], [], dict.fromkeys(ANSWERS, 0)
+    for i in data["entries"]:
+        got = answers.get(i, {})
+        if i not in known:  # guard: score-changed
+            problems.append(f"entry {i} is no longer in the ledgers as it was shown")
+        elif got.get("answer") not in ANSWERS:  # guard: score-unanswered
+            problems.append(f"not answered: {known[i]}")
+        else:
+            count[got["answer"]] += 1
+            if got["answer"] != "right":
+                note = f": {got['note']}" if got.get("note") else ""
+                lines.append(f"{got['answer']}: {known[i]}{note}")
+    lines.append(", ".join(f"{count[a]} {a}" for a in ANSWERS) + f", of {len(data['entries'])}")
+    sure = count["right"] + count["wrong"]
+    if sure and not problems:
+        lo, hi = wilson(count["wrong"], sure)
+        lines.append(f"wrong: {count['wrong']} of the {sure} answered right or wrong, "
+                     f"{count['wrong'] / sure:.0%}" +
+                     (f" (95% range {lo:.0%} to {hi:.0%}, sample of {len(data['entries'])} from "
+                      f"{data['drawn_from']}, seed {data['seed']})"
+                      if data["seed"] is not None else ""))
+    return lines + [f"MISSING {p}" for p in problems], 1 if problems else 0
+
+
+# ----------------------------------------------------------------------------
+# Self-test: synthetic ledgers and pictures, no scan
+# ----------------------------------------------------------------------------
+def self_check():
+    def must(cond, msg):
+        if not cond:
+            sys.exit(f"self-test FAILED: {msg}")
+
+    def refuses(fn, words):
+        try:
+            fn()
+        except SheetError as err:
+            return words in str(err)
+        return False
+
+    def entry(k, by="agent"):
+        return {"page": str(k), "master": f"m{k}", "reading": "r<b>", "before": "", "after": "",
+                "scan": "master", "by": by, "evidence": "seen", "reason": "why"}
+
+    def spot(**kw):
+        return {"pdf_index": 0, "boxes": [[0, 0, 5, 5]], "printed": "a < b", "before": "x<y",
+                "after": "y>z", **kw}
+
+    ledgers = {"01-one.json": {"settled": [entry(k) for k in range(40)]
+                               + [entry(90, "blind judge"), entry(91, "person"), entry(0)]}}
+    every = chosen(ledgers)
+    must(len(every) == 40, "only agent-settled entries are chosen, a repeated one once")
+    a, b = chosen(ledgers, 30, 1), chosen(ledgers, 30, 1)
+    must(a == b and len({i for i, *_ in a}) == 30, "a seed draws the same 30 entries each time")
+    must(a != chosen(ledgers, 30, 2), "another seed draws others")
+    must([x for x in every if x in a] == a, "a sample keeps the ledger's order")
+    must(chosen(ledgers, 99) == every, "a sample larger than the ledger is all of it")
+    must(entry_id("a", entry(1)) != entry_id("b", entry(1)), "the ledger's name is in the id")
+
+    spots = {"01-one.json": {json.dumps(e, sort_keys=True): spot() for _, _, e in every}}
+    page = build(a, spots, lambda s: [b"png"], seed=1, of=40)
+    ids = [i for i, *_ in a]
+    must(page.count("<section data-id=") == 30 and "seed 1." in page, "30 cards and the seed")
+    must(all(x in page for x in ("a &lt; b", "r&lt;b&gt;", "x&lt;y", "y&gt;z")),
+         "the readings are escaped")
+    must('name="viewport"' in page, "the page fits a phone")
+    blob = json.loads(re.search(r'(?s)id="sheet">(.*?)</script>', page).group(1))
+    must(blob["entries"] == ids and blob["seed"] == 1 and blob["drawn_from"] == 40,
+         "the answers file names the entries, the seed and the ledger's size")
+    must("(nothing here)" in card(1, "ab", "01-one.json", entry(1), spot(printed=""), [b"p"]),
+         "a speck reads as nothing printed")
+    must("exact spot" in card(1, "ab", "01-one.json", entry(1), spot(boxes=[]), [b"p"]),
+         "an entry with no spot says so")
+    # A missing entry: no spot for it, or no card on the finished page.
+    gone = {"01-one.json": dict(list(spots["01-one.json"].items())[1:])}
+    must(refuses(lambda: build(every, gone, lambda s: [b"png"]), "matches nothing"),
+         "an entry with no spot stops the page")
+    must(page_gaps(page, ids) == [], "a whole page has no gaps")
+    must(page_gaps(page, ids + ["feed"]) == ["entry feed has 0 cards"], "a missing card is named")
+    # A missing crop: none cut, an empty one, or a card that lost its picture.
+    for pngs in ([], [b""], [b"png", b""]):
+        must(refuses(lambda pngs=pngs: build(every, spots, lambda s: pngs), "no picture"),
+             f"pictures {pngs} stop the page")
+    bare = re.sub(r'<img alt="the scan"[^>]*>', "", page, count=1)
+    must(page_gaps(bare, ids) == [f"entry {ids[0]} has no picture"], "a lost picture is named")
+
+    # Finding the entries, on the synthetic tree tools/validate.py's own self-test uses.
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = val.build_tree(tmp)
+        md = tree.thesis / "01-one.md"
+        val.write(md, md.read_text(encoding="utf-8").replace("versatile", "versatiIe"))
+        regions = {"crops": {}, "models": {}}
+        ocr = vp.load_readings(tree.thesis.joinpath(*val.READING_DIR), ["idx 2", "1", "2"])
+        w, = vp.check_text(md.read_text(encoding="utf-8"), ["idx 2", "1", "2"], ocr,
+                           {"settled": [], "kept": []}, regions)["windows"]
+        e = {**entry(1), **{k: w[k] for k in ("master", "reading", "before", "after")}}
+        lpath = tree.thesis / "ledger" / "01-one.json"
+        val.write(lpath, json.dumps({"settled": [e], "kept": []}))
+        got = located(tree, "01-one.json")[json.dumps(e, sort_keys=True)]
+        must(got["printed"] == "versatiIe" and got["boxes"] and got["before"].endswith("is a "),
+             f"a settled entry is found with its words and its boxes: {got}")
+        val.write(lpath, json.dumps({"settled": [{**e, "master": "x"}], "kept": []}))
+        must(refuses(lambda: located(tree, "01-one.json"), "stale"), "a stale entry stops the run")
+        must(refuses(lambda: located(tree, "09-none.json"), "no chapter file"),
+             "a ledger with no chapter stops the run")
+        val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
+        must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
+             "an unknown ledger kind stops the run")
+
+    # Counting.
+    data = {**blob, "answers": {i: {"answer": "right"} for i in ids}}
+    data["answers"][ids[0]] = {"answer": "wrong", "note": "a comma"}
+    data["answers"][ids[1]] = {"answer": "unsure"}
+    lines, status = score(data, ledgers)
+    must(status == 0 and "28 right, 1 wrong, 1 unsure, of 30" in lines, f"counts: {lines}")
+    must("1 of the 29" in lines[-1] and "3% (95% range 1% to 17%" in lines[-1], lines[-1])
+    must(any(x.startswith("wrong: 01-one, p. ") and x.endswith(": a comma") for x in lines),
+         "a wrong reading is listed with its note")
+    del data["answers"][ids[2]]
+    lines, status = score(data, ledgers)
+    must(status == 1 and any(x.startswith("MISSING not answered") for x in lines),
+         "an unanswered entry fails the count")
+    must(not any("95% range" in x for x in lines), "no rate from a part-answered sheet")
+    first = json.loads(json.dumps(ledgers))
+    for e in first["01-one.json"]["settled"]:
+        e["reading"] += "x"
+    lines, status = score(data, first)
+    must(status == 1 and any("no longer in the ledgers" in x for x in lines),
+         "an answer for a changed entry fails the count")
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("ledger", nargs="*", help="ledger files under thesis/ledger/")
+    ap.add_argument("--all", action="store_true", help="every ledger under thesis/ledger/")
+    ap.add_argument("--sample", type=int, metavar="N", help="draw N of the entries")
+    ap.add_argument("--seed", type=int, default=1, help="which sample to draw (default 1)")
+    ap.add_argument("--out", help="the HTML file to write (default under review/)")
+    ap.add_argument("--score", metavar="ANSWERS", help="count a saved answers file")
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")
+    self_check()
+    if args.self_test:
+        print("self-test passed")
+        return 0
+    tree = val.Tree(ROOT)
+    folder = tree.thesis / "ledger"
+    if args.score:
+        data = json.loads(Path(args.score).read_text(encoding="utf-8"))
+        names = data["ledgers"]
+    else:
+        names = [p.name for p in sorted(folder.glob("*.json"))] if args.all else \
+            [Path(p).name for p in args.ledger]
+    if not names:
+        ap.error("name a ledger, or use --all")
+    if args.sample is not None and args.sample < 1:
+        ap.error("--sample takes a number above 0")
+    try:
+        for n in names:
+            if not (folder / n).exists():
+                raise SheetError(f"no ledger thesis/ledger/{n}")
+        ledgers = {n: json.loads((folder / n).read_text(encoding="utf-8")) for n in names}
+        if args.score:
+            lines, status = score(data, ledgers)
+            print("\n".join(lines))
+            return status
+        entries = chosen(ledgers, args.sample, args.seed)
+        if not entries:
+            raise SheetError("no agent-settled entries in " + ", ".join(names))
+        spots = {n: located(tree, n) for n in {name: None for _, name, _ in entries}}
+        seed = args.seed if args.sample else None
+        page = build(entries, spots, pictures(tree), seed, len(chosen(ledgers)))
+    except SheetError as err:
+        print(f"ERROR {err}")
+        return 1
+    stem = "all" if args.all else "+".join(Path(n).stem for n in names)
+    out = Path(args.out) if args.out else \
+        OUT / (stem + (f"-sample{args.sample}-seed{args.seed}" if seed is not None else "") + ".html")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8", newline="\n")
+    print(f"wrote {len(entries)} readings to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

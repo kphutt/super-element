@@ -1148,6 +1148,9 @@ failed, on the case named for that rule: 22 of 22.
 
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
+  `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
+  beside its place on the scan, and `--all --sample 30` draws 30 from every ledger to estimate
+  how often the agent was wrong. The answers go to a file; the tool never edits a ledger.
 - **Settlers in the other ledgers.** Only the prose ledger restricts `by` to `blind judge`,
   `person` or `agent`. The equation and table ledgers still accept any value, though the same
   reason applies to them; they should get the same rule.
