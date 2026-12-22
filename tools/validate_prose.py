@@ -1262,8 +1262,11 @@ def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
                 raise SystemExit(f"--reread {rereads[n]}: no page segment has its middle in it")
             gone = [s["text"] for s in lost(replaced[n], kept)]
             if gone:
+                near = [s["text"] for s in overlap]
                 raise SystemExit(f"--reread {rereads[n]}: its own reading, "
-                                 f"{[s['text'] for s in kept]}, does not cover {gone}")
+                                 f"{[s['text'] for s in kept]}, does not cover {gone}"
+                                 + (f"; dropped for meeting another segment: {near}, so take "
+                                    "that segment into the box" if near else ""))
         elif not more:  # guard: band-empty
             raise SystemExit(f"--band at {x0},{y0}: nothing was read in it")
         extra += kept
@@ -1892,6 +1895,21 @@ def self_check():
         got = str(exc)
     if got != "--reread [490, 95, 610, 142]: its own reading, [], does not cover ['far']":
         sys.exit(f"self-check: case 'reread-lost': the second box: {got}")
+    # A raised mark whose middle lies in a neighbour's box: the error says to take that in too.
+    def raised(path, return_word_box=True):
+        spans = ([("under", 100, 300, 110, 160), ("T", 200, 220, 100, 130)]
+                 if str(path) == "p.png" else [("T", 5, 25, 5, 35)])
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=quads, txts=[t for t, *_ in spans], scores=[0.99] * len(spans),
+                               word_results=[[(t, 0.99, q)] for (t, *_), q in zip(spans, quads)])
+    try:
+        read_page(raised, "p.png", 1000, bands=[(195, 95, "b.png")], rereads=[[195, 95, 225, 132]])
+        got = "nothing raised"
+    except SystemExit as exc:
+        got = str(exc)
+    if got != ("--reread [195, 95, 225, 132]: its own reading, [], does not cover ['T']; dropped for "
+               "meeting another segment: ['T'], so take that segment into the box"):
+        sys.exit(f"self-check: case 'reread-near': {got}")
     # A reread over blank paper, or beside every line's middle, replaces nothing and fails.
     try:
         read_page(second_empty, "p.png", 1000, bands=[(90, 95, "b.png"), (700, 95, "c.png")],
