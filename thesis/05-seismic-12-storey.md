@@ -480,7 +480,7 @@ For the study which follows connector shear stiffness $k_v$ in the non-rigid zon
 
 date a change in stiffness from $10^4$ kips/ft to fully rigid conditions (i.e., $k_v$ = $10^7$ kips/ft (14.6 x $10^7$ kN/m)). For the present panel wall, transitions are considered for two cases: a structure with rigid top storey and one with rigid mid-height storey.
 
-The procedure for selecting an appropriate transition is purely trial and error. The stiffness transitions indicated in Tables 5.4 and 5,5 are expressed in terms of exponent n and stiffness multiple m. A transition extends over either three or four storeys and is "linear" or "smooth". Linear implies a storey-to-storey change in n (as in Fig. 5.14); smooth denotes a more gradual change in connector stiffness $k_v$ as expressed by both n as well as m.
+The procedure for selecting an appropriate transition is purely trial and error. The stiffness transitions indicated in Tables 5.4 and 5.5 are expressed in terms of exponent n and stiffness multiple m. A transition extends over either three or four storeys and is "linear" or "smooth". Linear implies a storey-to-storey change in n (as in Fig. 5.14); smooth denotes a more gradual change in connector stiffness $k_v$ as expressed by both n as well as m.
 
 The case of a structure with monolithic top storey is demonstrated in Fig. 5.20. The diagrams show that a linear transition is significantly less effective in reducing force concentration compared to one that is smooth. The latter is seen to lead to decrease of peak force and a more uniform distribution. For a smooth transition over four storeys, peak force decreases by approximately 33 per cent (Fig. 5.20(b)). These curves demonstrate also that a stiffness transition tends to draw peak forces in the direction where maximum shear force would occur in a structure with uniform shear stiffness distribution (see Fig. 5.11(a)).
 
@@ -508,7 +508,7 @@ Horizontal storey shears for missing exterior panels, normalized to monolithic b
 
 ##### 5.4.3.1 Connector Forces
 
-Figures 5.26 through 5.28 show connector force distributions when panels are missing in the interior bay (Wall 2). It is observed that the discontinuity effect is confined mainly to the vicinity of the opening, with only small increases in shear forces $F_V$ (a maximum of 15 per cent when a panel is removed at level 2-3, Fig. 5.26(a)).
+Figures 5.26 through 5.28 show connector force distributions when panels are missing in the interior bay (Wall 2). It is observed that the discontinuity effect is confined mainly to the vicinity of the opening, with only small increases in shear forces $F_v$ (a maximum of 15 per cent when a panel is removed at level 2-3, Fig. 5.26(a)).
 
 However, a large increase in axial force $F_a$ in the connectors immediately adjacent to the missing panel is to be expected since a concentration of normal stress trajectories takes place next to the opening. Figures 5.26(b), 5.27(b) and 5.28(b) demonstrate this increase which can amount to as much as 20 times the corresponding values for the uniform structure. This maximum occurs when a panel is removed at level 2-3 (Fig. 5.26(b)). The magnitude of peak axial force decreases for panels missing at higher levels (Figs. 5.27(b) and 5.28(b)). The curves for axial-to-shear force ratios indicate similar localized effects, as shown by Figs. 5.26(c), 5.27(c) and 5.28(c).
 
@@ -520,7 +520,7 @@ ing values for the uniform structure. This maximum occurs when a panel is remove
 
 Thus, it may be concluded that the redistribution of internal forces, accomplished by large increases of axial connector forces, allows a structure with missing interior panels to maintain the overall response characteristics of the full structure without openings (see Table 5.6, Wall 2).
 
-Figures 5.29 through 5.31 present connector force distributions for panels missing in the exterior bay (Wall 3). Force concentrations are not as localized as for missing centre panels. Also, peak forces tend to assume much larger values. Shear force $F_V$ increases by as much as 50 to 150 per cent compared to the uniform structure, depending on the floor level where panels are missing (Figs. 5.29(a) through 5.31(a)). Axial forces $F_a$ experience extremely large increases, not only immediately adjacent to the missing panel but also well beyond. Peak axial forces reach values up to 40 times those for the corresponding uniform structure (Figs. 5.29(b) through 5.31(b)).
+Figures 5.29 through 5.31 present connector force distributions for panels missing in the exterior bay (Wall 3). Force concentrations are not as localized as for missing centre panels. Also, peak forces tend to assume much larger values. Shear force $F_v$ increases by as much as 50 to 150 per cent compared to the uniform structure, depending on the floor level where panels are missing (Figs. 5.29(a) through 5.31(a)). Axial forces $F_a$ experience extremely large increases, not only immediately adjacent to the missing panel but also well beyond. Peak axial forces reach values up to 40 times those for the corresponding uniform structure (Figs. 5.29(b) through 5.31(b)).
 
 <!-- page 158 -->
 
@@ -538,7 +538,7 @@ For a panel structure, it is generally assumed that elementary cantilevers posse
 
 floor mass is assigned to Wall 3, while Walls 1 and 2 carry 25 per cent each. Three cases of uniform connector shear stiffness are considered: $k_v$ = $10^7$ (14.6 x $10^7$), $10^4$(14.6 x $10^4$) and $10^2$(14.6 x $10^2$) kips/ft (kN/m).
 
-For all three of the above cases, no appreciable difference is evident for nearly all response values including connector shear forces, compared to the structure with uniform floor mass distribution. Changes reflecting non-uniformly distributed mass occur only in connector axial forces, as apparent from Fig. 5.32 where axial-to-shear force ratios are shown for $k_v$ = $10^7$(14.6 x $10^7$) and $10^4$ Kips/ft(14.6 x $10^4$ kN/m). These ratios indicate a noticeable increase in connector axial force of Joint 2 (Fig.5.1), adjacent to the higher intensity of floor mass. Axial forces in Joint 1, on the other hand, differ little from those for uniform floor mass distribution.
+For all three of the above cases, no appreciable difference is evident for nearly all response values including connector shear forces, compared to the structure with uniform floor mass distribution. Changes reflecting non-uniformly distributed mass occur only in connector axial forces, as apparent from Fig. 5.32 where axial-to-shear force ratios are shown for $k_v$ = $10^7$(14.6 x $10^7$) and $10^4$ kips/ft(14.6 x $10^4$ kN/m). These ratios indicate a noticeable increase in connector axial force of Joint 2 (Fig.5.1), adjacent to the higher intensity of floor mass. Axial forces in Joint 1, on the other hand, differ little from those for uniform floor mass distribution.
 
 Thus, changes in axial forces, though generally small in magnitude, allow the panel structure to maintain its response characteristics completely when non-uniform floor mass distribution exists.
 
