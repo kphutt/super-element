@@ -744,6 +744,12 @@ def self_check():
             args.seed = args.seed or 1
             must(out_file(args, ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
                  f"{argv} names its page {stem}.html")
+        many = [f"{k:02}-a-long-chapter-name.equations.json" for k in range(20)]
+        short = [out_file(parser().parse_args(m), m).name for m in (many, many[1:], many[:-1])]
+        must(all(len(x) < 60 for x in short) and short[0].startswith("20-ledgers-")
+             and len({x.split("-")[2] for x in short}) == 3, f"a long file name is cut: {short}")
+        code, said = command("--all", "--out", tmp)
+        must(code == 1 and "ERROR cannot write" in said, f"a page that cannot be saved: {said}")
         data["answers"] = {i: {"answer": "right"} for i in data["entries"]}
         val.write(Path(tmp) / "answers.json", json.dumps(data))
         code, said = command("--score", Path(tmp) / "answers.json")
@@ -808,6 +814,8 @@ def parser():
 def out_file(args, names):
     """The page's file when --out does not give one."""
     stem = "all" if args.all else "+".join(Path(n).stem for n in names)
+    if len(stem) > 120:  # guard: long-name (a file name holds 255 bytes at most)
+        stem = f"{len(names)}-ledgers-{hashlib.sha256(stem.encode()).hexdigest()[:8]}"
     drawn = f"-sample{args.sample}-seed{args.seed}" if args.sample else ""
     return OUT / f"{stem}{drawn}.html"
 
@@ -865,8 +873,12 @@ def run(args, tree, locate=located, cutter=pictures):
         print(f"ERROR {err}")
         return 1
     out = Path(args.out) if args.out else out_file(args, names)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8", newline="\n")
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(page, encoding="utf-8", newline="\n")
+    except OSError as err:  # guard: cannot-write
+        print(f"ERROR cannot write {out}: {err}")
+        return 1
     print(f"wrote {len(entries)} readings to {out}")
     return 0
 
