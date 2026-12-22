@@ -76,6 +76,18 @@ def chosen(ledgers, sample=None, seed=1):
     return [x for x in out if x[0] in drawn]
 
 
+def entry_for(it, settled, taken):
+    """The entry of settled that belongs to one place: it["settled"], unless twins of it (the
+    same reading of a formula printed more than once on the page) are there. Then it is the twin
+    whose evidence names this place's crop, else the next one not in taken."""
+    def same(e):
+        return {k: v for k, v in e.items() if k not in ("by", "evidence", "reason")}
+    twins = [e for e in settled if same(e) == same(it["settled"])]
+    named = [e for e in twins if it.get("crop") and it["crop"] in e["evidence"]]
+    free = [e for e in twins if json.dumps(e, sort_keys=True) not in taken]
+    return (named or free or twins)[0]
+
+
 def located(tree, name):
     """{entry as JSON: spot} for one ledger: where each settled entry sits on the scan.
 
@@ -111,8 +123,8 @@ def located(tree, name):
         notes = res["notes"]
         for it in res["items"]:
             if "settled" in it:
-                put(it["settled"], pdf_index=it["pdf_index"], boxes=[it["box"]],
-                    printed=it["tex"])
+                put(entry_for(it, ledger["settled"], spots), pdf_index=it["pdf_index"],
+                    boxes=[it["box"]], printed=it["tex"])
     elif kind == "tables":
         for number in {e["table"]: None for e in ledger["settled"]}:
             crop = vp.table_crop(number)
@@ -264,12 +276,16 @@ def card(n, i, name, e, spot, pngs):
     images = "".join(
         f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
         for p in pngs)
+    ask = ("Does the scan print the highlighted text?" if printed.strip() else
+           "Is anything printed in the box that the transcription is missing? If not, answer "
+           "Right. A page number, or a character that the text beside it already has, is not "
+           "missing.")
     hint = "" if spot["boxes"] else "<p>The exact spot is not recorded, so this is all of it.</p>"
     buttons = "".join(f'<button type="button" value="{a}">{a.capitalize()}</button>'
                       for a in ANSWERS)
     return (f'<section data-id="{i}"><h2>{n}. {esc(where_of(name, e))}</h2>{hint}{images}'
             f'<p>The transcription says:</p><p class="text">{esc(spot.get("before", ""))}{shown}'
-            f'{esc(spot.get("after", ""))}</p>'
+            f'{esc(spot.get("after", ""))}</p><p>{ask}</p>'
             f'<div class="answers">{buttons}</div>'
             '<input aria-label="Note" placeholder="Note, such as what the scan shows">'
             f'<details><summary>What the other reading and the agent said</summary>'
@@ -301,9 +317,9 @@ def build(entries, spots, cut, seed=None, of=None):
             f"<title>Check the readings</title><style>{STYLE}</style></head><body>\n"
             "<h1>Check the readings</h1>\n"
             f"<p>{drawn} An agent settled each of these by looking at the scan; no person has "
-            "confirmed them. Does the scan print the highlighted text? The transcription keeps "
-            "the author's own spelling and errors, so a printed mistake that is copied exactly "
-            "is right. The red box marks the spot.</p>\n" + "".join(cards) +
+            "confirmed them. The transcription keeps the author's own spelling and errors, so a "
+            "printed mistake that is copied exactly is right. The red box marks the "
+            "spot.</p>\n" + "".join(cards) +
             '<footer><span id="count"></span> <button type="button" id="save">Save answers'
             "</button></footer>\n"
             f'<script type="application/json" id="sheet">{blob}</script>\n'
@@ -364,7 +380,7 @@ def score(data, ledgers):
                      f"{count['wrong'] / sure:.0%}" +
                      (f" (95% range {lo:.0%} to {hi:.0%}, sample of {len(data['entries'])} from "
                       f"{data['drawn_from']}, seed {data['seed']})"
-                      if data["seed"] is not None else ""))
+                      if len(data["entries"]) < data["drawn_from"] else ""))
     return lines + [f"MISSING {p}" for p in problems], 1 if problems else 0
 
 
@@ -412,8 +428,20 @@ def self_check():
     blob = json.loads(re.search(r'(?s)id="sheet">(.*?)</script>', page).group(1))
     must(blob["entries"] == ids and blob["seed"] == 1 and blob["drawn_from"] == 40,
          "the answers file names the entries, the seed and the ledger's size")
-    must("(nothing here)" in card(1, "ab", "01-one.json", entry(1), spot(printed=""), [b"p"]),
-         "a speck reads as nothing printed")
+    empty, full = (card(1, "ab", "01-one.json", entry(1), spot(printed=x), [b"p"])
+                   for x in ("", "a"))
+    must("(nothing here)" in empty and "is missing?" in empty and "highlighted text?" not in empty,
+         "an empty reading asks whether something printed was left out")
+    must("highlighted text?" in full and "is missing?" not in full,
+         "a reading with text asks whether the scan prints it")
+    # One formula printed three times on a page: each place gets its own entry.
+    twins = [{**entry(1), "evidence": x, "reason": x} for x in ("crop aa", "crop bb", "seen", "also seen")]
+    other = {**entry(2), "evidence": "crop aa"}
+    taken = {}
+    for crop, want in (("bb", 1), ("aa", 0), ("cc", 2), (None, 3), ("dd", 0)):
+        got = entry_for({"settled": twins[3], "crop": crop}, [other] + twins, taken)
+        must(got == twins[want], f"the place with crop {crop} gets its own entry")
+        taken[json.dumps(got, sort_keys=True)] = 1
     must("exact spot" in card(1, "ab", "01-one.json", entry(1), spot(boxes=[]), [b"p"]),
          "an entry with no spot says so")
     # A missing entry: no spot for it, or no card on the finished page.
@@ -448,6 +476,18 @@ def self_check():
         must(refuses(lambda: located(tree, "01-one.json"), "stale"), "a stale entry stops the run")
         must(refuses(lambda: located(tree, "09-none.json"), "no chapter file"),
              "a ledger with no chapter stops the run")
+        # The equation check ties both places to the last twin; each still gets its own box.
+        pair = [{**entry(1), "evidence": f"crop {x}"} for x in ("aa", "bb")]
+        val.write(tree.thesis / "ledger" / "01-one.equations.json", json.dumps({"settled": pair}))
+        items = [{"settled": pair[1], "crop": x, "pdf_index": 0, "box": [n], "tex": "k"}
+                 for n, x in enumerate(("aa", "bb"))]
+        real, ve.check_text = ve.check_text, lambda *a: {"notes": [], "items": items}
+        try:
+            got = located(tree, "01-one.equations.json")
+        finally:
+            ve.check_text = real
+        must([got[json.dumps(e, sort_keys=True)]["boxes"] for e in pair] == [[[0]], [[1]]],
+             f"a formula printed twice is shown at both places: {got}")
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
              "an unknown ledger kind stops the run")
@@ -461,6 +501,8 @@ def self_check():
     must("1 of the 29" in lines[-1] and "3% (95% range 1% to 17%" in lines[-1], lines[-1])
     must(any(x.startswith("wrong: 01-one, p. ") and x.endswith(": a comma") for x in lines),
          "a wrong reading is listed with its note")
+    lines, _ = score({**data, "drawn_from": 30}, ledgers)
+    must(lines[-1].endswith("wrong, 3%"), f"a sample of every entry has no range: {lines[-1]}")
     del data["answers"][ids[2]]
     lines, status = score(data, ledgers)
     must(status == 1 and any(x.startswith("MISSING not answered") for x in lines),
