@@ -189,11 +189,11 @@ def structure(reading, master):
             if not any(vp._inside(s["box"], (None, *r)) for r in regions)]  # guard: sketch-number
     h = sorted(s["box"][3] - s["box"][1] for s in segs)[len(segs) // 2] if segs else 50
     ncols = numeric_columns(master["rows"]) if master["rows"] else []
-    # Caption: from the line holding "TABLE" down to the first gap of 1.5 lines.
+    # Caption: from the line holding "TABLE" (or "Table") down to the first gap of 1.5 lines.
     lines = lines_of(segs, h)
     cap_lines = []
     for k, line in enumerate(lines):
-        if any(s["text"].startswith("TABLE") for s in line):
+        if any(s["text"].startswith(("TABLE", "Table")) for s in line):
             cap_lines = [line]
             for nxt in lines[k + 1:]:
                 if _mid(nxt[0]["box"], 1) - _mid(cap_lines[-1][0]["box"], 1) > 1.5 * h:
@@ -897,6 +897,11 @@ def self_check():
     clean = check_table(master, "1.1", reading, empty)
     must(not clean["fails"], f"the clean synthetic table failed: {clean['fails']}")
     must(find_table(master, "1.1")["rows"][0][0].startswith("(1,2)"), "find_table is wrong")
+    # A caption typed in mixed case, as Chapter V's `Table 5.3  FORCES ...` is, reads the same.
+    mixed = check_table(master.replace("*TABLE 1.1", "*Table 1.1"), "1.1",
+                        {**reading, "segments": [{**segs[0], "text": "Table 1.1 SMALL TABLE"}]
+                         + segs[1:]}, empty)
+    must(not mixed["fails"], f"case 'caption-mixed-case': {mixed['fails']}")
     # A table continued on another page: `4.6 (continued)` finds the continued part only.
     split = ("TABLE 4.6  FREQUENCIES\n\n| a |\n|---|\n| 1 |\n\n"
              "TABLE 4.6 (continued)\n\n| a |\n|---|\n| 2 |\n")

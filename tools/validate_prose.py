@@ -105,7 +105,11 @@ KINDS = {"numbered", "rotated_listing", "cover", "divider"}
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 # A table's caption paragraph and its pipe-table lines (tools/validate_tables.py checks both),
 # and an image link, whose alt text may hold one level of brackets ("Ref. [41]").
-TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+# A caption the typist wrote in mixed case (Chapter V's `Table 5.3  FORCES ...`) counts too,
+# but only with the caption's two spaces after its number: a prose line that opens with
+# "Table 4.3 contains ..." is prose, still compared.
+TABLE_CAPTION = re.compile(r"(?m)^\*?((?:TABLE\s+|Table[ \t]+(?=(?:[0-9]+|[A-Z])\.[0-9]+[ \t]{2}))"
+                           r"((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
 
 
 # A table continued on another page prints a caption of its own there, `TABLE 4.6 (continued)`,
@@ -2029,6 +2033,11 @@ def region_cases():
     if keys != ["4.6", "4.6 (continued)", "4.6"]:
         sys.exit(f"self-check: case 'table-key': only a caption that is just `TABLE n.n "
                  f"(continued)` is a continued part: {keys}")
+    keys = [table_key(m) for m in TABLE_CAPTION.finditer(
+        "Table 5.3  FORCES\nTable 4.3 contains values.\nTable 4.3\nTABLE 4.4 X\n")]
+    if keys != ["5.3", "4.4"]:
+        sys.exit(f"self-check: case 'table-mixed-case': a mixed-case caption needs two spaces "
+                 f"after its number, and a prose line opening `Table n.n` is not one: {keys}")
     other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
     cases = [  # (case, the FAIL types it may produce, the result)
         ("region-dropped-prose", {"line", "missing", "count"},
