@@ -78,9 +78,9 @@ def chosen(ledgers, sample=None, seed=1):
 
 def paired(items, settled):
     """[(place, its entry)] for the settled items: an item's own entry, unless twins of it (the
-    same reading of a formula printed more than once on the page) are there. Then a place gets
-    the twin whose evidence names its crop. Those go first, so that no other place takes one;
-    the rest get the twins still free, in order."""
+    same reading of a formula or words printed more than once on the page) are there. Then a
+    place gets the twin whose evidence names its crop. Those go first, so that no other place
+    takes one; the rest get the twins still free, in order."""
     def same(e):
         return {k: v for k, v in e.items() if k not in ("by", "evidence", "reason")}
     out, rest = [], []
@@ -121,12 +121,11 @@ def located(tree, name):
     if kind == "":
         res = vp.check_text(text, expected, ocr, ledger)
         notes = res["notes"]
-        for w in res["windows"]:
-            if "settled" in w:
-                a, b = w["src"]
-                put(w["settled"], pdf_index=w["reading_obj"]["pdf_index"],
-                    boxes=vp.crop_pieces(w), before=text[max(0, a - 60):a], printed=text[a:b],
-                    after=text[b:b + 60])
+        windows = [{**w, "crop": vp.crop_id(w)} for w in res["windows"] if "settled" in w]
+        for w, e in paired(windows, ledger["settled"]):
+            a, b = w["src"]
+            put(e, pdf_index=w["reading_obj"]["pdf_index"], boxes=vp.crop_pieces(w),
+                before=text[max(0, a - 60):a], printed=text[a:b], after=text[b:b + 60])
     elif kind == "equations":
         second = ve.load_json(tree.thesis / "readings" / "equations.json", {"readings": {}})
         res = ve.check_text(text, expected, ocr, second, {"readings": {}}, ledger, sections)
@@ -141,7 +140,8 @@ def located(tree, name):
             res = vt.check_table(text, number, reading, ledger)
             notes = notes + res["notes"]
             held = vt.find_table(text, number)
-            rows = "\n".join(" | ".join(r) for r in [held["header"], *held["rows"]])
+            rows = "\n".join([held["caption"], *(
+                " | ".join(r) for r in [held["header"], *held["rows"]])])
             for it in res["items"]:
                 if "settled" in it:
                     put(it["settled"], crop=crop, turn=reading.get("rotate", 0),
@@ -279,10 +279,13 @@ def where_of(name, e):
     return f"{stem}, {place}"
 
 
-def unplaced(spot):
-    """True for a table entry with text and no recorded spot. The table may print that text
-    more than once, so its card shows the whole table and names the place the agent settled."""
-    return "table" in spot and bool((spot["printed"] or "").strip()) and not spot["boxes"]
+def scattered(spot):
+    """True for a table entry whose text a reader could not find as it stands: it has no recorded
+    spot, or the check joined words that the table prints apart. Its card shows the whole table
+    and names the place the agent settled."""
+    text = "".join((spot["printed"] or "").split())
+    return "table" in spot and bool(text) and (
+        not spot["boxes"] or text not in "".join(spot["table"].split()))
 
 
 # What the transcription or its check writes differently from the page, by kind of entry. A
@@ -295,8 +298,8 @@ WRITTEN = {
                  "with a raised 4, and an equation's number is its \\tag. A symbol cut off by the "
                  "box's edge is not an error if the wider picture has it."),
     "table": ("Its spaces and a line-end hyphen may be left out, it may start or stop inside a "
-              "word, and a heading over several columns is repeated in each: none of these is an "
-              "error."),
+              "word, a small lowered letter may stand on the line, and a heading over several "
+              "columns is repeated in each: none of these is an error."),
 }
 
 
@@ -310,9 +313,10 @@ def question(e, spot):
                 f"{printed or 'none'}, and the other reading has {e['reading'] or 'none'}. Is the "
                 "transcription right? A number inside a sentence, such as one after Eq. or "
                 "Section, is not an equation's own.")
-    if unplaced(spot):
-        return ("At the place the note names, does the scan print the highlighted text, and does "
-                "the table above have it there? Several words may come from different places. "
+    if scattered(spot):
+        return ("At the place the note names, or in the red box, does the scan print the "
+                "highlighted words, and does the table above have them there? The words may come "
+                "from different places, with others between them left out. "
                 + WRITTEN["table"])
     kind = "table" if "table" in spot else "equation" if e.get("kind") else "prose"
     if printed:
@@ -321,7 +325,8 @@ def question(e, spot):
         return ("Is anything printed in the box that the table above is missing? If not, answer "
                 "Right. A heading or label that the table has anywhere is not missing.")
     return ("Is anything printed in the box that the transcription is missing? If not, answer "
-            "Right. A page number, or a character that the text beside it already has, is not "
+            "Right. A page number, a speck or pen mark, the row of dots in a list, the words of a "
+            "figure or table, or a character that the text beside it already has, is not "
             "missing.")
 
 
@@ -333,7 +338,7 @@ def card(n, i, name, e, spot, pngs):
         f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
         for p in pngs)
     note = ""
-    if "table" in spot and (unplaced(spot) or not printed.strip()):
+    if "table" in spot and (scattered(spot) or not printed.strip()):
         if printed.strip():
             note = (f'<p>The entry is about:</p><p class="text">{shown}</p>'
                     f'<p>The place: {esc(e["evidence"])}</p>')
@@ -488,6 +493,8 @@ def self_check():
          "the answers file names the entries, the seed and the ledger's size")
     empty, full = (card(1, "ab", "01-one.json", entry(1), spot(printed=x), [b"p"])
                    for x in (" ", "a"))
+    must("row of dots" in empty and "figure or table" in empty and "speck" in empty,
+         "an empty reading's question names what is left out on purpose")
     must("(nothing here)" in empty and "transcription is missing?" in empty
          and "highlighted text?" not in empty,
          "an empty reading asks whether something printed was left out")
@@ -506,9 +513,12 @@ def self_check():
     must("a&lt;b | 7" in loose and "<mark>7</mark>" in loose
          and "The place: the 7 &lt;under&gt; a blot" in loose and "the note names" in loose,
          "a table entry with text and no spot shows the table and the place")
-    must(not any(unplaced(spot(**s)) for s in (
-        {"boxes": []}, {"table": "7"}, {"table": "7", "printed": " ", "boxes": []},
-        {"table": "7", "printed": None, "boxes": []})), "only that kind of entry is unplaced")
+    must(scattered(spot(table="7 8 9", printed="7 9"))
+         and not scattered(spot(table="a | Lum ped Mass", printed="Lumped  Mass")),
+         "words the table prints apart are scattered, however they are spaced")
+    must(not any(scattered(spot(**s)) for s in (
+        {"boxes": []}, {"table": "7", "printed": "7"}, {"table": "7", "printed": " ", "boxes": []},
+        {"table": "7", "printed": None, "boxes": []})), "only that kind of entry is scattered")
     for x, has in (("(2.1)", "(2.1)"), ("", "none"), (None, "none")):
         for reading in ("(2.2)", ""):
             ask = question({"kind": "ocr-tag", "reading": reading}, spot(printed=x, boxes=[]))
@@ -565,6 +575,19 @@ def self_check():
              f"a settled entry is found with its words and its boxes: {got}")
         val.write(lpath, json.dumps({"settled": [{**e, "master": "x"}], "kept": []}))
         must(refuses(lambda: located(tree, "01-one.json"), "stale"), "a stale entry stops the run")
+        # Prose twins, as for the equations below: each gets the window its evidence names.
+        pair = [{**e, "evidence": f"crop {x}"} for x in ("aa", "bb")]
+        val.write(lpath, json.dumps({"settled": pair, "kept": []}))
+        real = vp.check_text, vp.crop_id, vp.crop_pieces
+        vp.check_text = lambda *a: {"notes": [], "windows": [
+            {**w, "settled": pair[1], "at": x} for x in ("bb", "aa")] + [w]}
+        vp.crop_id, vp.crop_pieces = lambda w: w["at"], lambda w: [w["at"]]
+        try:
+            got = located(tree, "01-one.json")
+        finally:
+            vp.check_text, vp.crop_id, vp.crop_pieces = real
+        must([got[json.dumps(x, sort_keys=True)]["boxes"] for x in pair] == [["aa"], ["bb"]],
+             f"words settled twice on a page are shown at both places: {got}")
         must(refuses(lambda: located(tree, "09-none.json"), "no chapter file"),
              "a ledger with no chapter stops the run")
         # The equation check ties both places to the last twin; each still gets its own box.
@@ -591,7 +614,7 @@ def self_check():
             got = located(tree, "01-one.tables.json")[json.dumps(e, sort_keys=True)]
         finally:
             vt.check_table = real
-        must(got["table"] == "Node | F\n7 | 8.5" and got["boxes"] == [[1]],
+        must(got["table"] == "TABLE 1.1  X\nNode | F\n7 | 8.5" and got["boxes"] == [[1]],
              f"a table entry carries its table: {got}")
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
