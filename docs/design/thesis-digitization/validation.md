@@ -480,6 +480,16 @@ bottom, must equal the master's header cell; the caption and each group's elemen
 compared by the characters they print. A disagreement names the row and column by number, so
 renaming a header does not reopen settled cells.
 
+Three shapes in Chapter V need more. Where the first column is a label that prints as a number,
+one to a row (`10^7`, `1 (1)*`, `10-11` in TABLES 5.1, 5.2 and 5.6), its cluster of x-centres
+is left out of the number columns, and each row's label is what the reading has beside that
+row. Where digits in the header bridge two columns (TABLE 5.3's `n = 7` over CASE 1 and CASE
+2), so the clusters do not match the master's columns, they are taken again from the last lines
+with two or more numbers, as many as the master has rows; everything above those is header.
+Where the columns print on alternate half-lines, so no row of the master fills two number
+columns side by side (TABLES 5.4 and 5.5), a line may hold one number: every line counts from
+the first with two, and one-number lines past the master's last row stay strays.
+
 A table with no number column (TABLES 3.1, 3.2, 3.3 and 3.5) is checked by its words instead
 (SE-55). The caption is compared as above. Then the master's words, its header with a
 spanning heading counted once (the words a header cell opens with that also open the cell
