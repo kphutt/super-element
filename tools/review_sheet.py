@@ -145,13 +145,15 @@ def located(tree, name):
         for it, e in paired(res["items"], ledger["settled"]):
             put(e, pdf_index=it["pdf_index"], boxes=[it["box"]], printed=it["tex"])
     elif kind == "tables":
-        for number in {e["table"]: None for e in ledger["settled"]}:
+        for number in {str(e.get("table")): None for e in ledger["settled"]}:
+            held = vt.find_table(text, number)
+            if held is None:  # guard: no-table
+                raise SheetError(f"{name}: no TABLE {number} in thesis/{stem}.md")
             crop = vp.table_crop(number)
             rpath = tree.thesis.joinpath(*val.TABLE_READING_DIR, f"{crop}.json")
             reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
             res = vt.check_table(text, number, reading, ledger)
             notes = notes + res["notes"]
-            held = vt.find_table(text, number)
             rows = "\n".join([held["caption"], *(
                 " | ".join(r) for r in [held["header"], *held["rows"]])])
             for it in res["items"]:
@@ -164,7 +166,9 @@ def located(tree, name):
     if stale:  # guard: stale
         raise SheetError(f"{name}: " + "; ".join(stale))
     for e in ledger["settled"]:
-        if "page" in e and e["page"] in ocr:
+        # Only an equation-number entry has no place of its own. Any other entry still without
+        # one matches nothing, and build() stops the run on it.
+        if e.get("kind") == "ocr-tag" and e.get("page") in ocr:  # guard: whole-page
             put(e, pdf_index=ocr[e["page"]]["pdf_index"], boxes=[], printed=e["master"])
     return spots
 
@@ -667,11 +671,17 @@ def self_check():
         must(all((s["pdf_index"], s["printed"]) == (9, "k") for s in got.values()),
              f"a formula is shown on its own page: {got}")
         # An entry the check uses but ties to no place, such as an equation number.
+        tag = {**entry(1), "kind": "ocr-tag"}
+        val.write(tree.thesis / "ledger" / "01-one.equations.json",
+                  json.dumps({"settled": [tag, {**tag, "page": "99"}, entry(2)]}))
         ve.check_text = lambda *a: {"notes": [], "items": []}
         try:
-            got = located(tree, "01-one.equations.json")[json.dumps(pair[0], sort_keys=True)]
+            got = located(tree, "01-one.equations.json")
         finally:
             ve.check_text = real
+        must(list(got) == [json.dumps(tag, sort_keys=True)],
+             f"any other entry that matches nothing gets no place: {got}")
+        got = got[json.dumps(tag, sort_keys=True)]
         must(got == {"pdf_index": index, "boxes": [], "printed": "m1"},
              f"an entry with no place is shown with its whole page: {got}")
         # A table entry carries the table's own rows, for the card of an empty label.
@@ -692,6 +702,12 @@ def self_check():
         must(got["table"] == "TABLE 1.1  X\nNode | F\n7 | 8.5" and got["boxes"] == [[1]]
              and got["turn"] == 90,
              f"a table entry carries its table: {got}")
+        for lost in ({**e, "table": "9.9"}, {k: v for k, v in e.items() if k != "table"}):
+            val.write(tree.thesis / "ledger" / "01-one.tables.json",
+                      json.dumps({"settled": [lost]}))
+            must(refuses(lambda: located(tree, "01-one.tables.json"),
+                         f"no TABLE {lost.get('table')} in thesis/01-one.md"),
+                 "an entry whose table is gone stops the run")
         val.write(tree.thesis / "ledger" / "01-one.odd.json", json.dumps({"settled": []}))
         must(refuses(lambda: located(tree, "01-one.odd.json"), "not a prose"),
              "an unknown ledger kind stops the run")
