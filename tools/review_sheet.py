@@ -167,7 +167,8 @@ def _png(img):
 
 
 def pictures(tree):
-    """A function from a spot to its PNGs: [close-up, strip of the page], or [whole page]."""
+    """A function from a spot to its PNGs: [close-up, strip of the page or whole
+    table], or [whole page]."""
     import pymupdf
     from PIL import Image, ImageDraw
     if not vp.PDF.exists():  # guard: no-scan
@@ -199,8 +200,11 @@ def pictures(tree):
         x1, y1 = (max(b[k] for b in spot["boxes"]) for k in (2, 3))
         near = page.crop((max(0, x0 - 90), max(0, y0 - 30), min(page.width, x1 + 90),
                           min(page.height, y1 + 30)))
-        top = max(0, y0 - MARGIN)
-        strip = page.crop((0, top, page.width, min(page.height, y1 + MARGIN))).convert("RGB")
+        # A table is shown whole: the check can pair an entry with the wrong piece of the reading,
+        # and its words may stand far from the box.
+        top, end = (0, page.height) if "crop" in spot else (
+            max(0, y0 - MARGIN), min(page.height, y1 + MARGIN))
+        strip = page.crop((0, top, page.width, end)).convert("RGB")
         draw = ImageDraw.Draw(strip)
         for a, b, c, d in spot["boxes"]:
             draw.rectangle((a - 9, b - top - 9, c + 9, d - top + 9), outline=(200, 30, 30),
@@ -307,11 +311,11 @@ def question(e, spot):
     kind = "table" if "table" in spot else "equation" if e.get("kind") else "prose"
     if printed and kind == "table":
         # The check can pair an entry with the wrong piece of the reading, or join words that the
-        # table prints apart, so the red box alone is not proof of where the entry's words stand.
-        return ("At the place the note names, or in the red box, does the scan print the "
-                "highlighted words, and does the table above have them there? The words may come "
-                "from different places, with others between them left out. "
-                + WRITTEN["table"])
+        # table prints apart, so neither the red box nor the note proves where the words stand.
+        return ("Does the scan print the highlighted words where the table above has them? The "
+                "red box and the note say where the check looked, which can be the wrong spot: "
+                "if the words are not there, look for them in the whole picture. They may come "
+                "from different places, with others between them left out. " + WRITTEN["table"])
     if printed:
         return "Does the scan print the highlighted text? " + WRITTEN[kind]
     if kind == "table":
@@ -503,7 +507,7 @@ def self_check():
                     {**entry(1), "evidence": "the 7 <under> a blot"},
                     spot(printed="7", table="a<b | 7", boxes=boxes), [b"p"])
         must("a&lt;b | 7" in full and "<mark>7</mark>" in full
-             and "The place: the 7 &lt;under&gt; a blot" in full and "the note names" in full,
+             and "The place: the 7 &lt;under&gt; a blot" in full and "can be the wrong spot" in full,
              "a table entry with text shows the table and the place, with a red box or without")
     for x, has in (("(2.1)", "(2.1)"), ("", "none"), (None, "none")):
         for reading in ("(2.2)", ""):
