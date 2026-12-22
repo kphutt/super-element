@@ -105,7 +105,11 @@ KINDS = {"numbered", "rotated_listing", "cover", "divider"}
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 # A table's caption paragraph and its pipe-table lines (tools/validate_tables.py checks both),
 # and an image link, whose alt text may hold one level of brackets ("Ref. [41]").
-TABLE_CAPTION = re.compile(r"(?m)^\*?(TABLE\s+((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
+# A caption the typist wrote in mixed case (Chapter V's `Table 5.3  FORCES ...`) counts too,
+# but only with the caption's two spaces after its number: a prose line that opens with
+# "Table 4.3 contains ..." is prose, still compared.
+TABLE_CAPTION = re.compile(r"(?m)^\*?((?:TABLE\s+|Table[ \t]+(?=(?:[0-9]+|[A-Z])\.[0-9]+[ \t]{2}))"
+                           r"((?:[0-9]+|[A-Z])\.[0-9]+)\b[^\n]*?)\*?[ \t]*$")
 
 
 # A table continued on another page prints a caption of its own there, `TABLE 4.6 (continued)`,
@@ -1127,6 +1131,8 @@ def _segments(engine, png_path, dx=0, dy=0):
     """RapidOCR's segments of one image, boxes shifted by (dx, dy) into page pixels."""
     result = engine(str(png_path), return_word_box=True)
     segs, dropped = [], []
+    if result.boxes is None:  # guard: nothing-read
+        return segs, dropped
     for quad, text, score, words in zip(result.boxes, result.txts, result.scores,
                                         result.word_results):
         seg = {"text": text.strip(), "score": round(float(score), 4),
@@ -1152,17 +1158,24 @@ def _meets(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
-def band_segments(page_segs, band_segs):
+def _centred(a, b):
+    """True when the middle of box a lies in box b."""
+    return b[0] <= (a[0] + a[2]) / 2 <= b[2] and b[1] <= (a[1] + a[3]) / 2 <= b[3]
+
+
+def band_segments(page_segs, band_segs, meets=_meets):
     """A band's segments, cut to the words that meet no segment of the full-page read.
 
     A band re-reads a region of the page on its own, for a line the full-page read missed
     (RapidOCR's detector can skip a whole line beside an overbar). It adds only what the page
-    read lacks: a word that meets a page segment is dropped, so nothing is read twice.
+    read lacks: a word that meets a page segment is dropped, so nothing is read twice. meets is
+    the test of a word's box against a segment's: any shared area, or for a reread (read_page)
+    the word's middle, since the boxes of tilted lines set close together overlap.
     Returns (kept segments, dropped segments)."""
     kept, dropped = [], []
     for seg in band_segs:
         words = [w for w in seg["words"]
-                 if not any(_meets(w[1], s["box"]) for s in page_segs)]  # guard: band-overlap
+                 if not any(meets(w[1], s["box"]) for s in page_segs)]  # guard: band-overlap
         if len(words) < len(seg["words"]):
             dropped.append({**seg, "why": "band: meets the full-page read"})
         if words:
@@ -1174,15 +1187,31 @@ def band_segments(page_segs, band_segs):
     return kept, dropped
 
 
+def lost(replaced, kept):
+    """The replaced segments a reread does not cover: its words must hold both ends of each word
+    replaced, at the word's mid-height and a third of its height in (or at its middle, if that
+    is nearer). A third is less than a letter, but not zero, since two readings of one word give
+    boxes a few pixels apart. Text the reread missed would otherwise leave the reading, and a
+    master that skips it too would pass."""
+    on = [w[1] for k in kept for w in k["words"]]
+
+    def held(box):
+        x0, y0, x1, y1 = box
+        inset = min((y1 - y0) / 3, (x1 - x0) / 2)
+        return all(any(b[0] <= x <= b[2] and b[1] <= (y0 + y1) / 2 <= b[3] for b in on)
+                   for x in (x0 + inset, x1 - inset))
+    return [s for s in replaced if not all(held(w[1]) for w in s["words"])]  # guard: reread-lost
+
+
 def parse_bands(specs, labels):
-    """--band specs, PAGE:X0,Y0,X1,Y1, as {page: [[x0, y0, x1, y1], ...]}. A band on a page
-    that is not being read fails: silently skipping it would leave the reading without the
-    line the band was asked to add."""
+    """--band or --reread specs, PAGE:X0,Y0,X1,Y1, as {page: [[x0, y0, x1, y1], ...]}. A box on
+    a page that is not being read fails: silently skipping it would leave the reading without
+    the line the box was asked to add."""
     boxes = {}
     for spec in specs or []:
         page, _, box = spec.partition(":")
         if page not in labels:  # guard: band-page
-            raise SystemExit(f"--band {spec!r}: p. {page} is not among the pages being read")
+            raise SystemExit(f"--band/--reread {spec!r}: p. {page} is not among the pages being read")
         boxes.setdefault(page, []).append([int(v) for v in box.split(",")])
     return boxes
 
@@ -1203,16 +1232,46 @@ def band_files(render, boxes, dest, use):
             path.unlink(missing_ok=True)
 
 
-def read_page(engine, png_path, height, roman=False, bands=()):
+def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
     """RapidOCR on one page image: lines of segments, each with its word boxes. roman: the page
     prints a lower-case roman page number (the front matter), so a top line that reads as one
     is dropped as the page number; on any other page such a line (`x`, `ii`) is text. bands:
-    [(x0, y0, png path)], regions of the page read again on their own (band_segments)."""
+    [(x0, y0, png path)], regions of the page read again on their own (band_segments).
+    rereads: the boxes [x0, y0, x1, y1] of the first len(rereads) bands, whose reading replaces
+    the page's: each page segment with its middle in one is dropped, for a line the full-page
+    read got in part (`T` for T to the -1, or half a caption line). A reread that does not
+    cover what it replaces (lost) fails, and so do a reread that replaces nothing and a page or
+    a band that reads as nothing."""
     segs, dropped = _segments(engine, png_path)
+    if not segs:  # guard: page-empty
+        raise SystemExit("nothing was read on the page")
+    replaced = [[] for _ in rereads]
+    for n, box in enumerate(rereads):
+        for s in [s for s in segs if _centred(s["box"], box)]:
+            segs.remove(s)  # guard: reread-replaces
+            replaced[n].append(s)
+            dropped.append({**s, "why": "read again on its own"})
     extra = []
-    for x0, y0, path in bands:
+    for n, (x0, y0, path) in enumerate(bands):
         more, low = _segments(engine, path, x0, y0)
-        kept, overlap = band_segments(segs + extra, more)
+        # A line a later reread will bring back is that box's to read: a sliver of it is not kept.
+        later = [s for r in replaced[n + 1:] for s in r]  # guard: reread-later
+        kept, overlap = band_segments(segs + later + extra, more,
+                                      _centred if n < len(rereads) else _meets)
+        if n < len(rereads):
+            if not replaced[n]:  # guard: reread-nothing
+                raise SystemExit(f"--reread {rereads[n]}: no page segment has its middle in it")
+            missed = lost(replaced[n], kept)
+            gone = [s["text"] for s in missed]
+            if gone:
+                near = [s["text"] for s in overlap
+                        if any(_meets(s["box"], m["box"]) for m in missed)]
+                raise SystemExit(f"--reread {rereads[n]}: its own reading, "
+                                 f"{[s['text'] for s in kept]}, does not cover {gone}"
+                                 + (f"; dropped for meeting another segment: {near}, so take "
+                                    "that segment into the box" if near else ""))
+        elif not more:  # guard: band-empty
+            raise SystemExit(f"--band at {x0},{y0}: nothing was read in it")
         extra += kept
         dropped += low + overlap
     segs += extra
@@ -1262,6 +1321,24 @@ def row_order(line, h):
                 line[i], line[i + 1] = b, a
 
 
+def read_regions(label, engine, png_path, height, render, dest, boxes, rereads, roman=False):
+    """read_page with the page's --band boxes and --reread boxes, each drawn by render(box,
+    path): the part of the reading file that depends on them. An error names the page, label."""
+    try:
+        lines, dropped = band_files(
+            render, rereads + boxes, dest,
+            lambda bands: read_page(engine, png_path, height, roman=roman, bands=bands,
+                                    rereads=rereads))
+    except SystemExit as exc:
+        raise SystemExit(f"p. {label}: {exc}") from None
+    out = {"lines": lines, "dropped": dropped}
+    if boxes:
+        out["bands"] = boxes
+    if rereads:
+        out["rereads"] = rereads
+    return out
+
+
 def _split_words(text, box):
     x0, y0, x1, y1 = box
     step = (x1 - x0) / max(1, len(text))
@@ -1282,7 +1359,8 @@ def cmd_read(args):
         labels = parse_page_list(args.pages) if args.pages else section_pages(args.section)
         dest = Path(args.readings) if args.readings else THESIS / "readings" / "rapidocr"
     index = {page_label(p): p["index"] for p in page_map()["pages"]}
-    band_boxes = parse_bands(args.band, labels)  # 300 DPI page pixels
+    band_boxes, reread_boxes = (parse_bands(specs, labels)  # 300 DPI page pixels
+                                for specs in (args.band, args.reread))
     engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error"})
     doc = pymupdf.open(PDF)
     dest.mkdir(parents=True, exist_ok=True)
@@ -1295,22 +1373,20 @@ def cmd_read(args):
                 page.get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY,
                                 clip=pymupdf.Rect(*box) * (72 / DPI)).save(path)
 
-            boxes = band_boxes.get(label, [])
-            roman = bool(re.fullmatch(r"[ivxlc]+", label))
-            lines, dropped = band_files(
-                render, boxes, dest,
-                lambda bands: read_page(engine, tmp, pix.height, roman=roman, bands=bands))
             out = {"page": label, "pdf_index": index[label], "dpi": DPI,
                    "size": [pix.width, pix.height],
                    "engine": f"rapidocr {version('rapidocr')}, onnxruntime "
                              f"{version('onnxruntime')}, use_cls off, min_score {MIN_SCORE}",
-                   "lines": lines, "dropped": dropped}
-            if boxes:
-                out["bands"] = boxes
+                   **read_regions(label, engine, tmp, pix.height, render, dest,
+                                  band_boxes.get(label, []), reread_boxes.get(label, []),
+                                  roman=bool(re.fullmatch(r"[ivxlc]+", label)))}
             (dest / f"{stem(label)}.json").write_text(
                 json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                 newline="\n")
-            print(f"p. {label}: {len(lines)} lines, {len(dropped)} boxes dropped")
+            print(f"p. {label}: {len(out['lines'])} lines, {len(out['dropped'])} boxes dropped")
+            for d in out["dropped"]:
+                if d["why"] == "read again on its own":
+                    print(f"  replaced {d['text']!r}")
     finally:
         tmp.unlink(missing_ok=True)
     return 0
@@ -1739,6 +1815,173 @@ def self_check():
     got = [[(seg["text"], seg["box"]) for seg in line] for line in lines]
     if got != [[("ing effect", [100, 100, 400, 150]), ("equation:", [900, 100, 1000, 140])]]:
         sys.exit(f"self-check: case 'band-twice': two overlapping bands read as {got}")
+    # reread: a region's own reading replaces the page segments whose middle lies in it, and
+    # only a word whose middle lies in a segment that stays is dropped, not one that touches it.
+    def reread(path, return_word_box=True):
+        if str(path) == "p.png":
+            spans = [("above", 100, 300, 60, 105), ("T", 100, 120, 100, 140),
+                     ("far", 500, 600, 100, 140), ("below", 100, 300, 138, 180)]
+        else:  # the region, cut at (90, 95): a sliver of the line below, and the whole row
+            spans = [("T-1", 10, 60, 5, 45), ("bel", 10, 60, 50, 60)]
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=quads, txts=[t for t, *_ in spans], scores=[0.99] * len(spans),
+                               word_results=[[(t, 0.99, q)] for (t, *_), q in
+                                             zip(spans, quads)])
+    lines, dropped = read_page(reread, "p.png", 1000, bands=[(90, 95, "b.png")],
+                               rereads=[[90, 95, 320, 142]])
+    if [[seg["text"] for seg in line] for line in lines] != [["above"], ["T-1", "far"], ["below"]]:
+        sys.exit(f"self-check: case 'reread': the page read as {lines}")
+    if [(d["text"], d["why"]) for d in dropped] != [
+            ("T", "read again on its own"), ("bel", "band: meets the full-page read")]:
+        sys.exit(f"self-check: case 'reread': dropped {dropped}")
+    # A reread that misses what it replaces fails: nothing read, another line only, half the line.
+    # A sliver dropped from a line that was not missed is no part of the error.
+    for spans in ([], [("x", 10, 90, 60, 90)], [("bel", 10, 60, 50, 60)], [("T", 10, 19, 5, 45)], [("T", 21, 30, 5, 45)],
+                  [("T", 10, 30, 26, 45)], [("T", 10, 30, 5, 24)]):
+        def partly(path, return_word_box=True, spans=spans):
+            if str(path) == "p.png":
+                return reread(path)
+            quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+            return SimpleNamespace(boxes=quads or None, txts=[t for t, *_ in spans],
+                                   scores=[0.99] * len(spans),
+                                   word_results=[[(t, 0.99, q)] for (t, *_), q in
+                                                 zip(spans, quads)])
+        try:
+            read_page(partly, "p.png", 1000, bands=[(90, 95, "b.png")],
+                      rereads=[[90, 95, 320, 142]])
+        except SystemExit as exc:
+            if str(exc).endswith("does not cover ['T']"):
+                continue
+        sys.exit(f"self-check: case 'reread-lost': a reread that read {spans} replaced a line")
+    # The cover rule, on a line 40 high, so the ends of a word are 13 pixels in; `1` is narrow.
+    # The segment's own box is padded, as RapidOCR's are, and must not count.
+    words = [["the", [20, 0, 110, 40]], ["1", [140, 0, 160, 40]], ["not", [200, 0, 290, 40]]]
+    line = [{"text": "the 1 not", "box": [0, 0, 310, 40], "words": words}]
+
+    def moved(n, box):
+        return [{"words": words[:n] + [["x", box]] + words[n + 1:]}]
+    for name, kept, want in (
+            ("the same reading", [{"words": words}], False),
+            ("one word for all three", [{"words": [["the1not", [20, 0, 290, 40]]]}], False),
+            ("the ends just covered", moved(2, [213, 0, 277, 40]), False),
+            ("the start of a word cut", moved(2, [214, 0, 290, 40]), True),
+            ("the end of a word cut", moved(2, [200, 0, 276, 40]), True),
+            ("the last word lost", [{"words": words[:2]}], True),
+            ("a middle word lost", [{"words": [words[0], words[2]]}], True),
+            ("the first word lost", [{"words": words[1:]}], True),
+            ("a narrow word a few pixels off", moved(1, [147, 0, 167, 40]), False),
+            ("the words in two segments", [{"words": words[:1]}, {"words": words[1:]}], False),
+            ("a word whose own height is off the line's middle",
+             moved(1, [140, 22, 160, 60]), True),
+            ("nothing read", [], True)):
+        if bool(lost(line, kept)) != want:
+            sys.exit(f"self-check: case 'reread-lost': {name}: lost should be {want}")
+    # A page, or a plain band, that reads as nothing fails: its lines would be missing unseen.
+    nothing = SimpleNamespace(boxes=None, txts=None, scores=None, word_results=None)
+    for empty, bands, want in (("p.png", [], "nothing was read on the page"),
+                               ("b.png", [(90, 95, "b.png")],
+                                "--band at 90,95: nothing was read in it")):
+        try:
+            read_page(lambda path, return_word_box=True: nothing if str(path) == empty
+                      else reread(path), "p.png", 1000, bands=bands)
+            got = "nothing raised"
+        except SystemExit as exc:
+            got = str(exc)
+        if got != want:
+            sys.exit(f"self-check: case 'read-empty': {empty}: {got}")
+    # Each reread answers for its own box: the first is good, the second reads nothing.
+    def second_empty(path, return_word_box=True):
+        if str(path) == "c.png":
+            return nothing
+        return reread(path)
+    try:
+        read_page(second_empty, "p.png", 1000, bands=[(90, 95, "b.png"), (490, 95, "c.png")],
+                  rereads=[[90, 95, 320, 142], [490, 95, 610, 142]])
+        got = "nothing raised"
+    except SystemExit as exc:
+        got = str(exc)
+    if got != "--reread [490, 95, 610, 142]: its own reading, [], does not cover ['far']":
+        sys.exit(f"self-check: case 'reread-lost': the second box: {got}")
+    # A raised mark whose middle lies in a neighbour's box: the error says to take that in too.
+    def raised(path, return_word_box=True):
+        spans = ([("under", 100, 300, 110, 160), ("T", 200, 220, 100, 130)]
+                 if str(path) == "p.png" else [("T", 5, 25, 5, 35)])
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=quads, txts=[t for t, *_ in spans], scores=[0.99] * len(spans),
+                               word_results=[[(t, 0.99, q)] for (t, *_), q in zip(spans, quads)])
+    try:
+        read_page(raised, "p.png", 1000, bands=[(195, 95, "b.png")], rereads=[[195, 95, 225, 132]])
+        got = "nothing raised"
+    except SystemExit as exc:
+        got = str(exc)
+    if got != ("--reread [195, 95, 225, 132]: its own reading, [], does not cover ['T']; dropped for "
+               "meeting another segment: ['T'], so take that segment into the box"):
+        sys.exit(f"self-check: case 'reread-near': {got}")
+    # A reread over blank paper, or beside every line's middle, replaces nothing and fails.
+    try:
+        read_page(second_empty, "p.png", 1000, bands=[(90, 95, "b.png"), (700, 95, "c.png")],
+                  rereads=[[90, 95, 320, 142], [700, 95, 800, 142]])
+        got = "nothing raised"
+    except SystemExit as exc:
+        got = str(exc)
+    if got != "--reread [700, 95, 800, 142]: no page segment has its middle in it":
+        sys.exit(f"self-check: case 'reread-nothing': {got}")
+
+    # Rereads of two lines set close together: each box also cuts a sliver of the other line,
+    # and in either order each line is read once, by its own box.
+    def close(path, return_word_box=True):
+        spans = {"p.png": [("one", 100, 200, 100, 140), ("two", 100, 200, 145, 185)],
+                 "1.png": [("one", 0, 100, 0, 40), ("tw", 0, 60, 45, 60)],  # cut at (100, 100)
+                 "2.png": [("on", 0, 60, 0, 15), ("two", 0, 100, 20, 60)]}[str(path)]  # (100, 125)
+        quads = [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]] for _, x0, x1, y0, y1 in spans]
+        return SimpleNamespace(boxes=quads, txts=[t for t, *_ in spans], scores=[0.99] * 2,
+                               word_results=[[(t, 0.99, q)] for (t, *_), q in
+                                             zip(spans, quads)])
+    both = [((100, 100, "1.png"), [90, 95, 210, 142]), ((100, 125, "2.png"), [90, 143, 210, 190])]
+    for order in (both, both[::-1]):
+        lines, _ = read_page(close, "p.png", 2000, bands=[b for b, _ in order],
+                             rereads=[box for _, box in order])
+        if [[seg["text"] for seg in line] for line in lines] != [["one"], ["two"]]:
+            sys.exit(f"self-check: case 'reread-later': two close lines read as {lines}")
+    # The same region as a plain band adds nothing: every word meets a page segment.
+    lines, _ = read_page(reread, "p.png", 1000, bands=[(90, 95, "b.png")])
+    if [[seg["text"] for seg in line] for line in lines] != [["above"], ["T", "far"], ["below"]]:
+        sys.exit(f"self-check: case 'reread': the plain band read as {lines}")
+    # read_regions: the rereads go first, and the file records which boxes were which.
+    with tempfile.TemporaryDirectory() as td:
+        drawn = []
+
+        def note(box, path):
+            drawn.append(box)
+            Path(path).write_bytes(b"png")
+        out = read_regions("8", lambda path, **kw: reread(
+            "b.png" if "band0" in str(path) else "none" if "band" in str(path) else path, **kw),
+                           "p.png", 1000, note, td, [[700, 1, 800, 9]], [[90, 95, 320, 142]])
+        if drawn != [[90, 95, 320, 142], [700, 1, 800, 9]] or (out["bands"], out["rereads"]) != (
+                [[700, 1, 800, 9]], [[90, 95, 320, 142]]):
+            sys.exit(f"self-check: case 'read-regions': drew {drawn}, recorded {out}")
+        if "read again on its own" not in [d["why"] for d in out["dropped"]]:
+            sys.exit(f"self-check: case 'read-regions': the reread was not used: {out['lines']}")
+        out = read_regions("8", reread, "p.png", 1000, note, td, [], [])
+        if set(out) != {"lines", "dropped"}:
+            sys.exit(f"self-check: case 'read-regions': a page with no box recorded {set(out)}")
+        for box, key in (([90, 95, 320, 142], "rereads"), ([700, 1, 800, 9], "bands")):
+            out = read_regions("8", lambda path, **kw: reread(
+                "b.png" if "band" in str(path) else path, **kw), "p.png", 1000, note, td,
+                               *(([], [box]) if key == "rereads" else ([box], [])))
+            if set(out) != {"lines", "dropped", key}:
+                sys.exit(f"self-check: case 'read-regions': {key} alone recorded {set(out)}")
+        try:
+            read_regions("8", lambda path, **kw: nothing, "p.png", 1000, note, td, [], [])
+            got = "nothing raised"
+        except SystemExit as exc:
+            got = str(exc)
+        if got != "p. 8: nothing was read on the page":
+            sys.exit(f"self-check: case 'read-regions': the error names no page: {got}")
+        for roman, why in ((False, []), (True, ["page number"])):
+            out = read_regions("8", stub, "p.png", 1000, note, td, [], [], roman=roman)
+            if [d["why"] for d in out["dropped"]] != why:
+                sys.exit(f"self-check: case 'read-regions': roman={roman} dropped {out['dropped']}")
     # band-page: a --band on a page that is not being read fails rather than being skipped.
     if parse_bands(["17:1,2,3,4", "17:5,6,7,8"], ["17", "29"]) != {"17": [[1, 2, 3, 4],
                                                                       [5, 6, 7, 8]]}:
@@ -1747,7 +1990,7 @@ def self_check():
         parse_bands(["71:1,2,3,4"], ["17", "29"])
         sys.exit("self-check: case 'band-page': a --band on a page not read was accepted")
     except SystemExit as err:
-        if "not among the pages being read" not in str(err):
+        if "--band/--reread '71:1,2,3,4': p. 71 is not among" not in str(err):
             raise
     # band-cleanup: the band images are gone after the read, also when the read raises.
     with tempfile.TemporaryDirectory() as td:
@@ -2029,6 +2272,11 @@ def region_cases():
     if keys != ["4.6", "4.6 (continued)", "4.6"]:
         sys.exit(f"self-check: case 'table-key': only a caption that is just `TABLE n.n "
                  f"(continued)` is a continued part: {keys}")
+    keys = [table_key(m) for m in TABLE_CAPTION.finditer(
+        "Table 5.3  FORCES\nTable 4.3 contains values.\nTable 4.3\nTABLE 4.4 X\n")]
+    if keys != ["5.3", "4.4"]:
+        sys.exit(f"self-check: case 'table-mixed-case': a mixed-case caption needs two spaces "
+                 f"after its number, and a prose line opening `Table n.n` is not one: {keys}")
     other_page = {**REGIONS, "crops": {**REGIONS["crops"], "table-1-1": (5, 0, 250, 2500, 700)}}
     cases = [  # (case, the FAIL types it may produce, the result)
         ("region-dropped-prose", {"line", "missing", "count"},
@@ -2218,6 +2466,9 @@ def build_parser():
             p.add_argument("--band", action="append", metavar="PAGE:X0,Y0,X1,Y1",
                            help="also read this region of the page on its own, for a line the "
                                 "full-page read missed (300 DPI pixels; repeatable)")
+            p.add_argument("--reread", action="append", metavar="PAGE:X0,Y0,X1,Y1",
+                           help="read this region on its own in place of the full-page read's "
+                                "segments there, for a line it got in part (same units)")
     sp.add_parser("fixtures")
     return ap
 

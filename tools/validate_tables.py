@@ -16,7 +16,8 @@ figures/table-4-4.png, with the files in tests/tables/. `check`, `crops`, `settl
 `judge-merge` default to it; give FILE, --table, --crop and the file options for another table.
 The design is docs/design/thesis-digitization/validation.md, phase 3.
 
-The master table. A caption paragraph starting "TABLE n.n" (italics allowed), then the first
+The master table. A caption paragraph starting "TABLE n.n", or "Table n.n" and two
+spaces where the scan prints mixed case (italics allowed), then the first
 Markdown pipe table after it. Its first row is the header, one cell per printed column, the
 words of a spanning heading repeated in each column it spans. A body cell that parses as a
 number is a number; the first column holds the row's element label, repeated on every row of
@@ -34,8 +35,8 @@ The reading. RapidOCR on the committed crop, each text segment with its box, com
   header   every segment above the first row and below the caption, given to each column it
            overlaps; per column, its characters top to bottom must equal the master's header
            cell with whitespace and the _ of ε_F removed (`header`)
-  caption  the lines from the one starting "TABLE" to the first gap of 1.5 lines, compared by
-           the characters they print with the master's caption (`caption`)
+  caption  the lines from the one starting "TABLE" (or "Table") to the first gap of 1.5
+           lines, compared by the characters they print with the master's caption (`caption`)
   labels   the parenthesised labels in the first column, one per row group (`label`)
 
 A table with no number column (sketches and type labels, Chapter III) is checked by its words
@@ -189,11 +190,11 @@ def structure(reading, master):
             if not any(vp._inside(s["box"], (None, *r)) for r in regions)]  # guard: sketch-number
     h = sorted(s["box"][3] - s["box"][1] for s in segs)[len(segs) // 2] if segs else 50
     ncols = numeric_columns(master["rows"]) if master["rows"] else []
-    # Caption: from the line holding "TABLE" down to the first gap of 1.5 lines.
+    # Caption: from the line holding "TABLE" (or "Table") down to the first gap of 1.5 lines.
     lines = lines_of(segs, h)
     cap_lines = []
     for k, line in enumerate(lines):
-        if any(s["text"].startswith("TABLE") for s in line):
+        if any(s["text"].startswith(("TABLE", "Table")) for s in line):
             cap_lines = [line]
             for nxt in lines[k + 1:]:
                 if _mid(nxt[0]["box"], 1) - _mid(cap_lines[-1][0]["box"], 1) > 1.5 * h:
@@ -897,6 +898,11 @@ def self_check():
     clean = check_table(master, "1.1", reading, empty)
     must(not clean["fails"], f"the clean synthetic table failed: {clean['fails']}")
     must(find_table(master, "1.1")["rows"][0][0].startswith("(1,2)"), "find_table is wrong")
+    # A caption typed in mixed case, as Chapter V's `Table 5.3  FORCES ...` is, reads the same.
+    mixed = check_table(master.replace("*TABLE 1.1", "*Table 1.1"), "1.1",
+                        {**reading, "segments": [{**segs[0], "text": "Table 1.1 SMALL TABLE"}]
+                         + segs[1:]}, empty)
+    must(not mixed["fails"], f"case 'caption-mixed-case': {mixed['fails']}")
     # A table continued on another page: `4.6 (continued)` finds the continued part only.
     split = ("TABLE 4.6  FREQUENCIES\n\n| a |\n|---|\n| 1 |\n\n"
              "TABLE 4.6 (continued)\n\n| a |\n|---|\n| 2 |\n")

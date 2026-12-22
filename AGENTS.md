@@ -38,7 +38,8 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   section is marked, in page map order.
 - **Equations and tables, for the checks:** a displayed equation is `$$...$$` with its printed
   number as `\tag{2.16}` (an equation restated later keeps its first number and must print the
-  same); a numeric table is a caption paragraph starting `TABLE 4.4`, then a pipe table whose
+  same); a numeric table is a caption paragraph starting `TABLE 4.4` (or, where the
+  scan prints it so, `Table 5.3` and two spaces), then a pipe table whose
   header has one cell per printed column, repeating a spanning heading's words in each column
   it spans. A table with no number column takes the same shape and is checked by its words: a
 spanning heading's words, which open each cell it spans (alone or before a sub-heading),
