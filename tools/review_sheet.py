@@ -167,8 +167,9 @@ def located(tree, name):
         raise SheetError(f"{name}: " + "; ".join(stale))
     for e in ledger["settled"]:
         # Only an equation-number entry has no place of its own. Any other entry still without
-        # one matches nothing, and build() stops the run on it.
-        if e.get("kind") == "ocr-tag" and e.get("page") in ocr:  # guard: whole-page
+        # one, or with a wrong set of keys, matches nothing, and build() stops the run on it.
+        if (e.get("kind") == "ocr-tag" and e.get("page") in ocr
+                and set(e) == ve.LEDGER_SETTLED):  # guard: whole-page
             put(e, pdf_index=ocr[e["page"]]["pdf_index"], boxes=[], printed=e["master"])
     return spots
 
@@ -671,9 +672,12 @@ def self_check():
         must(all((s["pdf_index"], s["printed"]) == (9, "k") for s in got.values()),
              f"a formula is shown on its own page: {got}")
         # An entry the check uses but ties to no place, such as an equation number.
-        tag = {**entry(1), "kind": "ocr-tag"}
+        tag = {**entry(1), "kind": "ocr-tag", "tag": "-"}
+        del tag["before"], tag["after"]
         val.write(tree.thesis / "ledger" / "01-one.equations.json",
-                  json.dumps({"settled": [tag, {**tag, "page": "99"}, entry(2)]}))
+                  json.dumps({"settled": [tag, {**tag, "page": "99"}, {**tag, "note": "x"},
+                                          {k: v for k, v in tag.items() if k != "reason"},
+                                          {**tag, "kind": "inline"}]}))
         ve.check_text = lambda *a: {"notes": [], "items": []}
         try:
             got = located(tree, "01-one.equations.json")
