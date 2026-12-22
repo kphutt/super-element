@@ -509,6 +509,19 @@ def self_check():
     blob = json.loads(re.search(r'(?s)id="sheet">(.*?)</script>', page).group(1))
     must(blob["entries"] == ids and blob["seed"] == 1 and blob["drawn_from"] == 40,
          "the answers file names the entries, the seed and the ledger's size")
+    must(blob["sheet"] != json.loads(re.search(r'(?s)id="sheet">(.*?)</script>', build(
+        a, spots, lambda s: [b"png"], seed=2, of=40)).group(1))["sheet"],
+         "answers for another draw are kept apart")
+    must("All 40." in build(every, spots, lambda s: [b"png"]), "a page of every entry says so")
+    full = card(7, "ab", "01-<one>.json", {**entry(1), "evidence": "a < blot", "reading": ""},
+                spot(), [b"p", b"q"])
+    must("<h2>7. 01-&lt;one&gt;, p. 1" in full and "Agent: a &lt; blot<" in full
+         and "(nothing)" in full and full.count("<img ") == 2
+         and re.findall(r'<button type="button" value="(\w+)"', full) == list(ANSWERS),
+         f"a card has its number, place, pictures, both readings and the answers, escaped: {full}")
+    must(where_of("01-one.equations.json", entry(1)) == "01-one, p. 1, equation"
+         and where_of("01-one.tables.json", {"table": "1.1", "part": "body", "where": "row 2"})
+         == "01-one, TABLE 1.1, body, row 2", "a formula and a table entry say where they are")
     empty, full = (card(1, "ab", "01-one.json", entry(1), spot(printed=x), [b"p"])
                    for x in (" ", "a"))
     must("row of dots" in empty and "figure or table" in empty and "speck" in empty,
@@ -593,11 +606,13 @@ def self_check():
         lpath = tree.thesis / "ledger" / "01-one.json"
         val.write(lpath, json.dumps({"settled": [e], "kept": []}))
         got = located(tree, "01-one.json")[json.dumps(e, sort_keys=True)]
-        must(got["printed"] == "versatiIe" and got["boxes"] and got["before"].endswith("is a "),
+        index = ocr[e["page"]]["pdf_index"]
+        must(got["printed"] == "versatiIe" and got["pdf_index"] == index
+             and got["boxes"] == vp.crop_pieces(w) and got["before"].endswith("is a "),
              f"a settled entry is found with its words and its boxes: {got}")
         said = md.read_text(encoding="utf-8")
         at = said.index("versatiIe")
-        must(AROUND >= 100 and got["before"] == said[max(0, at - AROUND):at]
+        must(got["before"] and AROUND >= 100 and got["before"] == said[max(0, at - AROUND):at]
              and got["after"] == said[at + 9:at + 9 + AROUND],
              f"the text beside a spot is long enough to show a formula whole: {got}")
         val.write(lpath, json.dumps({"settled": [{**e, "master": "x"}], "kept": []}))
@@ -617,10 +632,20 @@ def self_check():
              f"words settled twice on a page are shown at both places: {got}")
         must(refuses(lambda: located(tree, "09-none.json"), "no chapter file"),
              "a ledger with no chapter stops the run")
+        moved = md.rename(tree.thesis / "away.md")
+        must(refuses(lambda: located(tree, "01-one.json"), "no chapter file"),
+             "a chapter file that is gone stops the run")
+        moved.rename(md)
+        real, val.coverage = val.coverage, lambda tree: (*real(tree)[:2], ["a bad page map"])
+        try:
+            must(refuses(lambda: located(tree, "01-one.json"), "no chapter file"),
+                 "a chapter list that does not check out stops the run")
+        finally:
+            val.coverage = real
         # The equation check ties both places to the last twin; each still gets its own box.
         pair = [{**entry(1), "evidence": f"crop {x}"} for x in ("aa", "bb")]
         val.write(tree.thesis / "ledger" / "01-one.equations.json", json.dumps({"settled": pair}))
-        items = [{"settled": pair[1], "crop": x, "pdf_index": 0, "box": [n], "tex": "k"}
+        items = [{"settled": pair[1], "crop": x, "pdf_index": 9, "box": [n], "tex": "k"}
                  for n, x in enumerate(("aa", "bb"))]
         note = ["stale ledger entry p. 1: matches no disagreement"]
         real, ve.check_text = ve.check_text, lambda *a: {"notes": [], "items": items}
@@ -633,6 +658,16 @@ def self_check():
             ve.check_text = real
         must([got[json.dumps(e, sort_keys=True)]["boxes"] for e in pair] == [[[0]], [[1]]],
              f"a formula printed twice is shown at both places: {got}")
+        must(all((s["pdf_index"], s["printed"]) == (9, "k") for s in got.values()),
+             f"a formula is shown on its own page: {got}")
+        # An entry the check uses but ties to no place, such as an equation number.
+        ve.check_text = lambda *a: {"notes": [], "items": []}
+        try:
+            got = located(tree, "01-one.equations.json")[json.dumps(pair[0], sort_keys=True)]
+        finally:
+            ve.check_text = real
+        must(got == {"pdf_index": index, "boxes": [], "printed": "m1"},
+             f"an entry with no place is shown with its whole page: {got}")
         # A table entry carries the table's own rows, for the card of an empty label.
         val.write(md, "TABLE 1.1  X\n\n| Node | F |\n|---|---|\n| 7 | 8.5 |\n")
         e = {**entry(1), "table": "1.1"}
@@ -676,6 +711,10 @@ def self_check():
                            ((folder / "09-none.json",), "no ledger thesis/ledger/09-none.json"),
                            ((folder / "02-none.json",), "no agent-settled entries in 02-none.json"),
                            ((), "name a ledger, or use --all"),
+                           (("--all", folder / "01-one.json"), "only one of them"),
+                           (("--score", Path(tmp) / "none.json", "--all"), "only one of them"),
+                           (("--score", Path(tmp) / "none.json", folder / "01-one.json"),
+                            "only one of them"),
                            (("--all", "--sample", 0), "--sample takes a number above 0")):
             code, said = command(*argv, "--out", page_file)
             must(code == 1 and "ERROR " in said and want in said and not page_file.exists(),
@@ -695,6 +734,7 @@ def self_check():
             must(out_file(parser().parse_args([str(a) for a in argv]),
                           ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
                  f"{argv} names its page {stem}.html")
+        must(parser().parse_args(["--all"]).seed == 1, "the default seed is 1")
         data["answers"] = {i: {"answer": "right"} for i in data["entries"]}
         val.write(Path(tmp) / "answers.json", json.dumps(data))
         code, said = command("--score", Path(tmp) / "answers.json")
@@ -706,12 +746,14 @@ def self_check():
     # Counting.
     data = {**blob, "answers": {i: {"answer": "right"} for i in ids}}
     data["answers"][ids[0]] = {"answer": "wrong", "note": "a comma"}
-    data["answers"][ids[1]] = {"answer": "unsure"}
+    data["answers"][ids[1]] = {"answer": "unsure", "note": "too faint"}
     lines, status = score(data, ledgers)
     must(status == 0 and "28 right, 1 wrong, 1 unsure, of 30" in lines, f"counts: {lines}")
     must("1 of the 29" in lines[-1] and "3% (95% range 1% to 17%" in lines[-1], lines[-1])
     must(any(x.startswith("wrong: 01-one, p. ") and x.endswith(": a comma") for x in lines),
          "a wrong reading is listed with its note")
+    must(any(x.startswith("unsure: 01-one, p. ") and x.endswith(": too faint") for x in lines)
+         and len(lines) == 4, f"an unsure one is listed too, and no right one: {lines}")
     lines, _ = score({**data, "drawn_from": 30}, ledgers)
     must(lines[-1].endswith("wrong, 3%"), f"a sample of every entry has no range: {lines[-1]}")
     del data["answers"][ids[2]]
@@ -751,6 +793,8 @@ def run(args, tree, locate=located, cutter=pictures):
     """Write the page, or count a saved answers file: the exit code."""
     folder = tree.thesis / "ledger"
     try:
+        if (args.score is not None) + args.all + bool(args.ledger) > 1:  # guard: one-source
+            raise SheetError("give ledgers, --all or --score, only one of them")
         if args.score:
             data = json.loads(Path(args.score).read_text(encoding="utf-8"))
             names = data["ledgers"]
