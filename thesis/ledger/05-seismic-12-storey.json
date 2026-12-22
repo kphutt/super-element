@@ -8931,7 +8931,378 @@
    "by": "agent",
    "evidence": "crop 3dc6dc97cd542458: the v is the subscript of F_v, which the master has in the formula; it is the lower-case v of k_v",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "126",
+   "master": "rigid,",
+   "reading": ",rigid,",
+   "before": "dasfully",
+   "after": "i.e.,ka=",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 6af244925672d2a3: 'rigid,' starts the line; the mark before it is a speck in the margin, level with the blots to its left",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "136",
+   "master": "107",
+   "reading": "10'",
+   "before": "ft(14.6x",
+   "after": "kN/m),re",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop e47315b96693ca2c: 10 with a raised 7, then 'kN/m)'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "138",
+   "master": "(2)Baseshear,",
+   "reading": "e(2).Base.shear,",
+   "before": "",
+   "after": "baseover",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop e32057440ed4217d: '(2)' then 'Base shear,'; the marks beside '(2)' and before 'shear' are specks, and the other box is a blot in the page corner",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "140",
+   "master": "VM,are",
+   "reading": "Vare",
+   "before": "espectto",
+   "after": "showninF",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 94c72f6ea940fda7: V with subscript M and a comma, then 'are'; the reading lost the subscript and the comma",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "140",
+   "master": "5.9(a).",
+   "reading": "5.9(a):",
+   "before": "wninFig.",
+   "after": "Differen",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 381d702b4a83722e: '.9(a)' then a full stop; the ring above it is a speck like those on the lines round it",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "140",
+   "master": "withnormalizationtotopdeflectionDM",
+   "reading": "11with",
+   "before": "ig.5.10,",
+   "after": "ofthemon",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 0c0a89bb5eeb7c9e: the line reads 'with normalization to top deflection D_M of the monolithic'; the '11' is two pen marks above 'monolithic'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "140",
+   "master": "themonolithicwall",
+   "reading": "thewall",
+   "before": "tionDMof",
+   "after": "inFig.5.",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop ac5ae49a62663cd6: 'the' ends one box and 'wall' starts the next line; 'monolithic' stands between them, as the master has it",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "143",
+   "master": "9,",
+   "reading": "9,,",
+   "before": "ls3,6and",
+   "after": "forvario",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 2e000d93727fd981: '9,' with one comma; the second mark is a speck to its right",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "143",
+   "master": "kv.",
+   "reading": "ky.",
+   "before": "tiffness",
+   "after": "Themagni",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop a78089de27ea63f1: k with subscript v, then a full stop",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "143",
+   "master": "",
+   "reading": "217",
+   "before": "m107to10",
+   "after": "2kips/ft",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop cf0c37111202740b: the raised 2 of the '10^2' above and the raised 7 of the '10^7' below, both in the master in their own places; the '1' is a blot in the left margin",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "143",
+   "master": "level,two",
+   "reading": "leveltwo",
+   "before": "achfloor",
+   "after": "situatio",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 3ac432459690744a: 'level,' with a comma, then 'two'; a pen loop touches the comma's right side",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "148",
+   "master": "kv,",
+   "reading": "ky'",
+   "before": "tiffness",
+   "after": "overtheh",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 35ee33ae8605428e: k with subscript v, then a comma",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "148",
+   "master": "",
+   "reading": "8",
+   "before": "uctureis",
+   "after": "decrease",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 9584b57f37d1804d: a blot in the left margin, no character",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "150",
+   "master": "x",
+   "reading": "x,",
+   "before": "/ft(14.6",
+   "after": "103kN/m)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop c31a66db1621e814: an x with a speck at its lower right; no comma is printed in '(14.6 x 10^3 kN/m)'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "150",
+   "master": "(i.e.,kvleq",
+   "reading": "(i.e.;kv≤",
+   "before": "nnectors",
+   "after": "103kips/",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 4a5e2282b241ad56: '(i.e.,' then k with subscript v and the less-or-equal sign; a faint speck above the comma makes it look like a semicolon",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "150",
+   "master": "",
+   "reading": "7",
+   "before": "rmalized",
+   "after": "distribu",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 7799b583f6f82897: a speck in the right margin beside the page's edge line, no character",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "151",
+   "master": "",
+   "reading": ".",
+   "before": "ceratios",
+   "after": "of1.7and",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop dac1f09b1f81476e: a speck in the left margin, before 'of 1.7 and'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "151",
+   "master": "connector",
+   "reading": "connegtor",
+   "before": "d13.5for",
+   "after": "shearsti",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 1f044ee98c3555d6: 'connector' with a pen stroke through its second c and t",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "151",
+   "master": "stiffnesskv=104and",
+   "reading": "stiffness=10and",
+   "before": "torshear",
+   "after": "103kips/",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 71c4e93eb6c6fe8b: 'stiffness', k with subscript v, '=', 10 with a raised 4, 'and'; the reading skipped the k_v and the 4",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "156",
+   "master": "forcesFv",
+   "reading": "forçesF.",
+   "before": "sinshear",
+   "after": "(amaximu",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 0b2b800cb65b21c5: 'forces' and F with subscript v, whose lower half the box cuts off; a pen mark hangs from the c",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "157",
+   "master": "Fv",
+   "reading": "V",
+   "before": "earforce",
+   "after": "increase",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop b68b85896459665a: the subscript v of the F to its left; the master has F_v",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "159",
+   "master": "shownforkv=107(14.6x107)",
+   "reading": "shown'fork=10'(14.6107)",
+   "before": "atiosare",
+   "after": "and104ki",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 8b5a608b1f98a5ec: 'shown for', k with subscript v, '= 10^7(14.6 x 10^7)'; a blot covers part of the x, and the mark after 'shown' is a speck",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "159",
+   "master": "kips/ft(14.6",
+   "reading": "kips7ft(14.6",
+   "before": "7)and104",
+   "after": "x104kN/m",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 99eaf9e8073581bd: 'kips/ft(14.6' with a blot over the 's/'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "172",
+   "master": "connector",
+   "reading": "connector'",
+   "before": "changein",
+   "after": "shearsti",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 7ba39bd8ecd5abdd: 'connector' ends the line; the mark after it is a speck",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "172",
+   "master": "kvalong",
+   "reading": "kalong",
+   "before": "tiffness",
+   "after": "theheigh",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 7730a95c4cec9153: k with subscript v, then 'along'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "173",
+   "master": "kvin",
+   "reading": "kin",
+   "before": "tiffness",
+   "after": "thenon-r",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop f8248edc281b638c: k with subscript v, then 'in'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   }
  ],
- "kept": []
+ "kept": [
+  {
+   "page": "125",
+   "before": "133.2kips(",
+   "master": "593.o",
+   "after": "kN).",
+   "reason": "the page prints `593.o kN`, a letter o for the last digit; kept as printed (rule 1)"
+  },
+  {
+   "page": "126",
+   "before": "",
+   "master": "kN/in",
+   "after": ")resultsinfully",
+   "reason": "the page prints `kN/in`, where every other such conversion on the page has kN/m; kept as printed (rule 1)"
+  },
+  {
+   "page": "131",
+   "before": "from",
+   "master": "Eq,(5.5).",
+   "after": "",
+   "reason": "the page prints `Eq, (5.5) .`, a comma for the full stop; kept as printed (rule 1)"
+  },
+  {
+   "page": "134",
+   "before": "modesare",
+   "master": "predominently",
+   "after": "lateral",
+   "reason": "the page prints `predominently`; kept as printed (rule 1)"
+  },
+  {
+   "page": "134",
+   "before": "alternating",
+   "master": "predominently",
+   "after": "vertical",
+   "reason": "the page prints `predominently`; kept as printed (rule 1)"
+  },
+  {
+   "page": "149",
+   "before": "separatelyin",
+   "master": "Section4.1",
+   "after": "(Figs.5.6",
+   "reason": "the page prints `Section 4.1`; the figures it names are discussed in Section 5.4.1; kept as printed (rule 1)"
+  },
+  {
+   "page": "166",
+   "before": "shownin",
+   "master": "Fig.37(b)",
+   "after": ",indicates",
+   "reason": "the page prints `Fig. 37(b)`, which seems to mean Fig. 5.37(b); kept as printed (rule 1)"
+  },
+  {
+   "page": "169",
+   "before": "velocity,",
+   "master": "displcaement",
+   "after": "and",
+   "reason": "the page prints `displcaement`; kept as printed (rule 1)"
+  },
+  {
+   "page": "171",
+   "before": "lateral",
+   "master": "topdefection",
+   "after": "D",
+   "reason": "the page prints `top defection`; kept as printed (rule 1)"
+  },
+  {
+   "page": "172",
+   "before": "seismicity",
+   "master": "(Table5.3.)",
+   "after": "",
+   "reason": "the page prints `(Table 5.3.)`, the full stop inside the bracket; kept as printed (rule 1)"
+  },
+  {
+   "page": "173",
+   "before": "encountered(",
+   "master": "Table5.5",
+   "after": "andFig.5.25(b)",
+   "reason": "the page prints `Table 5.5`, which seems to mean Table 5.6; kept as printed (rule 1)"
+  },
+  {
+   "page": "194",
+   "before": "1",
+   "master": "g-PEAK",
+   "after": "ACCELERATION",
+   "reason": "the page prints `1 g-PEAK`; kept as printed (rule 1)"
+  }
+ ]
 }
