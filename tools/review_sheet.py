@@ -689,7 +689,9 @@ def self_check():
                                         page_file.read_text(encoding="utf-8")).group(1))
             must(code == 0 and f"wrote {count} readings to {page_file}" in said
                  and len(data["entries"]) == count and data["drawn_from"] == 2
-                 and data["seed"] == seed, f"{argv} writes its page: {code}, {said}")
+                 and data["seed"] == seed and (seed is None or data["entries"] == [
+                     i for i, *_ in chosen({"01-one.json": {"settled": two}}, count, seed)]),
+                 f"{argv} writes its page: {code}, {said}")
             must(out_file(parser().parse_args([str(a) for a in argv]),
                           ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
                  f"{argv} names its page {stem}.html")
