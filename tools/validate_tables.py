@@ -323,9 +323,10 @@ def structure(reading, master):
     # Labels: parenthesised text left of the number columns, below the header.
     labels, cur = [], None
     if numbers_left:  # one label a row, beside its row (`10` and a raised `5` read apart), with
-        # every segment the header leaves out, however high the first row's exponent stands
+        # every segment the header and the number columns leave out, however high the first row's
+        # exponent stands or far right a label reaches
         labels = [[] for _ in printed]
-        for s in (s for s in segs if s["box"][2] <= label_left
+        for s in (s for s in segs if _mid(s["box"], 0) < label_left  # guard: wide-label
                   and body_top <= s["box"][3]):  # guard: first-exponent
             min(zip(printed, labels), key=lambda row: abs(
                 _mid(_box(row[0]), 1) - _mid(s["box"], 1)))[1].append(s)
@@ -1152,6 +1153,14 @@ def shapes_check(must, seg, empty):
         got = fails(master.replace("10^7", "10"), head + nums + high)
         must(got == [("label", "group 1", "10", "107")],
              f"case 'number-labels': a lost high exponent gave {got}")
+    # So does a label piece that reaches into the first number column (which starts at x = 390).
+    for x in (330, 340, 359):
+        wide = labels[:3] + [seg("(3)", x, 600, x + 60, 650)] + labels[4:]
+        got = fails(master, head + nums + wide)
+        must(not got, f"case 'number-labels': a wide label at {x} gave {got}")
+        got = fails(master.replace("2 (3)", "2"), head + nums + wide)
+        must(got == [("label", "group 2", "2", "2(3)")],
+             f"case 'number-labels': a lost wide label at {x} gave {got}")
     # A label the reading garbles into letters is no cluster, so no number column is dropped.
     odd = [seg("IO7", 120, 500, 200, 550), seg("2(3)", 120, 600, 230, 650),
            seg("IO5", 120, 700, 200, 750)]
