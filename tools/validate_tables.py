@@ -117,6 +117,11 @@ def glyphs(text):
     return "".join(c for c in text if not c.isspace() and c not in "${}_^*")
 
 
+def label_glyphs(text):
+    """glyphs() of a row label, where a * is a printed footnote mark, not Markdown emphasis."""
+    return glyphs(unicodedata.normalize("NFKC", text).replace("*", "∗"))
+
+
 # ----------------------------------------------------------------------------
 # The master table
 # ----------------------------------------------------------------------------
@@ -530,8 +535,7 @@ def check_table(text, number, reading, ledger):
     for k in range(max(len(groups), len(got))):
         m = groups[k] if k < len(groups) else ""
         r, pieces = got[k] if k < len(got) else ("", [])
-        # glyphs() drops a *, which marks emphasis in Markdown; in a label it is a footnote mark.
-        m, r = (glyphs(t.replace("*", "∗")) for t in (m, r))  # guard: label-mark
+        m, r = label_glyphs(m), label_glyphs(r)  # guard: label-mark
         add("label", f"group {k + 1}", m, r, pieces)  # guard: label
     return settle(number, reading, ledger, items, fails, notes)
 
@@ -743,7 +747,8 @@ def verdict(item, judge):
     r = judge.get("readings", {}).get(item["crop"]) if item.get("crop") else None
     if r is None:
         return None, None
-    got = glyphs("".join(r["lines"]))
+    norm = label_glyphs if item["part"] == "label" else glyphs  # guard: judge-mark
+    got = norm("".join(r["lines"]))
     master, reading = item.get("whole", (item["master"], item["reading"]))
     if got == glyphs(master):  # guard: judge-master
         return "master", r["lines"]
@@ -1006,6 +1011,15 @@ def self_check():
     for lines, want in ((["0.229"], "master"), (["0.239"], "reading"), (["0.2?9"], "split")):
         got, _ = verdict(it, {"readings": {it["crop"]: {"lines": lines}}})
         must(got == want, f"case 'judge-master' read {lines} as {got}, not {want}")
+    # judge-mark: a label's footnote mark counts for the judge too, on either side; in a cell a
+    # * is emphasis. A full-width one is the same mark.
+    for part, m, r, line, want in (("label", "1(1)", "1(1)∗", "1 (1)*", "reading"),
+                                   ("label", "1(1)∗", "1(1)", "1 (1)＊", "master"),
+                                   ("label", "1(1)∗", "1(1)", "1 (1)", "reading"),
+                                   ("cell", "0.2", "0.3", "*0.2*", "master")):
+        got, _ = verdict({"part": part, "master": m, "reading": r, "crop": "c"},
+                         {"readings": {"c": {"lines": [line]}}})
+        must(got == want, f"case 'judge-mark' read {line} in a {part} as {got}, not {want}")
     # exit
     for res, want in ((check_table(broken, "1.1", reading, empty), 1), (clean, 0)):
         with contextlib.redirect_stdout(io.StringIO()):
