@@ -731,7 +731,7 @@ TABLE 5.1  COMPARISON OF CONNECTOR SHEAR STIFFNESS DEFINITION
 | 10^7 | 868.0 | 80.0 |
 | 10^6 | 86.8 | 8.0 |
 | 10^5 | 8.68 | 0.8 |
-| 10^4 | 0.368 | 0.08 |
+| 10^4 | 0.868 | 0.08 |
 
 Note: 1 kip/ft = 14.6 kN/m
 
