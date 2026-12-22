@@ -37,6 +37,10 @@ The reading. RapidOCR on the committed crop, each text segment with its box, com
   caption  the lines from the one starting "TABLE" to the first gap of 1.5 lines, compared by
            the characters they print with the master's caption (`caption`)
   labels   the parenthesised labels in the first column, one per row group (`label`)
+Three shapes in Chapter V bend these rules (validation.md, "How the table check works"):
+first-column labels that print as numbers are left out of the columns and compared one per row;
+digits in the header that bridge two columns make the columns be taken again from the last
+lines; and where the columns print on alternate half-lines, a one-cell line can be a printed row.
 
 A table with no number column (sketches and type labels, Chapter III) is checked by its words
 instead (SE-55): every whitespace-separated word of the master's pipe table, a spanning heading
