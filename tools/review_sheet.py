@@ -98,6 +98,15 @@ def paired(items, settled):
     return out
 
 
+def named(folder, paths):
+    """The file names of the ledgers at paths, which must all lie in folder: a page made from an
+    edited copy elsewhere would show the committed ledger's readings instead."""
+    for p in paths:
+        if Path(p).resolve().parent != Path(folder).resolve():  # guard: other-folder
+            raise SheetError(f"{p} is not in thesis/ledger/ of this clone")
+    return [Path(p).name for p in paths]
+
+
 def located(tree, name):
     """{entry as JSON: spot} for one ledger: where each settled entry sits on the scan.
 
@@ -556,6 +565,14 @@ def self_check():
     bare = re.sub(r'<img alt="the scan"[^>]*>', "", page, count=1)
     must(page_gaps(bare, ids) == [f"entry {ids[0]} has no picture"], "a lost picture is named")
 
+    odd = build([("ab", "a</script>.json", entry(1))],
+                {"a</script>.json": {json.dumps(entry(1), sort_keys=True): spot()}},
+                lambda s: [b"png"])
+    must(odd.count("</script>") == page.count("</script>"), "the page's data cannot end its block")
+    must(refuses(lambda: named("thesis/ledger", ["copy/01-one.json"]), "is not in thesis/ledger/")
+         and named("thesis/ledger", ["thesis/ledger/01-one.json"]) == ["01-one.json"],
+         "a ledger in another folder stops the run")
+
     # Finding the entries, on the synthetic tree tools/validate.py's own self-test uses.
     with tempfile.TemporaryDirectory() as tmp:
         tree = val.build_tree(tmp)
@@ -666,12 +683,14 @@ def main(argv):
         names = data["ledgers"]
     else:
         names = [p.name for p in sorted(folder.glob("*.json"))] if args.all else \
-            [Path(p).name for p in args.ledger]
-    if not names:
+            None
+    if names is None and not args.ledger:
         ap.error("name a ledger, or use --all")
     if args.sample is not None and args.sample < 1:
         ap.error("--sample takes a number above 0")
     try:
+        if names is None:
+            names = named(folder, args.ledger)
         for n in names:
             if not (folder / n).exists():
                 raise SheetError(f"no ledger thesis/ledger/{n}")
