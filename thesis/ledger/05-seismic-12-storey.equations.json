@@ -1,17 +1,6 @@
 {
   "settled": [
     {
-      "page": "132",
-      "kind": "inline",
-      "tag": "$M_i$",
-      "master": "M_{i}",
-      "reading": "M_{i}i",
-      "scan": "master",
-      "by": "blind judge",
-      "evidence": "crop 7073d6aae71602e6 read 'M_{i}'",
-      "reason": "the judge read the crop exactly as the master has it"
-    },
-    {
       "page": "135",
       "kind": "inline",
       "tag": "$^1$",
@@ -42,17 +31,6 @@
       "scan": "master",
       "by": "blind judge",
       "evidence": "crop 6454b90d135f58b8 read 'k_{v}'",
-      "reason": "the judge read the crop exactly as the master has it"
-    },
-    {
-      "page": "143",
-      "kind": "inline",
-      "tag": "$10^2$",
-      "master": "10^{2}",
-      "reading": "10^{?}",
-      "scan": "master",
-      "by": "blind judge",
-      "evidence": "crop de77e13ab32ead8b read '10^{2}'",
       "reason": "the judge read the crop exactly as the master has it"
     },
     {
@@ -548,17 +526,6 @@
       "scan": "master",
       "by": "agent",
       "evidence": "crop c85744bdeff0a2fd stops before or through the exponent, so the second reading `10^{?}` and the judge `10^{?}` put `?` there; on the 300 DPI page with the crop widened, the exponent is printed and the formula reads `10^{7}`",
-      "reason": "the crop cut off the exponent"
-    },
-    {
-      "page": "143",
-      "kind": "inline",
-      "tag": "$10^2$",
-      "master": "10^{2}",
-      "reading": "iffnessvariesfrom10^{7}to10^{?}",
-      "scan": "master",
-      "by": "agent",
-      "evidence": "crop 487777c4aecf1a27 stops before or through the exponent, so the second reading `\\text{iffness varies from } 10^{7} \\text{ to } 10^{?}` and the judge `\\text{iffness varies from } 10^{7} \\text{ to } 10^{2}` put `?` there; on the 300 DPI page with the crop widened, the exponent is printed and the formula reads `10^{2}`",
       "reason": "the crop cut off the exponent"
     },
     {
@@ -1121,6 +1088,17 @@
       "by": "agent",
       "evidence": "RapidOCR's (14.6) is the start of the unit conversion `(14.6 x 10^7 kN/m)`, whose prose line breaks after `x` at the right margin; the page prints no equation number",
       "reason": "a unit conversion at the right margin"
+    },
+    {
+      "page": "135",
+      "kind": "inline",
+      "tag": "$T^{-1}$",
+      "master": "T^{-1}",
+      "reading": "T",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop eed353d47ae4e5cc cuts off the superscript, so the second reading gives only `T`; on the 300 DPI page the footnote prints T with a raised minus sign and 1, just under the 77 of `NBCC-1977` on the line above",
+      "reason": "the crop cut off the superscript"
     }
   ],
   "kept": []
