@@ -279,9 +279,19 @@ def where_of(name, e):
     return f"{stem}, {place}"
 
 
+def unplaced(spot):
+    """True for a table entry with text and no recorded spot. The table may print that text
+    more than once, so its card shows the whole table and names the place the agent settled."""
+    return "table" in spot and bool((spot["printed"] or "").strip()) and not spot["boxes"]
+
+
 def question(e, spot):
     """What the card asks. An empty transcription needs its own question for each kind of entry:
     the other reading found something there that the check could match to nothing."""
+    if unplaced(spot):
+        return ("At the place the note names, does the scan print the highlighted text, and does "
+                "the table above have it there? Several words may come from different places, "
+                "and a label is shown without its spaces: neither is an error.")
     if (spot["printed"] or "").strip():
         return "Does the scan print the highlighted text?"
     if e.get("kind") == "ocr-tag":
@@ -303,14 +313,18 @@ def card(n, i, name, e, spot, pngs):
     images = "".join(
         f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
         for p in pngs)
-    if "table" in spot and not printed.strip():
+    note = ""
+    if "table" in spot and (unplaced(spot) or not printed.strip()):
+        if printed.strip():
+            note = (f'<p>The entry is about:</p><p class="text">{shown}</p>'
+                    f'<p>The place: {esc(e["evidence"])}</p>')
         shown = esc(spot["table"])
     hint = "" if spot["boxes"] else "<p>The exact spot is not recorded, so this is all of it.</p>"
     buttons = "".join(f'<button type="button" value="{a}">{a.capitalize()}</button>'
                       for a in ANSWERS)
     return (f'<section data-id="{i}"><h2>{n}. {esc(where_of(name, e))}</h2>{hint}{images}'
             f'<p>The transcription says:</p><p class="text">{esc(spot.get("before", ""))}{shown}'
-            f'{esc(spot.get("after", ""))}</p><p>{esc(question(e, spot))}</p>'
+            f'{esc(spot.get("after", ""))}</p>{note}<p>{esc(question(e, spot))}</p>'
             f'<div class="answers">{buttons}</div>'
             '<input aria-label="Note" placeholder="Note, such as what the scan shows">'
             f'<details><summary>What the other reading and the agent said</summary>'
@@ -465,7 +479,16 @@ def self_check():
          "an empty table entry shows the table and asks about it")
     full = card(1, "ab", "01-one.tables.json", entry(1),
                 spot(printed="7", table="a<b | 7"), [b"p"])
-    must("highlighted text?" in full and "a&lt;b | 7" not in full, "a table entry with text")
+    must("highlighted text?" in full and "a&lt;b | 7" not in full and "The place:" not in full,
+         "a table entry with text")
+    loose = card(1, "ab", "01-one.tables.json", {**entry(1), "evidence": "the 7 <under> a blot"},
+                 spot(printed="7", table="a<b | 7", boxes=[]), [b"p"])
+    must("a&lt;b | 7" in loose and "<mark>7</mark>" in loose
+         and "The place: the 7 &lt;under&gt; a blot" in loose and "the note names" in loose,
+         "a table entry with text and no spot shows the table and the place")
+    must(not any(unplaced(spot(**s)) for s in (
+        {"boxes": []}, {"table": "7"}, {"table": "7", "printed": " ", "boxes": []},
+        {"table": "7", "printed": None, "boxes": []})), "only that kind of entry is unplaced")
     empty = card(1, "ab", "01-one.equations.json", {**entry(1), "kind": "ocr-tag"},
                  spot(printed="", boxes=[]), [b"p"])
     must("took r&lt;b&gt; for the number" in empty and "in the box" not in empty,
