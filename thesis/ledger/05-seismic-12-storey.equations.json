@@ -1088,6 +1088,39 @@
       "by": "agent",
       "evidence": "crop 30109869d1cfcd31 stops before or through the subscript, so the second reading `(k_{?}` and the judge `(k_{?}` put `?` there; on the 300 DPI page with the crop widened, the subscript is printed and the formula reads `k_{v}`",
       "reason": "the crop cut off the subscript"
+    },
+    {
+      "page": "132",
+      "kind": "inline",
+      "tag": "$F_v$",
+      "master": "F_{v}",
+      "reading": "?_{v}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop a2d21a2d9e745374 cuts through the letter, so the second reading put `?` there; on the 300 DPI page with the crop widened the line prints `forces, F_a and F_v respectively`",
+      "reason": "the crop cut the letter"
+    },
+    {
+      "page": "143",
+      "kind": "inline",
+      "tag": "$10^2$",
+      "master": "10^{2}",
+      "reading": "10^{7}to10^{?}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop ed312fcf7a526288 holds `10^7 to 10^2` and stops at the last exponent, so the second reading put `?` there; on the 300 DPI page with the crop widened the line ends `varies from 10^7 to 10^2`, the 2 clear",
+      "reason": "the crop cut off the exponent"
+    },
+    {
+      "page": "136",
+      "kind": "ocr-tag",
+      "tag": "-",
+      "master": "",
+      "reading": "(14.6)",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "RapidOCR's (14.6) is the start of the unit conversion `(14.6 x 10^n kN/m)` ending a prose line at the right margin; the page prints no equation number",
+      "reason": "a unit conversion at the right margin"
     }
   ],
   "kept": []
