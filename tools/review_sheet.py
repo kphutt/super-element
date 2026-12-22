@@ -279,15 +279,6 @@ def where_of(name, e):
     return f"{stem}, {place}"
 
 
-def scattered(spot):
-    """True for a table entry whose text a reader could not find as it stands: it has no recorded
-    spot, or the check joined words that the table prints apart. Its card shows the whole table
-    and names the place the agent settled."""
-    text = "".join((spot["printed"] or "").split())
-    return "table" in spot and bool(text) and (
-        not spot["boxes"] or text not in "".join(spot["table"].split()))
-
-
 # What the transcription or its check writes differently from the page, by kind of entry. A
 # reader told nothing about it would mark a right entry wrong.
 WRITTEN = {
@@ -313,12 +304,14 @@ def question(e, spot):
                 f"{printed or 'none'}, and the other reading has {e['reading'] or 'none'}. Is the "
                 "transcription right? A number inside a sentence, such as one after Eq. or "
                 "Section, is not an equation's own.")
-    if scattered(spot):
+    kind = "table" if "table" in spot else "equation" if e.get("kind") else "prose"
+    if printed and kind == "table":
+        # The check can pair an entry with the wrong piece of the reading, or join words that the
+        # table prints apart, so the red box alone is not proof of where the entry's words stand.
         return ("At the place the note names, or in the red box, does the scan print the "
                 "highlighted words, and does the table above have them there? The words may come "
                 "from different places, with others between them left out. "
                 + WRITTEN["table"])
-    kind = "table" if "table" in spot else "equation" if e.get("kind") else "prose"
     if printed:
         return "Does the scan print the highlighted text? " + WRITTEN[kind]
     if kind == "table":
@@ -338,7 +331,7 @@ def card(n, i, name, e, spot, pngs):
         f'<img alt="the scan" src="data:image/png;base64,{base64.b64encode(p).decode()}">'
         for p in pngs)
     note = ""
-    if "table" in spot and (scattered(spot) or not printed.strip()):
+    if "table" in spot:
         if printed.strip():
             note = (f'<p>The entry is about:</p><p class="text">{shown}</p>'
                     f'<p>The place: {esc(e["evidence"])}</p>')
@@ -504,21 +497,14 @@ def self_check():
                  spot(printed="", table="a<b | 7"), [b"p"])
     must("a&lt;b | 7" in empty and "table above is missing?" in empty and "nothing here" not in empty,
          "an empty table entry shows the table and asks about it")
-    full = card(1, "ab", "01-one.tables.json", entry(1),
-                spot(printed="7", table="a<b | 7"), [b"p"])
-    must("highlighted text?" in full and "a&lt;b | 7" not in full and "The place:" not in full,
-         "a table entry with text")
-    loose = card(1, "ab", "01-one.tables.json", {**entry(1), "evidence": "the 7 <under> a blot"},
-                 spot(printed="7", table="a<b | 7", boxes=[]), [b"p"])
-    must("a&lt;b | 7" in loose and "<mark>7</mark>" in loose
-         and "The place: the 7 &lt;under&gt; a blot" in loose and "the note names" in loose,
-         "a table entry with text and no spot shows the table and the place")
-    must(scattered(spot(table="7 8 9", printed="7 9"))
-         and not scattered(spot(table="a | Lum ped Mass", printed="Lumped  Mass")),
-         "words the table prints apart are scattered, however they are spaced")
-    must(not any(scattered(spot(**s)) for s in (
-        {"boxes": []}, {"table": "7", "printed": "7"}, {"table": "7", "printed": " ", "boxes": []},
-        {"table": "7", "printed": None, "boxes": []})), "only that kind of entry is scattered")
+    must("The place:" not in empty, "an empty table entry has no words to place")
+    for boxes in ([], spot()["boxes"]):
+        full = card(1, "ab", "01-one.tables.json",
+                    {**entry(1), "evidence": "the 7 <under> a blot"},
+                    spot(printed="7", table="a<b | 7", boxes=boxes), [b"p"])
+        must("a&lt;b | 7" in full and "<mark>7</mark>" in full
+             and "The place: the 7 &lt;under&gt; a blot" in full and "the note names" in full,
+             "a table entry with text shows the table and the place, with a red box or without")
     for x, has in (("(2.1)", "(2.1)"), ("", "none"), (None, "none")):
         for reading in ("(2.2)", ""):
             ask = question({"kind": "ocr-tag", "reading": reading}, spot(printed=x, boxes=[]))
