@@ -1119,7 +1119,7 @@
       "reading": "(14.6)",
       "scan": "master",
       "by": "agent",
-      "evidence": "RapidOCR's (14.6) is the start of the unit conversion `(14.6 x 10^n kN/m)` ending a prose line at the right margin; the page prints no equation number",
+      "evidence": "RapidOCR's (14.6) is the start of the unit conversion `(14.6 x 10^7 kN/m)`, whose prose line breaks after `x` at the right margin; the page prints no equation number",
       "reason": "a unit conversion at the right margin"
     }
   ],
