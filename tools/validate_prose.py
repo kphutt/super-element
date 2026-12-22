@@ -1189,14 +1189,15 @@ def band_segments(page_segs, band_segs, meets=_meets):
 
 def lost(replaced, kept):
     """The replaced segments a reread does not cover: its words must hold both ends of each word
-    replaced, at the word's mid-height and half its height in (or at its middle, if that is
-    nearer), since two readings of one word give boxes a few pixels apart. Text the reread
-    missed would otherwise leave the reading, and a master that skips it too would pass."""
+    replaced, at the word's mid-height and a third of its height in (or at its middle, if that
+    is nearer). A third is less than a letter, but not zero, since two readings of one word give
+    boxes a few pixels apart. Text the reread missed would otherwise leave the reading, and a
+    master that skips it too would pass."""
     on = [w[1] for k in kept for w in k["words"]]
 
     def held(box):
         x0, y0, x1, y1 = box
-        inset = min(y1 - y0, x1 - x0) / 2
+        inset = min((y1 - y0) / 3, (x1 - x0) / 2)
         return all(any(b[0] <= x <= b[2] and b[1] <= (y0 + y1) / 2 <= b[3] for b in on)
                    for x in (x0 + inset, x1 - inset))
     return [s for s in replaced if not all(held(w[1]) for w in s["words"])]  # guard: reread-lost
@@ -1852,7 +1853,7 @@ def self_check():
             if str(exc).endswith("does not cover ['T']"):
                 continue
         sys.exit(f"self-check: case 'reread-lost': a reread that read {spans} replaced a line")
-    # The cover rule, on a line 40 high: `the` and `is` 20 and 30 pixels in, `1` narrow, `not` last.
+    # The cover rule, on a line 40 high, so the ends of a word are 13 pixels in; `1` is narrow.
     # The segment's own box is padded, as RapidOCR's are, and must not count.
     words = [["the", [20, 0, 110, 40]], ["1", [140, 0, 160, 40]], ["not", [200, 0, 290, 40]]]
     line = [{"text": "the 1 not", "box": [0, 0, 310, 40], "words": words}]
@@ -1862,9 +1863,9 @@ def self_check():
     for name, kept, want in (
             ("the same reading", [{"words": words}], False),
             ("one word for all three", [{"words": [["the1not", [20, 0, 290, 40]]]}], False),
-            ("the ends just covered", moved(2, [220, 0, 270, 40]), False),
-            ("the start of a word cut", moved(2, [221, 0, 290, 40]), True),
-            ("the end of a word cut", moved(2, [200, 0, 269, 40]), True),
+            ("the ends just covered", moved(2, [213, 0, 277, 40]), False),
+            ("the start of a word cut", moved(2, [214, 0, 290, 40]), True),
+            ("the end of a word cut", moved(2, [200, 0, 276, 40]), True),
             ("the last word lost", [{"words": words[:2]}], True),
             ("a middle word lost", [{"words": [words[0], words[2]]}], True),
             ("the first word lost", [{"words": words[1:]}], True),
