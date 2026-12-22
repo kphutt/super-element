@@ -483,7 +483,7 @@ renaming a header does not reopen settled cells.
 Three shapes in Chapter V need more. Where the first column is a label that prints as a number,
 one to a row (`10^7`, `1 (1)*`, `10-11` in TABLES 5.1, 5.2 and 5.6), its cluster of x-centres
 is left out of the number columns, and each row's label is what the reading has beside that
-row. Where digits in the header bridge two columns (TABLE 5.3's `n = 7` over CASE 1 and CASE
+row, a footnote mark `*` included. Where digits in the header bridge two columns (TABLE 5.3's `n = 7` over CASE 1 and CASE
 2), so the clusters do not match the master's columns, they are taken again from the last lines
 with two or more numbers, as many as the master has rows; everything above those is header.
 Where the columns print on alternate half-lines, so no row of the master fills two number
