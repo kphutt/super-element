@@ -42,6 +42,7 @@ vp, ve, vt = val.vp, val.ve, val.vt
 OUT = ROOT / "review"   # gitignored
 ANSWERS = ("right", "wrong", "unsure")
 MARGIN = 170            # scan pixels at 300 DPI shown above and below the spot, about three lines
+AROUND = 120            # characters of the transcription shown either side of a prose spot
 KINDS = {"equations": "equation", "tables": "table"}
 
 
@@ -134,7 +135,8 @@ def located(tree, name):
         for w, e in paired(windows, ledger["settled"]):
             a, b = w["src"]
             put(e, pdf_index=w["reading_obj"]["pdf_index"], boxes=vp.crop_pieces(w),
-                before=text[max(0, a - 60):a], printed=text[a:b], after=text[b:b + 60])
+                before=text[max(0, a - AROUND):a], printed=text[a:b],
+                after=text[b:b + AROUND])
     elif kind == "equations":
         second = ve.load_json(tree.thesis / "readings" / "equations.json", {"readings": {}})
         res = ve.check_text(text, expected, ocr, second, {"readings": {}}, ledger, sections)
@@ -592,6 +594,11 @@ def self_check():
         got = located(tree, "01-one.json")[json.dumps(e, sort_keys=True)]
         must(got["printed"] == "versatiIe" and got["boxes"] and got["before"].endswith("is a "),
              f"a settled entry is found with its words and its boxes: {got}")
+        said = md.read_text(encoding="utf-8")
+        at = said.index("versatiIe")
+        must(AROUND >= 100 and got["before"] == said[max(0, at - AROUND):at]
+             and got["after"] == said[at + 9:at + 9 + AROUND],
+             f"the text beside a spot is long enough to show a formula whole: {got}")
         val.write(lpath, json.dumps({"settled": [{**e, "master": "x"}], "kept": []}))
         must(refuses(lambda: located(tree, "01-one.json"), "stale"), "a stale entry stops the run")
         # Prose twins, as for the equations below: each gets the window its evidence names.
