@@ -687,7 +687,7 @@ def soft_equal(a, b_lines):
 # ----------------------------------------------------------------------------
 # Comparing one page
 # ----------------------------------------------------------------------------
-def compare_page(page_text, offset, reading, known=frozenset()):
+def compare_page(page_text, offset, reading, known):
     """Every disagreement window on one page, before the ledger.
 
     Returns (windows, counts). Each window is a dict with type, master and reading glyph
@@ -813,6 +813,11 @@ def page_alignment(page_text, offset, reading, names=None, known=frozenset()):
     return mg, rg, ops, display_line
 
 
+def is_list_mark(line):
+    """True when a reading line prints only a list marker, "(1)" or "( a )"."""
+    return bool(LIST_MARK.fullmatch("".join(sg["text"] for sg in line).replace(" ", "")))
+
+
 def absorb_scripts(reading, rg, display_line):
     """Add to display_line each reading line that is a script of a displayed equation.
 
@@ -834,8 +839,7 @@ def absorb_scripts(reading, rg, display_line):
     size = {}
     for c, li, w, soft in rg:
         size[li] = size.get(li, 0) + 1
-    marker = {li for li, line in enumerate(reading["lines"])
-              if LIST_MARK.fullmatch("".join(sg["text"] for sg in line).replace(" ", ""))}
+    marker = {li for li, line in enumerate(reading["lines"]) if is_list_mark(line)}
     display_line -= marker  # guard: script-tag
     core = set(display_line)
     for li, (x0, y0, x1, y1) in enumerate(boxes):
@@ -2310,8 +2314,23 @@ def self_check():
     for old, new, want in (("", "", 0), ("the large-panel system", "the largepanel system", 1)):
         got = check_text(f"<!-- page 4 -->\n\n{master4.replace(old, new)}\n", ["4"],
                          {"4": synthetic_reading(lines4)}, empty)["fails"]
-        if len(got) != want:
+        if len(got) != want or (want and got[0]["master"] != "largepanel"):
             sys.exit(f"self-check: case 'compound' ({new or 'unchanged'}) gave {got}")
+    if compounds({"1": synthetic_reading(["a large-panel wall", "and x-y-z here"]),
+                  "2": synthetic_reading(["one-way slabs"])}) != {
+            ("large", "panel"), ("x", "y"), ("y", "z"), ("one", "way")}:
+        sys.exit("self-check: compounds() is wrong")
+    # A hyphen may be dropped after one letter ("x-") but not when it is a dash on its own line.
+    for lines, want in ((["along the x-", "axis"], [True]), (["-", "axis"], [False])):
+        got = [soft for ch, _li, _w, soft in reading_glyphs(synthetic_reading(lines)) if ch == "-"]
+        if got != want:
+            sys.exit(f"self-check: the line-end hyphen of {lines[0]!r} is free: {got}")
+    if page_alignment("the x-axis", 0, synthetic_reading(["the x-", "axis"]))[1][4][3] is not True:
+        sys.exit("self-check: page_alignment frees no hyphen without known compounds")
+    for texts, want in ((["(1)"], True), (["( a )"], True), (["(", "1)"], True), (["(12)"], False),
+                        (["1"], False)):
+        if is_list_mark([{"text": t} for t in texts]) != want:
+            sys.exit(f"self-check: is_list_mark is wrong on {texts}")
     if not soft_equal("development", ["develop-", "ment"]) or soft_equal("develop", ["devel"]):
         sys.exit("self-check: soft_equal is wrong")
     # Scripts of a displayed equation: a page with two equations, read with one extra line
@@ -2338,6 +2357,8 @@ def self_check():
         ("script-absorbed", [sub_line], False),
         ("script-word", [("and", [330, 252, 420, 272])], True),
         # "1)" here aligns with the end of the tag (2.1), "(3)" with no tag.
+        *[("script-word", [(word, [330, 252, 420, 272])], True)
+          for word in "or for in of to is as by if on at so but nor ie eg".split()],
         ("script-tag", [("(1)", [330, 252, 420, 272])], True),
         ("script-marker", [("( 3 )", [330, 252, 420, 272])], True),
         ("script-inside", [("xy;", [30, 252, 120, 272])], True),
