@@ -59,6 +59,9 @@ SECTIONS = [
 # Appendix D listing pages scanned sideways (the number stays upright at top right).
 # Checked page by page at full size: 293 and 294 are upright, 295 to 312 are sideways.
 ROTATED = range(295, 313)
+# Appendix C pages that hold printer output, scanned upright: pp. 258, 259, 261 and 262. Their
+# output is kept in a code block and checked by tools/validate_listing.py.
+PRINTOUTS = (287, 288, 290, 291)
 
 
 def expand_readings(roman: dict, runs: list) -> dict:
@@ -155,7 +158,8 @@ def main() -> None:
             pages.append({"index": i, "printed": None, "kind": kind, "section": sec, "label": label})
         else:
             kind = "rotated_listing" if i in ROTATED else "numbered"
-            pages.append({"index": i, "printed": printed[i], "kind": kind, "section": sec})
+            pages.append({"index": i, "printed": printed[i], "kind": kind, "section": sec,
+                          **({"printout": True} if i in PRINTOUTS else {})})
     spans = []
     for a, b, s in SECTIONS:
         nums = [p["printed"] for p in pages[a:b + 1] if p["printed"]]

@@ -352,9 +352,145 @@ NOTES/
 
 ![Input examples 1 and 2: the card listings, and the node numbering of each model](../figures/appendix-c-input-1-2.png)
 
+```text 258
+    INPUT EXAMPLE 1  - PANEL CANTILEVER (FIG.4.1A)
+    16    1    0    5    1
+     1    1    1    1    1    1    1
+     5    1    1    1    1    1    1    0    0    0    0    0    0    1
+     6    1    1    0    0    0    1
+    16    1    1    0    0    0    1    0    0    0    0    0    0    1
+     9    1    1    2    3
+     1  30000.00       .30       .10 .000000733028
+     1   16    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16
+     1    5    2    2    1.0000    2.0000     .2500
+   110  110
+     2
+     1    0    1
+ 0
+ 0
+     0    1
+    INPUT EXAMPLE 2  - SHEAR WALL WITHOUT FLOOR MASSES (FIG.4.4D)
+    34    2    0   12    1    0
+     1    1    1    1    1    1    1
+     2    1    1    1    1    1    1    0    0    0    0    0    0    1
+     5    1    1    1    1    1    1    0    0    0    0    0    0    1
+     6    0    0    1    1    1    1
+    30    0    0    1    1    1    1    0    0    0    0    0    0    1
+    31    1    1    1    1    1    1       0.0       0.0       0.0
+    32    1    1    1    1    1    1       0.0       2.5       0.0
+    33    1    1    1    1    1    1       0.0       2.5       2.5
+    34    1    1    1    1    1    1       0.0       0.0       2.5
+     4    1    1         2    00
+     1                .00481778
+            576000.00 576000.00 576000.00       .20       .20       .20 240000.00
+ 0
+ 0
+ 0
+ 0
+ 0
+     1   31   32   33   34    1    0    0    0    0    0    0     .6667
+     9    5    1    2    2    1
+     1                        0.6667 .00481778
+     1   10    1    2    3    4    5   10    9    8    7    6    5
+     1    5    1    0    10.000    10.000      2.50
+   120
+     0    0    0
+     2   10    5    5    5    5    5    5    5    5    5    5
+  1
+     3
+  1
+     4
+  1
+     5
+  1
+ 0
+ 0
+     0    1
+  0
+  0
+```
+
 <!-- page 259 -->
 
 ![Input example 3: the card listing, and the node numbering of the model](../figures/appendix-c-input-3.png)
+
+```text 259
+INPUT EXAMPLE 3 - 1-BAY 5-STOREY + MISSING PANEL + RIGID STOREY
+  61    3    0    5    1
+   1    1    1    1    1    1    1
+   9    1    1    1    1    1    1                                  1
+  10    0    0    1    1    1    1
+  54    0    0    1    1    1    1                                  1
+  55    1    1    1    1    1    1        0.        0.        0.
+  56    1    1    1    1    1    1        0.        6.        0.
+  57    1    1    1    1    1    1        0.        6.        3.
+  58    1    1    1    1    1    1        0.        0.        3.
+  59    1    1    1    1    1    1        0.       12.        0.
+  60    1    1    1    1    1    1        0.       12.        4.
+  61    1    1    1    1    1    1        0.        0.        4.
+   4    4    1         2
+   1                 0.004818
+            576000.   576000.   576000.      0.17      0.17      0.17   246000.
+
+
+
+
+
+   1   55   56   57   58    1                        1         0.6667
+   2   55   56   57   58    1                        1         0.6667
+   3   55   59   60   61    1                        1         0.6667
+   4   55   56   57   58    1                        1         0.6667
+   9    8    1    2    2    4
+   1   576000.      0.17    0.6667  0.004818
+   1    8    1    2    3    4    5    6    7    8
+0  1    5    3    0       24.       12.        3.
+   3  100  110
+   1    1
+   1    0    1
+   2    6   15   16   17   20   19   18
+   1    5    2    1       24.       12.        3.
+   3  100
+   1
+   1         1
+   3    6   21   22   23   29   28   27
+1
+   5    6   43   44   45   51   50   49
+1
+   6    6   46   47   48   54   53   52
+1
+   7    6   24   25   26   32   31   30
+1
+   4   10   33   34   35   36   37   42   44   40   39   38
+   1    5    2    0       24.       12.        4.
+ 110  100
+   1
+   1         1
+   8    7    5    6    7    8    9   14   13
+   1    5    3    0       24.       12.        3.
+   2  100  110
+   1    1
+   1         1
+  10   23    2
+   1    10000.   100000.       VERTICAL JOINTS
+   2 10000000. 10000000.       HORIZONTAL JOINTS
+   1   10   15    2    2    2    1
+   3   12   17
+   4   18   21    2    2    2    1
+   6   20   23
+   7   27   33    2    2    2    1
+   9   29   35
+  10   30   35    2    2    2    1
+  12   32   37
+  13   38   43    2    2    2    1
+  15   40   45
+  16   40   46    2    2    2    1
+  18   42   48
+  19   12   13    1    1    2
+  20   23   24    1    1    2
+  21   29   30    1    1    2
+  22   45   46    1    1    2
+  23   51   52    1    1    2
+```
 
 <!-- page 260 -->
 
@@ -378,11 +514,117 @@ The file manipulations necessary on SAP4 are indicated by the scheme on the two 
 
 ![Records 1 to 110 of the SAP4 file, with the replaced, inserted and changed ones marked by hand](../figures/appendix-c-files-1.png)
 
+```text 261
+REC   NAME                  REC   NAME
+
+  1   OVLZER                 56   QDCOS
+  2   SAP4                   57   TDCOS
+  3   INPUTJ                 58   TRFPRD
+  4   ELTYPE                 59   SLST
+  5   TRUSS                  60   SLCCT
+  6   BEAM                   61   LSTSTR
+  7   PLANE                  62   LCTMOM
+  8   THREED                 63   OVL6
+  9   SHELL                  64   ELT7
+ 10   BOUND                  65   CLAMP
+ 11   SOL21                  66   OVL7
+ 12   ELMT9                  67   ELT8
+ 13   ELMT10                 68   THDFE
+ 14   ELMT11                 69   INP21
+ 15   PIPE                   70   CROSS2
+ 16   INL                    71   VECTR2
+ 17   ERROR                  72   SSLAW
+ 18   ADDSTF                 73   ST8R21
+ 19   PRINTD                 74   FACEPR
+ 20   STRESS                 75   DER3DS
+ 21   CALBAN                 76   FNCT
+ 22   STRSC                  77   OVL8
+ 23   PRIST                  78   ELT9
+ 24   ST3D16                 79   OVL9
+ 25   OVL1                   80   ELT10
+ 26   ELT1                   81   OVL10
+ 27   RUSS                   82   ELT11
+ 28   OVL2                   83   OVL11
+ 29   ELT2                   84   ELT12
+ 30   TEAM                   85   PIPEK
+ 31   NEWBM                  86   PIPES2
+ 32   SLAVE                  87   PIPES3
+ 33   OVL3                   88   SELECT
+ 34   ELT3A4                 89   TANGBC
+ 35   PLNAX                  90   BENDDC
+ 36   ELAW                   91   TANGKS
+ 37   POSINV                 92   PINVER
+ 38   QUAD                   93   BENDKS
+ 39   FORMB                  94   OVL12
+ 40   VECTOR                 95   SOLEQ
+ 41   CROSS                  96   SESOL
+ 42   DOT                    97   OVL13
+ 43   OVL4                   98   SOLEIG
+ 44   ELT5                   99   MODES
+ 45   BRICK8                100   SBLOCK
+ 46   DERIV                 101   SECNTD
+ 47   LOAD                  102   BANDET
+ 48   LOSTR                 103   MULT
+ 49   OVL5                  104   SSPCEB
+ 50   ELT6                  105   DECOMP
+ 51   TPLATE                106   INVECT
+ 52   STRETR                107   REDBAK
+ 53   CSTSTR                108   EIGSOL
+ 54   LCT9ST                109   JACOBI
+ 55   QTSHEL                110   SCHECK
+```
+
 <!-- page 262 -->
 
 **File Manipulations on SAP4** (continued)
 
 ![Records 111 to 150 of the SAP4 file, with the modified and inserted ones marked by hand](../figures/appendix-c-files-2.png)
+
+```text 262
+REC   NAME
+
+111   OVL14
+112   DYNRES
+113   HISTRY
+114   EMID
+115   LOAD1
+116   GMTN
+117   LOAD2
+118   RESPON
+119   DISPLR
+120   DISPLY
+121   ELOUTH
+122   PLOT
+123   STRSD1
+124   OVL15
+125   DYNSPE
+126   RESPEC
+127   EMIDR
+128   SPECTR
+129   SD
+130   STRESR
+131   ELOUTR
+132   OVL16
+133   SBSSOL
+134   STEP
+135   ADDMAS
+136   PLOAD
+137   EMIDS
+138   GROUND
+139   INDLY
+140   INTHIS
+141   LOADV
+142   INOUT
+143   SOLSTP
+144   TRIFAC
+145   REDVK
+146   SDSPLY
+147   SPLOT
+148   ELOUTS
+149   OPL
+
+150   * EOF *
+```
 
 **Symbols:**
 
