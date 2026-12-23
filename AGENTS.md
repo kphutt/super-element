@@ -150,7 +150,8 @@ tools/validate.py` compares each entry with the scan.
 
 ### Installing the hooks
 
-Install them **once per clone**:
+The hooks and tools need Python 3.12 or newer: the pinned NumPy has no build for an older one.
+Install the hooks **once per clone**:
 
 ```sh
 pre-commit install --hook-type pre-commit --hook-type pre-push
