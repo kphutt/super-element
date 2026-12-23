@@ -39,3 +39,6 @@ _*.png
 source/Peter-Thesis.pdf
 source/Peter-Thesis.pdf.part
 source/Peter-Thesis.pdf.bad
+
+# Pages for checking readings by eye: written by `python tools/review_sheet.py`, not committed.
+/review/
