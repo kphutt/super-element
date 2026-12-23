@@ -1276,6 +1276,8 @@ def self_check():
     must(not found, f"case 'appendix-tag': a clean appendix failed: {found}")
     must(set(tags_in_text(abase, "a.md", {"1": "Appendix A", "2": "Appendix B"}))
          == {"(A.1)", "(A.2)"}, "case 'appendix-tag': the index lacks the appendix's equations")
+    must(chapter_of("1", {"1": "Appendix D"}) == "D" and TAG_WORD.fullmatch("(D.1)"),
+         "case 'appendix-tag': only the first appendices' letters are read")
     margin = {**aocr, "1": reading_for([(lettered(x), box) for x, box in rows_a[:4]]
                                        + [("(A.3)", [1900, 900, 2050, 960])])}
     for what, tag, found in (

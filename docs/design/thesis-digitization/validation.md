@@ -1253,8 +1253,8 @@ failed, on the case named for that rule: 22 of 22.
   `ocr-tag` check and the restatement check are the parts that share nothing with that family.
   The judge has settled no real equation disagreement yet; its record here is the 13 plants.
 - **Equations: what is not read twice.** An inline formula with no script ($[K]$) is left to
-  the prose glyph check. Equation numbers must look like (n.m) or (n.ma); an appendix's (A.1)
-  fails as malformed until the rule learns it. A cross-reference in prose that ends a line at
+  the prose glyph check. Equation numbers must look like (n.m) or (n.ma), or (A.1) in an
+  appendix. A cross-reference in prose that ends a line at
   the right margin after a word other than "Eq.", "Eqs.", "and", "or" or "to" is taken for an
   equation number and fails `ocr-tag`, a false alarm, never a miss.
 - **Equations: a formula RapidOCR cannot place** fails `locate`; the fix is a reading, never
