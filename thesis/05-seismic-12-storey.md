@@ -733,7 +733,7 @@ TABLE 5.1  COMPARISON OF CONNECTOR SHEAR STIFFNESS DEFINITION
 | 10^5 | 8.68 | 0.8 |
 | 10^4 | 0.868 | 0.08 |
 
-Note: 1 kip/ft = 14.6 kN/m
+**Note**: 1 kip/ft = 14.6 kN/m
 
 1 kip/in$^3$= 2.72 x $10^5$ kN/m
 
@@ -768,7 +768,7 @@ All response values are for 1 g peak acceleration (El Centro spectrum.
 
 \* Numbering in brackets corresponds to the actual modal order.
 
-Note: 1 kip = 4.45 kN; 1kip-ft = 1.36 kN m; 1 ft = 0.305 m
+**Note:** 1 kip = 4.45 kN; 1kip-ft = 1.36 kN m; 1 ft = 0.305 m
 
 <!-- page 178 -->
 
@@ -853,7 +853,7 @@ $T_5$ = 0.580 sec; Fundamental period for uniform stiffness distribution with $k
 
 $D_5$ = 0.213 ft; Top deflection for uniform stiffness distribution with $k_v$ = $10^5$ kips/ft and 1 g peak acceleration (El Centro spectrum).
 
-Note: 1 ft = 0.305 m 1 kip/ft = 14.6 kN/m
+**Note**: 1 ft = 0.305 m 1 kip/ft = 14.6 kN/m
 
 <!-- page 182 -->
 
