@@ -1,0 +1,47 @@
+{
+ "settled": [],
+ "kept": [
+  {
+   "page": "239",
+   "tag": "(3.6)",
+   "master": "[Y]--[Y",
+   "reason": "the page breaks the equation after the minus sign and prints the sign again on the next line, where p. 39 breaks it elsewhere"
+  },
+  {
+   "page": "239",
+   "tag": "(3.11)",
+   "master": "}n^{2}-nr",
+   "reason": "the page prints the first term as 3/2 n^2; Eq. (3.11) on p. 42 prints 3/2 n^2 r. Kept as printed (rule 1)"
+  },
+  {
+   "page": "239",
+   "tag": "(3.11)",
+   "master": "}r^{3}+termsoflowerorder",
+   "reason": "the page adds \"terms of lower order\", which p. 42 leaves out"
+  },
+  {
+   "page": "240",
+   "tag": "(3.10)",
+   "master": "}^{T}--\\frac{1}{",
+   "reason": "the page breaks the equation after the minus sign and prints the sign again on the next line, where p. 41 breaks it elsewhere"
+  },
+  {
+   "page": "240",
+   "tag": "(3.10)",
+   "master": "}^{T}+\\frac{m_{n}",
+   "reason": "the page keeps this term on the line and prints one plus sign; p. 41 breaks the line here and prints it twice"
+  },
+  {
+   "page": "240",
+   "tag": "(3.10)",
+   "master": "k_{nn}^{2}}{g",
+   "reason": "the page squares k_nn in the last term's denominator; Eq. (3.10) on p. 41 prints no square"
+  },
+  {
+   "page": "241",
+   "tag": "(3.12)",
+   "master": "}r^{3}+termsoflowerorder",
+   "reason": "the page adds \"terms of lower order\", which p. 42 leaves out"
+  }
+ ]
+}

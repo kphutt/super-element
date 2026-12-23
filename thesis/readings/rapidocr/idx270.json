@@ -1,0 +1,36 @@
+{
+ "page": "idx 270",
+ "pdf_index": 270,
+ "dpi": 300,
+ "size": [
+  2550,
+  3300
+ ],
+ "engine": "rapidocr 3.10.0, onnxruntime 1.32.0, use_cls off, min_score 0.5",
+ "lines": [
+  [
+   {
+    "text": "APPENDIX",
+    "score": 0.9905,
+    "box": [
+     1084,
+     1642,
+     1325,
+     1692
+    ],
+    "words": [
+     [
+      "APPENDIX",
+      [
+       1099,
+       1641,
+       1317,
+       1692
+      ]
+     ]
+    ]
+   }
+  ]
+ ],
+ "dropped": []
+}

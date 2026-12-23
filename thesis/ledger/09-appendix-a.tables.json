@@ -1,0 +1,213 @@
+{
+ "settled": [
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (59, 523)",
+   "master": "[K22] = [L][L]T",
+   "reading": "[κ22] = [][]T",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop adb835af14bca8bd read '$[K_{22}] = [\\\\tilde{L}][\\\\tilde{L}]^T$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (40, 723)",
+   "master": "[L][R] = [K21]",
+   "reading": "[L][R] = [K2I].",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f6b18c40605d1383 read '$[\\\\tilde{L}][R] = [K_{21}]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1439, 728)",
+   "master": "[K],[L]",
+   "reading": "[κ],[L]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 8aa6693c2f844a3f read '$[K],[\\\\tilde{L}]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (611, 730)",
+   "master": "FS for [R]",
+   "reading": "FS for [R]]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 6242014137d9e386 read 'FS* for $[R]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1498, 893)",
+   "master": "[K]",
+   "reading": "[κ]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 805af455e2d736ff read '$[K]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1446, 1242)",
+   "master": "[K],[M],[Z1]",
+   "reading": "[K],[M],[z1]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9cf6727928f42f69 read '$[K],[M],[Z_1]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (103, 1243)",
+   "master": "[Z1] = [M22][Y]",
+   "reading": "[z1] = [M22][Y]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9facd288ff7178c0 read '$[Z_1] = [M_{22}][Y]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (105, 1414)",
+   "master": "[Z2] = [M21]-[Z1]",
+   "reading": "[Z2] = [M21]-[z1]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop faa0b6f4285b94d0 read '$[Z_2] = [M_{21}]-[Z_1]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (124, 1562)",
+   "master": "[YT][Z2]",
+   "reading": "[YT][z2]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop ee33635b3fdb0353 read '$[Y^T][Z_2]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1443, 1579)",
+   "master": "[K],[M],[Z2]",
+   "reading": "[κ],[M],[Z2]",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop bd91608f020b0c2c read '$[K],[M],[Z_2]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1501, 1749)",
+   "master": "[K],[M]",
+   "reading": "[κ],[M].",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 630f1dc3a15b6f16 read '$[K],[M]$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (288, 2268)",
+   "master": "",
+   "reading": "0",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop ffdef65c9f28421a read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (957, 1050)",
+   "master": "r(r\\ 1)(n-r)",
+   "reading": "r(r 1) (n-r)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 32ab0f33625a6d56 shows r(r, a blank gap where a minus sign would stand, then 1)(n-r); the blind judge read 'r(r 1)(n-r)' too, and the master writes that gap as '\\ '",
+   "reason": "the same print; only the way the blank gap is written differs"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1445, 1944)",
+   "master": "[K],[M]n2,",
+   "reading": "[K],[M],[Z2],",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the total row stacks [K],[M],[Z2] over a brace over n2 + r(n-r); on figures/table-a-1.png every piece is there as the master has it, and the blind judge read '[K],[M],[Z_2]'",
+   "reason": "the stacked total pairs across its two rows"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "at (1456, 2032)",
+   "master": "2 r(n-r)",
+   "reading": "n2 + r(n-r)",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "the total row stacks [K],[M],[Z2] over a brace over n2 + r(n-r); on figures/table-a-1.png the lower row is n2 + r(n-r), as the master has it and the blind judge read it",
+   "reason": "the stacked total pairs across its two rows"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "not read",
+   "master": "2",
+   "reading": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "figures/table-a-1.png prints a small typed 2 under the fraction line in the [YT][Z2] row and in the [M12][Y] row; RapidOCR read the 2 in the three rows above and none in these two",
+   "reason": "a word RapidOCR fused or dropped; the print has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "not read",
+   "master": "6",
+   "reading": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "figures/table-a-1.png prints the denominator 6 under r3 in the first row",
+   "reason": "a word RapidOCR fused or dropped; the print has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "not read",
+   "master": "[Z2]+",
+   "reading": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "figures/table-a-1.png prints [Z2] and the plus sign in the total row's two stacked lines",
+   "reason": "a word RapidOCR fused or dropped; the print has it"
+  },
+  {
+   "table": "A.1",
+   "part": "word",
+   "where": "not read",
+   "master": "r3",
+   "reading": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "figures/table-a-1.png prints r3 over 6 in the first row",
+   "reason": "a word RapidOCR fused or dropped; the print has it"
+  }
+ ]
+}

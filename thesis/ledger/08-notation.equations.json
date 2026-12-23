@@ -1,0 +1,16 @@
+{
+ "settled": [
+  {
+   "page": "238",
+   "kind": "inline",
+   "tag": "$\\xi_i$",
+   "master": "ξ_{i}",
+   "reading": "νPoisson^{′}sratioξ_{i}horizontalcoordinateforstresspointi",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop cba273fc331ef021: the box runs over two whole rows, 'nu, Poisson's ratio' and 'xi_i, horizontal coordinate for stress point i', because a speck at the right margin was taken for the subscript; the second reading and the blind judge both read xi with the subscript i in it",
+   "reason": "the crop holds more than the formula; the formula itself is read as the master has it"
+  }
+ ],
+ "kept": []
+}
