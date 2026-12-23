@@ -1536,8 +1536,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   so pre-commit does not run it; the self-test covers the turn and the option without it.
 - **An agent's entry with no crop has no judge reading, and passes** (SE-65). Some entries have
   nothing the judge could read: 15 equation numbers RapidOCR missed or misread, 24 table words it
-  dropped or ran together, most of them in TABLE 3.1, and the listing's 611, whose entries name no
-  crop. The rule says only that the judge read the crop, not that it agreed: an agent may settle
+  dropped or ran together, most of them in TABLE 3.1, and the listing check's 678 (611 in
+  Appendix D, 67 in Appendix C), whose entries name no crop. The rule says only that the judge read the crop, not that it agreed: an agent may settle
   against the judge, and the entry's evidence says why.
 - **Tables: header judge crops.** A column's crop holds the heading spanning it and the
   column's own band, which can show a sliver of the neighbouring heading; the judge prompt
