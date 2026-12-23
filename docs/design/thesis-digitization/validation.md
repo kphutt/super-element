@@ -737,7 +737,7 @@ Then, for every chapter file that exists:
 | Prose | `validate_prose.py`'s check against `thesis/readings/rapidocr/pNNN.json`, with tables and figures left out ([SE-30](#proof-for-se-30-tables-and-figures-in-the-prose-check)) | no page markers, a page missing or extra, a page with no reading, no ledger `thesis/ledger/<file>.json`, a table or figure with no crop on its page |
 | Equations | `validate_equations.py`'s check, every time, so a cross-reference is checked even in a file with no formula; the index of equations is built from every other checked chapter file | a file with a formula but no `thesis/readings/equations.json` or no ledger `thesis/ledger/<file>.equations.json` |
 | Tables | `validate_tables.py`'s check for each "TABLE n.n" caption, against `thesis/readings/tables/table-n-n.json` | no crop `figures/table-n-n.png`, no reading, no ledger `thesis/ledger/<file>.tables.json`, a caption used twice, a pipe table no caption claims |
-| Program listing | `validate_listing.py`'s check on the two code blocks of each page of kind `rotated_listing`, named by their half pages (```` ```fortran 265L ````, then ```` ```fortran 265R ````), against `thesis/readings/listing/265L.txt` and the like; every other check sees those blocks blank | a half page missing or out of order, no reading, no ledger `thesis/ledger/<file>.listing.json`, anything else on the page |
+| Program listing | `validate_listing.py`'s check on the two code blocks of each page of kind `rotated_listing`, named by their half pages (```` ```fortran 265L ````, then ```` ```fortran 265R ````), and on the one block of each page marked `printout` (```` ```text 258 ````), against `thesis/readings/listing/265L.txt` and the like; every other check sees those blocks blank | a block missing or out of order, no reading, no ledger `thesis/ledger/<file>.listing.json`, anything else on a `rotated_listing` page |
 | Content | nothing reads it yet | any other code block, raw HTML, an image link to a file not under `figures/` or `elements/` |
 | Lists of tables and figures | each entry's number and page against the page map, the crops in `tools/measure.py` `CROPS` and every checked file's captions ([SE-32](#proof-for-se-32-the-lists-of-tables-and-figures)) | a page that is not printed, a page outside the section the number names, a page other than the crop's or caption's, no caption in a checked chapter, a list outside the front matter; an entry whose chapter is not written yet is a NOTE, and a FAIL under `--complete` |
 
@@ -1251,6 +1251,28 @@ turn on such a letter, and there too the text has the name the program needs: `N
 subroutine, every name that is set and never used, or used and never set. Its other finds are loop
 counters, sizes nobody reads, and the slips above.
 
+**The four upright pages.** Appendix C prints three input decks on pp. 258 and 259, and the
+records of the SAP4 file on pp. 261 and 262: 222 printed lines, 2,434 characters, from the same kind
+of printer. The same grid, reading and shape rules hold them. The pages are upright and shrunk to
+their own sizes, so the grid's limits are wider, and a cell is named by its row and column. The
+drawings and notes between the lines are left out by a box each, and drawn level lines by their
+length. An agent typed the pages from the scan; two others each read two of them blind, from pictures with
+numbered rows. They differed from the text in 3 places. In one the reader was right: row 29 of
+p. 259 starts with a 0 that the text had left out as a mark. The ledger
+`thesis/ledger/11-appendix-c.listing.json` settles 103 items, all by an agent: 89 marks on blank
+cells, 2 differences and 12 worn shapes. Many worn digits are held by the drawing beside the deck,
+such as the 8 of spring 18 on p. 259. Two deserve a person's look: a 0 filled with ink in
+the mass density on p. 258, row 8, which the blind reader took for an 8; and the 8 of `ST8R21` on
+p. 261. Row 46 of p. 259
+prints node 44 where the drawing has 41. The text keeps the 44.
+
+These pages have no deck names, and many rows hold only single digits set apart, so any mark the
+size of a character that the text does not have fails, wherever it stands, until the ledger settles
+it. To test the pages, each of their 222 lines was dropped, then moved one column right, then left
+blank, in the text and in the blind reading alike. The check catches every one. A first version
+missed four dropped lines, each at the foot of a page, and the review found over 40 that could be left
+blank, which is why the rule covers the whole page.
+
 **Settling the prose pages.** `validate_prose.py` run by itself does not know the listing. To cut
 crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 265, with
 `--pages "idx 292,263,264"` and `--ledger thesis/ledger/12-appendix-d.json`.
@@ -1343,6 +1365,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — a listing page holds two code blocks named by their half pages, and every other check sees them blank — data: `python tools/validate.py --self-test` → its listing cases; cost accepted: `validate_prose.py` run alone on Appendix D needs a copy without the listing; revisit when another file holds a listing
 
+2026-12-23 — the four upright pages of printer output keep `kind` `numbered` and get a mark of their own, `printout`, in the page map — data: they also hold prose and an image link, which `rotated_listing` forbids, and pp. 261 and 262 have headings the prose check still compares; cost accepted: a second way to say a page holds a block; revisit if a third kind of page needs one
+
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
 2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 591 agent entries in the prose, equation and table ledgers, 36 had a crop the judge had not read, 40 crops in all; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
@@ -1355,7 +1379,10 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 - **The listing: a speck can hide one character.** One inked cell alone, past the end of a line,
   is taken for a speck and not reported. A single character missed there by both readers would
-  pass. The form and sequence rules do not see it either.
+  pass. The form and sequence rules do not see it either. The four upright pages have no such gap:
+  every inked cell there is reported.
+- **The four upright pages: the drawings are not typed.** The hand-drawn boxes, arrows and notes
+  are only in the crop.
 - **The listing: a worn mark inside a line can be dropped unseen.** A blank may stand on up to 39
   core ink, so a faint comma or full stop that both readers miss is not reported.
 - **The listing: nothing is read under the page number.** The box around it, about 5 columns by 4
@@ -1374,7 +1401,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   and it stops on that word. On one, 281L, it puts a card number on a speck. The columns are then
   set by hand, and the five rules check them either way.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
-  person has no page for its 611 agent-settled entries.
+  person has no page for the 611 agent-settled entries of Appendix D or the 103 of Appendix C.
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
@@ -1512,8 +1539,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   so pre-commit does not run it; the self-test covers the turn and the option without it.
 - **An agent's entry with no crop has no judge reading, and passes** (SE-65). Some entries have
   nothing the judge could read: 15 equation numbers RapidOCR missed or misread, 24 table words it
-  dropped or ran together, most of them in TABLE 3.1, and the listing's 611, whose entries name no
-  crop. The rule says only that the judge read the crop, not that it agreed: an agent may settle
+  dropped or ran together, most of them in TABLE 3.1, and the listing check's 714 (611 in
+  Appendix D, 103 in Appendix C), whose entries name no crop. The rule says only that the judge read the crop, not that it agreed: an agent may settle
   against the judge, and the entry's evidence says why.
 - **Tables: header judge crops.** A column's crop holds the heading spanning it and the
   column's own band, which can show a sliver of the neighbouring heading; the judge prompt

@@ -35,7 +35,9 @@ whole thesis must pass. Per chapter file:
              and the ledger thesis/ledger/<file>.tables.json; a pipe table no caption claims fails
   listing    tools/validate_listing.py for the program listing: each page of kind
              `rotated_listing` holds two code blocks, opened ```fortran 265L and ```fortran 265R
-             after its two half pages, and nothing else. They are checked against the scan, the
+             after its two half pages, and nothing else; a page marked `printout` (printer output
+             scanned upright, in Appendix C) holds one, opened ```text 258 after the page, beside
+             its image link and its other text. They are checked against the scan, the
              readings thesis/readings/listing/265L.txt and the ledger
              thesis/ledger/<file>.listing.json, which must exist. Every other check sees them blank
   content    any other code block or raw HTML fails (no check reads them), and so does an image
@@ -85,7 +87,7 @@ TABLE_SAMPLE = ROOT / "docs" / "conversion-sample.md"
 NAME = re.compile(r"[0-9]{2}-[a-z0-9-]+\.md")
 NAME_RANGE = re.compile(r"([0-9]{2})…([0-9]{2})-([a-z0-9-]+)-([a-z])–([a-z])\.md")
 FENCE = re.compile(r"(?m)^[ \t]*(```|~~~)")
-HALF_BLOCK = re.compile(r"(?ms)^```fortran ([1-9][0-9]*)([LR])\n(.*?)^```$")
+HALF_BLOCK = re.compile(r"(?ms)^```(fortran|text) ([1-9][0-9]*[LR]?)\n(.*?)^```$")
 # Raw HTML, by the shapes of CommonMark 0.31 sections 4.6 and 6.6: an open or closing tag (`<`
 # or `</`, an ASCII letter, then letters, digits or `-`, then whitespace, `/`, `>` or the end;
 # at a line start neither needs a `>` to be HTML), a comment `<!--`, a processing instruction
@@ -301,40 +303,53 @@ def real_diagrams(tree):
 
 
 def listing_pages(tree):
-    """The printed pages of the program listing, in order: kind `rotated_listing`."""
+    """{printed page: the names of its code blocks}, in print order: two half pages on a sideways
+    page of the program listing, the page itself where the page map marks printer output."""
     pages = json.loads(tree.page_map.read_text(encoding="utf-8"))["pages"]
-    return [p["printed"] for p in pages if p["kind"] == "rotated_listing"]
+    return {p["printed"]: [p["printed"] + side for side in "LR"]
+            if p["kind"] == "rotated_listing" else [p["printed"]]
+            for p in pages if p["kind"] == "rotated_listing" or p.get("printout")}
+
+
+def language(name):
+    """The word that opens a block: the listing is FORTRAN, the other printer output is not."""
+    return "fortran" if name[-1] in "LR" else "text"
 
 
 def split_listing(label, text, pages):
-    """(the text with its half pages blanked, {half: lines}, [FAIL]).
+    """(the text with its listing blocks blanked, {name: lines}, [FAIL]).
 
-    pages: the listing pages this chapter file must hold. A half page's block becomes spaces,
-    offsets kept, so no other check reads code as prose, maths or tables. A block that is not a
-    half page of the listing page it stands on is left as it is, and content_fails() fails it."""
+    pages: listing_pages() for the pages this chapter file must hold. Such a block becomes spaces,
+    offsets kept, so no other check reads code as prose, maths or tables. A block that is not one
+    its page must hold is left as it is, and content_fails() fails it."""
     halves = {}
 
     def blank(m):
-        half = m.group(1) + m.group(2)
-        if (m.group(1) not in pages or page_of(text, m.start()) != m.group(1)
+        word, half = m.group(1, 2)
+        if (half not in pages.get(page_of(text, m.start()), ()) or word != language(half)
                 or half in halves):  # guard: half-place
             return m.group(0)
         halves[half] = m.group(3).rstrip("\n").split("\n")
         return re.sub(r"[^\n]", " ", m.group(0))
     out = HALF_BLOCK.sub(blank, text)
-    want = {p + side: p for p in pages for side in "LR"}
-    fails = [f"FAIL {label} p. {p} [listing] no block ```fortran {h} on this page"
+    want = {name: p for p, names in pages.items() for name in names}
+    fails = [f"FAIL {label} p. {p} [listing] no block ```{language(h)} {h} on this page"
              for h, p in want.items() if h not in halves]  # guard: half-missing
     if not fails and list(halves) != list(want):  # guard: half-order
         fails.append(f"FAIL {label} [listing] the half pages are not in print order: L, then R")
     return out, halves, fails
 
 
+def sideways(listing):
+    """The pages of listing_pages() that hold two half pages and nothing else."""
+    return {p for p, names in listing.items() if len(names) == 2}
+
+
 def page_readings(tree, expected, listing):
-    """The prose check's second readings. A listing page has none of its own: outside its two
-    blocks it must be empty, so it is compared with an empty page."""
+    """The prose check's second readings. A sideways listing page has none of its own: outside its
+    two blocks it must be empty, so it is compared with an empty page."""
     out = vp.load_readings(tree.thesis.joinpath(*READING_DIR), expected)
-    out.update({p: vp.synthetic_reading([]) for p in listing if p in expected})
+    out.update({p: vp.synthetic_reading([]) for p in sideways(listing) if p in expected})
     return out
 
 
@@ -400,7 +415,7 @@ def content_fails(tree, path, label, text):
     fails = []
     for m in FENCE.finditer(text):  # guard: code-block
         fails.append(f"FAIL {label} p. {page_of(text, m.start())} [content] a code block that "
-                     "is not a half page of the program listing, in its place: no check reads it")
+                     "is not a page of printer output, in its place: no check reads it")
     for m in HTML_RAW.finditer(html_view(text)):  # guard: html
         fails.append(f"FAIL {label} p. {page_of(text, m.start())} [content] raw HTML "
                      f"{text[m.start():m.start() + 24]!r}: no check reads it")
@@ -631,7 +646,8 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
     listed_pages, texts, halves = listing_pages(tree), {}, {}
     for name, path, label, expected in todo:
         texts[name], halves[name], f = split_listing(
-            label, path.read_text(encoding="utf-8"), [p for p in listed_pages if p in expected])
+            label, path.read_text(encoding="utf-8"),
+            {p: names for p, names in listed_pages.items() if p in expected})
         fails += f
     ocr_dir = tree.thesis.joinpath(*READING_DIR)
     second_path = tree.thesis / "readings" / "equations.json"
@@ -644,7 +660,7 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
         lpath = tree.thesis / "ledger" / f"{stem}.json"
         epath = tree.thesis / "ledger" / f"{stem}.equations.json"
         reads |= {ocr_dir / f"{vp.stem(p)}.json" for p in expected
-                  if p not in listed_pages}
+                  if p not in sideways(listed_pages)}
         reads |= {lpath, epath, prose_judge}
         if not lpath.exists():  # guard: no-ledger
             fails.append(f"FAIL {label} [ledger] no prose ledger {tree.rel(lpath)} (run "
@@ -1080,6 +1096,38 @@ def listing_cases(must, d):
             ("page missing", whole.split("<!-- page 4")[0], "[page]")):
         got = fails(text)
         must([f for f in got if needle in f], f"case 'listing {what}' was accepted: {got}")
+    # An upright page of printer output holds one block, beside text the prose check still reads.
+    sideways_map = tree.page_map.read_text(encoding="utf-8")
+    for p in pmap["pages"]:
+        if p["printed"] == "4":
+            p.update(kind="numbered", printout=True)
+    write(tree.page_map, json.dumps(pmap))
+    words = "Thus a more economical analysis"
+    page_4 = tree.thesis.joinpath(*READING_DIR, f"{vp.stem('4')}.json")
+    write(page_4, json.dumps(vp.synthetic_reading([words], 7)))
+    code = "\n  4 | $A <b>\n"
+    upright = whole.split("<!-- page 4")[0] + f"<!-- page 4 -->\n\n{words}\n\n```text 4{code}```\n"
+    write(folder / "4.txt", "4 | $A <b>\n")
+    for h in ("4L", "4R"):
+        (folder / f"{h}.txt").unlink()
+    got = fails(upright)
+    must(not got, f"case 'upright-clean': {got}")
+    must(list(seen[0][1]) == ["3L", "3R", "4"] and seen[0][1]["4"] == ["  4 | $A <b>"]
+         and seen[0][2]["4"] == ["4 | $A <b>"], f"case 'upright-block': {seen}")
+    for what, text, needle in (
+            ("no block", upright.split("```text")[0], "p. 4 [listing] no block ```text 4 on"),
+            ("called FORTRAN", upright.replace("```text 4", "```fortran 4"), "p. 4 [content] a code"),
+            ("half called text", upright.replace("```fortran 3L", "```text 3L"),
+             "p. 3 [content] a code"),
+            ("a half page", upright.replace("```text 4", "```fortran 4L"), "p. 4 [content] a code"),
+            ("other words", upright.replace("economical", "economic"), "p. 4 line 17 [prose missing]")):
+        got = fails(text)
+        must([f for f in got if needle in f], f"case 'upright {what}' was accepted: {got}")
+    page_4.unlink()
+    (folder / "4.txt").unlink()
+    write(tree.page_map, sideways_map)
+    for h in ("4L", "4R"):
+        write(folder / f"{h}.txt", f"one {h}\n\ntwo X\n\n")
     # Its files belong to it: without the reading the check is told so, without the ledger the
     # run fails, and its FAIL lines name the chapter file.
     (folder / "3R.txt").unlink()

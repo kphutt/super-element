@@ -50,6 +50,11 @@ one across the missing printed page 232 (below).
 Appendix D indices 295 to 312 (printed 265 to 282) are the FORTRAN listing, scanned sideways;
 each was checked at full size. Indices 293 and 294 (printed 263 and 264) are upright text.
 
+## Printer output
+
+Appendix C indices 287, 288, 290 and 291 (printed 258, 259, 261 and 262) hold printer output, scanned
+upright. The map marks each one `"printout": true`.
+
 ## Cross-check against the table of contents
 
 The table of contents (printed iv to vii) cites these starts. All match the map:
