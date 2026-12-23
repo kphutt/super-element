@@ -1203,7 +1203,7 @@ of 51 for S to 5, and 4 of 35 for O to U. So it finds many shared misreadings an
 The blind second reading is what mainly holds the characters. A mistake both readers make,
 in a shape close to the right one, can still pass.
 
-**The whole listing.** Appendix D has 36 half pages, 2,139 cards and 45,852 characters. Two
+**The whole listing.** Appendix D has 36 half pages, 2,049 cards and 45,852 characters. Two
 agents read each half page blind. One reading became the text, corrected against the scan where
 they differed; the other is the committed second reading. The ledger
 `thesis/ledger/12-appendix-d.listing.json` settles 1,493 items: 895 by a blind judge and 598 by
@@ -1211,7 +1211,7 @@ an agent. Of the agent's, 222 are smudges, specks and pen strokes. Most of the r
 letters, settled by the same name printed clearly on other cards.
 
 **What the thesis prints, it keeps.** The listing has slips of its own, such as `IF(I)` on cards
-PANE 71 and PANE 81 where the array is `IE`, and `GO TO` or `DO` labels that do not match. The
+PANE 71 and PANE 81 where the array is `IE`, and a `DO 48` whose last card is labelled 46. The
 text keeps them.
 
 **Settling the prose pages.** `validate_prose.py` run by itself does not know the listing. To cut
