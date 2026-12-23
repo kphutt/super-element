@@ -1096,8 +1096,9 @@ def self_check():
                                                            "\\end{matrix}\\right]"),
          "bmatrix and \\left[ matrix differ")
     must(t("[K]^{-1}") != t("[K]^{1}") and t("[T]^T") != t("[T]"), "a lost minus or transpose")
-    must(t("\\sqrt[3]{T}") != t("\\sqrt{T}") and t("\\sqrt[3]{T}") != t("\\sqrt[4]{T}"),
-         "a cube root reads as a square root")
+    root = [("", "√("), ("", "T"), ("", ")"), ("", "b")]
+    must(t("\\sqrt{T}b") == root and t("\\sqrt[3]Tb") == [("^", "3")] + root,
+         "the index of a root is not read as printed")
     must(eq_tokens("a \\tag{2.16}")[1] == ["(2.16)"], "the tag is not read")
     must(render(t("[K_{22}]^{-1}")) == "[K_{22}]^{-1}", "render is wrong")
     # row-entry: a bracket after a row break is an entry unless it holds a length.
