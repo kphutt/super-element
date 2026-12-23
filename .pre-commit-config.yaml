@@ -10,7 +10,7 @@
 # These hooks are the gate. They run on the machine making the change, and
 # `.github/workflows/verify.yml` runs the same hooks again in CI through pre-commit, so the two
 # cannot drift. There is no test or lint suite beyond the secret scan, the backlog check and the
-# six tool self-tests below; add hooks here if the repo gains a suite.
+# seven tool self-tests below; add hooks here if the repo gains a suite.
 #
 # Two stages, because the secret scan does two different things and only one of them maps onto a
 # commit-time hook:
@@ -55,8 +55,8 @@ repos:
         stages: [pre-commit, pre-push]
 
   # The tools' fail-closed self-tests (SE-28, then SE-5 phase 4). All run every time
-  # (`always_run`, no `files:` filter): each takes about a second, and pre-commit drops deleted
-  # paths before it applies a filter, so deleting or renaming a file a self-test reads would
+  # (`always_run`, no `files:` filter): each takes about a second (`validate_listing.py` about ten),
+  # and pre-commit drops deleted paths before it applies a filter, so deleting or renaming a file a self-test reads would
   # skip the hook and pass. They need no scan or PDF. What each reads (checked with an audit
   # hook on file opens):
   #   measure.py             tools/measure.py and tools/digitize.py (one real model; otherwise
@@ -76,15 +76,17 @@ repos:
   #                          scan, so it is not a hook: every chapter PR runs it (AGENTS.md).
   #   review_sheet.py        itself, the scripts validate.py loads, and tools/measure.py (as text);
   #                          its chapters, page map, ledgers, cards and answers are synthetic.
+  #   validate_listing.py    itself, tools/measure.py and source/page-map.json (synthetic sheets
+  #                          only; `fixtures` reads tests/listing/ and the scan).
   #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
   #                          makes no network call and reads no other file).
   #
-  # `measure.py` imports NumPy at module level, so its hook builds an environment with NumPy.
-  # Its other imports (Pillow, PyMuPDF) sit inside functions the self-test never calls, so they
-  # are not installed here. The version matches `tools/requirements.txt`: bump the two together.
+  # `measure.py` and `validate_listing.py` import NumPy at module level, so their hooks build an
+  # environment with NumPy. Their other imports (Pillow, PyMuPDF) sit inside functions the
+  # self-tests never call, so they are not installed here. The version matches `tools/requirements.txt`: bump the two together.
   # pre-commit's `additional_dependencies` cannot take `--hash` lines, so this pin is exact but
   # not hash-checked, unlike the requirements file itself.
-  # The `validate*.py` and `review_sheet.py` self-tests use only the standard library (PyMuPDF, Pillow, NumPy and
+  # The other `validate*.py` and the `review_sheet.py` self-tests use only the standard library (PyMuPDF, Pillow, NumPy and
   # RapidOCR are imported inside the paths that read the scan), so those hooks have no
   # dependencies to install.
   - repo: local
@@ -118,6 +120,15 @@ repos:
         name: validate_tables.py self-test
         entry: python tools/validate_tables.py --self-test
         language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: validate-listing-self-test
+        name: validate_listing.py self-test
+        entry: python tools/validate_listing.py --self-test
+        language: python
+        additional_dependencies: ["numpy==2.5.5"]
         always_run: true
         pass_filenames: false
         stages: [pre-commit, pre-push]

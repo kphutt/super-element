@@ -22,6 +22,7 @@ on:
           - review_sheet
           - validate
           - validate_equations
+          - validate_listing
           - validate_prose
           - validate_tables
       base:

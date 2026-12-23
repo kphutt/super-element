@@ -17,7 +17,7 @@ figures/     ground-truth PNG crops of figures and tables (verification)
 elements/    structured finite-element models — JSON + SVG + preview, all generated from the models in tools/digitize.py
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
 docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
-tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops; tests/self/: runs each tool's self-test under pytest, for the mutation check)
+tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/, tests/listing/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops; tests/self/: runs each tool's self-test under pytest, for the mutation check)
 examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by tools/redraw.py, and Panel-Super-Element-1978.html
 ```
 
@@ -92,7 +92,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **commit** | `gitleaks` over the **staged diff** | Catches a secret before it is even committed. |
 | **push** | `gitleaks` over the **full git history** | Catches anything the commit stage never saw — a `--no-verify` bypass, or a clone whose hooks were never installed. CI checks out the full history for the same scan. |
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
-| **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py`, `validate.py` and `review_sheet.py` | Each tool's fail-closed guards, on synthetic inputs, with no scan; about a second each. |
+| **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py`, `validate_listing.py`, `validate.py` and `review_sheet.py` | Each tool's fail-closed guards, on synthetic inputs, with no scan; about a second each, and about ten for `validate_listing.py`. |
 | **commit** and **push** | `tools/redraw.py --self-test`, then `--check` | The drawing in `examples/` is what Table 4.2's numbers in the master give, so a changed number without a new drawing fails. |
 | **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 

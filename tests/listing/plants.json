@@ -1,0 +1,6 @@
+[
+ {"id": "L1", "note": "an O for the 0 of NS.EQ.0, card LV22 8", "rule": "reading", "find": "IF(NSTEP.EQ.0)", "put": "IF(NSTEP.EQ.O)", "card": "LV22 8"},
+ {"id": "L2", "note": "an O for the 0 of 170, card LV22 20, also in the second reading", "rule": "shape", "find": "  20       GO TO 170", "put": "  20       GO TO 17O", "card": "LV22 20"},
+ {"id": "L3", "note": "card LV22 26 one column to the right", "rule": "ink", "find": "       IC=1", "put": "        IC=1", "card": "LV22 26"},
+ {"id": "L4", "note": "card LV22 23 dropped", "rule": "sequence", "find": "LV22  23       IC=0\n", "put": "", "card": "LV22 24"}
+]
