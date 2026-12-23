@@ -55,8 +55,8 @@ repos:
         stages: [pre-commit, pre-push]
 
   # The tools' fail-closed self-tests (SE-28, then SE-5 phase 4). All run every time
-  # (`always_run`, no `files:` filter): each takes about a second, and pre-commit drops deleted
-  # paths before it applies a filter, so deleting or renaming a file a self-test reads would
+  # (`always_run`, no `files:` filter): each takes about a second (`validate_listing.py` about ten),
+  # and pre-commit drops deleted paths before it applies a filter, so deleting or renaming a file a self-test reads would
   # skip the hook and pass. They need no scan or PDF. What each reads (checked with an audit
   # hook on file opens):
   #   measure.py             tools/measure.py and tools/digitize.py (one real model; otherwise
@@ -76,8 +76,8 @@ repos:
   #                          scan, so it is not a hook: every chapter PR runs it (AGENTS.md).
   #   review_sheet.py        itself, the scripts validate.py loads, and tools/measure.py (as text);
   #                          its chapters, page map, ledgers, cards and answers are synthetic.
-  #   validate_listing.py    itself and tools/measure.py (synthetic sheets only; `fixtures` reads
-  #                          tests/listing/ and the scan).
+  #   validate_listing.py    itself, tools/measure.py and source/page-map.json (synthetic sheets
+  #                          only; `fixtures` reads tests/listing/ and the scan).
   #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
   #                          makes no network call and reads no other file).
   #
