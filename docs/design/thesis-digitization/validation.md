@@ -1334,7 +1334,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
-2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 593 agent entries in the prose, equation and table ledgers, 41 had a crop the judge had not read, on 40 crops; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
+2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 591 agent entries in the prose, equation and table ledgers, 41 had a crop the judge had not read, on 40 crops; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
 
 ## Limits and open findings
 

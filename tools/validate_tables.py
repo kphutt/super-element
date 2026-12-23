@@ -832,7 +832,7 @@ def cmd_fixtures(args):
     judge = load_json(jpath, {"readings": {}})
     status = 0
     print(f"## The verified fixture: TABLE {number}")
-    clean = check_table(text, number, reading, ledger)
+    clean = check_table(text, number, reading, ledger, judge)
     if report(label, number, clean) or clean["notes"]:
         status = 1
     raw = check_table(text, number, reading, {"settled": []})
@@ -860,7 +860,7 @@ def cmd_fixtures(args):
     print("| Plant | What was planted | Flagged | FAIL line | Judge read | Verdict |")
     print("|---|---|---|---|---|---|")
     for plant, planted in apply_plants(text, number):
-        res = check_table(planted, number, reading, ledger)
+        res = check_table(planted, number, reading, ledger, judge)
         base = {format_fail(label, number, f) for f in clean["fails"]}
         new = [f for f in res["fails"] if format_fail(label, number, f) not in base]
         line, read, vs = "-", "-", "-"

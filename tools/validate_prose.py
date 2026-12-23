@@ -1656,7 +1656,7 @@ def cmd_fixtures(args):
         for f in bad:
             print(format_fail("reference pages", f))
         return 1
-    clean = check_text(text, REFERENCE_PAGES, readings, ledger)
+    clean = check_text(text, REFERENCE_PAGES, readings, ledger, judge=judge)
     print("## The verified fixture: the five reference pages")
     if report("reference pages", clean) or clean["notes"]:
         status = 1
@@ -1686,7 +1686,7 @@ def cmd_fixtures(args):
     print("|---|---|---|---|---|---|---|")
     clean_pages, _ = parse_pages(text)
     for plant, planted, (a, b) in apply_plants(text):
-        res = check_text(planted, REFERENCE_PAGES, readings, ledger)
+        res = check_text(planted, REFERENCE_PAGES, readings, ledger, judge=judge)
         hits = [f for f in res["fails"] if "window" in f and _touches(planted, f["window"]["src"], a, b)]
         kept = [f for f in res["fails"] if f["type"] == "kept" and f["page"] == plant["page"]]
         flagged = bool(hits or kept)
@@ -1724,14 +1724,15 @@ def region_fixtures():
     text = region_master()
     readings = load_readings(REGION_FIXTURES / "rapidocr", REGION_PAGES)
     ledger, bad = load_ledger(REGION_FIXTURES / "ledger.json")
+    judge = load_judge(REGION_FIXTURES / "judge.json")
     status = 1 if bad else 0
-    clean = check_text(text, REGION_PAGES, readings, ledger)
+    clean = check_text(text, REGION_PAGES, readings, ledger, judge=judge)
     if report("table and figure pages", clean) or clean["notes"]:
         status = 1
     print("| Plant | Page | What was planted | Flagged | First FAIL line |")
     print("|---|---|---|---|---|")
     for plant, planted, _ in apply_plants(text, REGION_FIXTURES / "plants.json"):
-        res = check_text(planted, REGION_PAGES, readings, ledger)
+        res = check_text(planted, REGION_PAGES, readings, ledger, judge=judge)
         if not res["fails"]:
             status = 1
         shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
@@ -1759,14 +1760,15 @@ def divider_fixtures():
     text = divider_master()
     readings = load_readings(DIVIDER_FIXTURES / "rapidocr", DIVIDER_PAGES)
     ledger, bad = load_ledger(DIVIDER_FIXTURES / "ledger.json")
+    judge = load_judge(DIVIDER_FIXTURES / "judge.json")
     status = 1 if bad else 0
-    clean = check_text(text, DIVIDER_PAGES, readings, ledger)
+    clean = check_text(text, DIVIDER_PAGES, readings, ledger, judge=judge)
     if report("divider pages", clean) or clean["notes"]:
         status = 1
     print("| Plant | Page | What was planted | Flagged | First FAIL line |")
     print("|---|---|---|---|---|")
     for plant, planted, _ in apply_plants(text, DIVIDER_FIXTURES / "plants.json"):
-        res = check_text(planted, DIVIDER_PAGES, readings, ledger)
+        res = check_text(planted, DIVIDER_PAGES, readings, ledger, judge=judge)
         if not res["fails"]:
             status = 1
         shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
@@ -1781,14 +1783,15 @@ def list_fixtures():
     text = list_master()
     readings = load_readings(LIST_FIXTURES / "rapidocr", LIST_PAGES)
     ledger, bad = load_ledger(LIST_FIXTURES / "ledger.json")
+    judge = load_judge(LIST_FIXTURES / "judge.json")
     status = 1 if bad else 0
-    clean = check_text(text, LIST_PAGES, readings, ledger)
+    clean = check_text(text, LIST_PAGES, readings, ledger, judge=judge)
     if report("list of tables", clean) or clean["notes"]:
         status = 1
     print("| Plant | Page | What was planted | Flagged | First FAIL line |")
     print("|---|---|---|---|---|")
     for plant, planted, _ in apply_plants(text, LIST_FIXTURES / "plants.json"):
-        res = check_text(planted, LIST_PAGES, readings, ledger)
+        res = check_text(planted, LIST_PAGES, readings, ledger, judge=judge)
         if not res["fails"]:
             status = 1
         shown = sorted(res["fails"], key=lambda f: f["type"] == "count")
