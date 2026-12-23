@@ -1287,6 +1287,15 @@ def self_check():
         def rm(rel):
             return lambda t: (t.root / rel).unlink()
         ch = "thesis/01-one.md"
+
+        def swap(t):
+            """Pages 1 and 2 of the written chapter change places."""
+            text = (t.root / ch).read_text(encoding="utf-8")
+            one, two = text.index("<!-- page 1 -->"), text.index("<!-- page 2 -->")
+            write(t.root / ch, text[:one] + text[two:].rstrip() + "\n\n" + text[one:two])
+        fails = case(swap, "p. 1 line")["fails"]  # one finding for the pair (SE-36)
+        must(len(fails) == 1 and "marker out of order, after p. 2" in fails[0],
+             f"two swapped pages gave {fails}")
         # Coverage: ROADMAP.md against the page map.
         case(edit_file("ROADMAP.md", "| 1–4 |", "| 1–5 |"), "[coverage] 01-one.md + 02-two.md")
         case(edit_file("ROADMAP.md", "| 5–end |", "| 4–end |"), "[coverage] 03-app-a.md")

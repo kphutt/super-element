@@ -172,6 +172,9 @@ class Fail(dict):
 # ----------------------------------------------------------------------------
 # Page markers
 # ----------------------------------------------------------------------------
+OUT_OF_ORDER = "marker out of order"
+
+
 def page_label(page):
     """A page map entry's label: its printed number, or `idx N` for a page with none."""
     return page["printed"] if page["printed"] else f"idx {page['index']}"
@@ -230,7 +233,7 @@ def parse_pages(text):
         # checked against the page map in check_text(), which knows the section).
         if order and page_order(label) <= page_order(order[-1]):  # guard: page-order
             fails.append(Fail(page=label, type="page", line=_line(text, m.start()),
-                              detail=f"marker out of order, after p. {order[-1]}"))
+                              detail=f"{OUT_OF_ORDER}, after p. {order[-1]}"))
         pages[label] = (m.end(), end)
         if not unnumbered(label):
             order.append(label)
@@ -920,9 +923,13 @@ def check_text(text, expected, readings, ledger, regions=None):
             fails.append(Fail(page=label, type="page", line=1,
                               detail="a marker for a page outside this section"))
     # The marked pages must come in the section's order, the page map's, which is the only
-    # order an unnumbered page has.
+    # order an unnumbered page has. A printed page parse_pages() already found out of order is
+    # not reported again (SE-36).
+    known = {x["page"] for x in fails if x["detail"].startswith(OUT_OF_ORDER)}
     seen = [label for label in pages if label in expected]
     for prev, label in zip(seen, seen[1:]):
+        if label in known:  # guard: swap-once
+            continue
         if expected.index(label) < expected.index(prev):  # guard: page-map-order
             fails.append(Fail(page=label, type="page", line=_line(text, pages[label][0]),
                               detail=f"marker out of the page map's order, after p. {prev}"))
@@ -2199,6 +2206,15 @@ def self_check():
          ["idx 9", "1", "2"], None),
     ]
     readings["idx 9"] = synthetic_reading(["CHAPTER I"])
+    # Two numbered pages swapped are one finding (SE-36), and it does not hide an unnumbered
+    # page that is out of the page map's order as well.
+    swapped = f"<!-- page 2 -->\n\n{master2}\n\n<!-- page 1 -->\n\n{master1}\n"
+    for text, want in ((swapped, ["1"]),
+                       (swapped + "\n<!-- page idx 9 -->\n\nCHAPTER I\n", ["1", "idx 9"])):
+        res = check_text(text, ["idx 9", "1", "2"], readings, empty)
+        got = [x["page"] for x in res["fails"] if "order" in x["detail"]]
+        if got != want:
+            sys.exit(f"self-check: swapped pages were reported on pages {got}, not {want}")
     divider = check_text("<!-- page idx 9 -->\n\nCHAPTER I\n\n" + base, ["idx 9", "1", "2"],
                          readings, empty)
     if divider["fails"] or "idx 9" not in divider["pages"]:
