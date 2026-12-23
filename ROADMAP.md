@@ -1,25 +1,13 @@
 # ROADMAP
 
-The big rocks, in order. Everything is downstream of a high-quality **Markdown master** of the
-thesis; that comes first. Open work, its order and its status live in
-[super-element-backlog.md](super-element-backlog.md), not here.
+This project turns the thesis into Markdown that can be read, searched and checked against the scan,
+then builds on it. What is open, in what order, is in
+[super-element-backlog.md](super-element-backlog.md).
 
-## First: prove the method
+## The thesis as Markdown
 
-Validate the method end-to-end on representative pages before scaling to all 313: diagrams,
-tables, equations and the prose OCR approach must all hold up. See `docs/conversion-sample.md`.
-
-## Then: validation system
-
-Code to verify each digitized diagram, graph, equation and page of prose against its ground
-truth (the crop, or a hand-checked reference for prose) —
-turning the manual issue-hunting (B1/B2 misattribution, crop clipping, label overlap, faint
-text) into automated checks. Each model stays `verified: false` until it passes.
-
-## Then: full thesis → Markdown
-
-Convert every chapter to `thesis/NN-*.md`, chapter by chapter, preserving everything
-(prose, equations → LaTeX, figures/tables → PNG + structured models, FORTRAN → code block).
+Every chapter becomes a file in `thesis/`, with its text, equations, tables and figures as printed.
+`python tools/validate.py` compares each file with the scan and lists any file still to come.
 
 | File | Content | Printed pp. |
 |---|---|---|
@@ -35,16 +23,8 @@ Convert every chapter to `thesis/NN-*.md`, chapter by chapter, preserving everyt
 
 ## Later
 
-- **Original FORTRAN:** keep `SUBROUTINE PANEL` (Appendix D) verbatim; then test whether it
-  builds/runs under a modern Fortran compiler — preserve the original as-is regardless.
-- **Modern port:** re-implement the program in a modern language (TBD).
+- **The FORTRAN:** keep `SUBROUTINE PANEL` (Appendix D) exactly as printed, then find out whether it
+  builds and runs under a modern Fortran compiler.
+- **Modern port:** write the program again in a modern language, not chosen yet.
 - **Demo apps:** interactive demos of the technique (seed: `examples/Panel-Super-Element-1978.html`).
-- **Explainer page:** a public web page that explains the thesis in plain terms, in our own
-  design.
-- **Website:** publish the digitized thesis.
-
-## Before public
-
-- **License / IP:** decide how to license the tooling vs. the thesis content (third-party
-  scholarly work).
-- The original scan (`source/Peter-Thesis.pdf`) is the ground-truth source. The scan is not kept in the working tree; `python tools/fetch_scan.py` downloads it from Concordia's repository and checks its SHA-256.
+- **Website:** publish the digitized thesis as web pages.
