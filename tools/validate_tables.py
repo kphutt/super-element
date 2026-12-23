@@ -1013,7 +1013,8 @@ def self_check():
              f"case 'ledger-by': an entry by {by!r} was refused")
     for by in ("x", ["agent"], None):
         found = ledger_fails({"settled": [{**entry, "by": by}]})
-        must(len(found) == 1 and "settled entry 0 is by" in found[0]["detail"],
+        want = f"settled entry 0 is by {by!r}, not one of agent, blind judge, person"
+        must([(f["part"], f["where"], f["detail"]) for f in found] == [("ledger", "-", want)],
              f"case 'ledger-by': an entry by {by!r} gave {found}")
     must(not check_table(broken, "1.1", reading, {"settled": [entry]})["fails"],
          "case 'settled' did not settle its entry")

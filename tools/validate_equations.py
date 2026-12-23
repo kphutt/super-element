@@ -1236,7 +1236,8 @@ def self_check():
              f"case 'ledger-by': an entry by {by!r} was refused")
     for by in ("x", ["agent"], None):
         found = ledger_fails({"settled": [{**entry_template(), "by": by}]})
-        must(len(found) == 1 and "settled entry 0 is by" in found[0]["detail"],
+        want = f"settled entry 0 is by {by!r}, not one of agent, blind judge, person"
+        must([(f["page"], f["type"], f["detail"]) for f in found] == [("1", "ledger", want)],
              f"case 'ledger-by': an entry by {by!r} gave {found}")
     # The tag-gap guard applies only where the file holds every page between: page 3 missing.
     gap_ok = check_text(base.replace("<!-- page 2 -->", "<!-- page 4 -->").replace(

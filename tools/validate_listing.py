@@ -996,7 +996,8 @@ def self_test():
              f"case 'ledger-by': an entry by {by!r} was refused")
     for by in ("x", ["agent"], None):
         found = run(grown, ledger={"settled": [dict(entry, by=by)]})
-        must(len(found) == 2 and any("entry 0 is by" in f for f in found),
+        want = f"FAIL ledger entry 0 is by {by!r}, not one of agent, blind judge, person"
+        must(len(found) == 2 and want in found,
              f"case 'ledger-by': an entry by {by!r} gave {found}")
     must(len(run(grown, ledger={"settled": [entry, entry]})) == 1,
          "case 'twice': one finding uses up two entries")
