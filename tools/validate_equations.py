@@ -1086,8 +1086,12 @@ def self_check():
     # row-entry: a bracket after a row break is an entry unless it holds a length.
     must(t("a \\\\ [K_{21}]") == t("a [K_{21}]") == t("a \\\\ {[K_{21}]}"),
          "case 'row-entry': a row's bracketed first entry is dropped")
-    for length in ("[4pt]", " [ -1.5 em ]", "[.5ex]"):
-        must(t(f"a \\\\{length} b") == t("a b"),
+    for entry in ("[0]", "[12]", "[1.5]", "[p]", "[m]", "[2pt x]", "[2 K]", "[+]"):
+        must(t(f"a \\\\ {entry}") == t(f"a {entry}") and row_opens_on_bracket(f"a \\\\ {entry}"),
+             f"case 'row-entry': a row's entry {entry} is read as a length")
+    for length in ("[4pt]", " [ -1.5 em ]", "[.5ex]", "[+12mu]", "[1.mm]", "[2cm]", "[1in]",
+                   "[3 pc]", "[12.5bp]"):
+        must(t(f"a \\\\{length} b") == t("a b") and not row_opens_on_bracket(f"a \\\\{length} b"),
              f"case 'row-entry': the length {length} is read as an entry")
     must(row_opens_on_bracket("a \\\\\n [b]") and row_opens_on_bracket("a \\\\[b]")
          and not row_opens_on_bracket("a \\\\ {[b]}") and not row_opens_on_bracket("a \\[b")
