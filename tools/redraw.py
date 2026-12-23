@@ -23,6 +23,7 @@ import io
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("validate_tables", ROOT / "tools" / "validate_tables.py")
@@ -181,6 +182,8 @@ def self_check():
             ("a second mode label", row.replace("|  |", "| 3 |"), "not labelled"),
             ("a short row", row.replace(" 1.0 |", ""), "wrong number of cells"),
             ("a word for a number", row.replace("0.803", "none"), "not between"),
+            ("a word in the first number column", row.replace("0.758", "none"), "not between"),
+            ("a number above 1", row.replace("0.803", "1.803"), "not between"),
             ("a lost decimal point", row.replace("0.803", "803"), "not between")):
         broken = text.replace(row + "\n", "") if new is None else swap(new)
         bad += refusal(name, broken, says)
@@ -192,6 +195,10 @@ def self_check():
         path.write_text(good, encoding="utf-8", newline="\n")
         if (missing, check(path, good), check(path, good + " ")) != (1, 0, 1):
             bad.append("--check does not tell a missing or old drawing from a current one")
+        path.write_text("no table here", encoding="utf-8")
+        with mock.patch.object(sys.modules[__name__], "CHAPTER", path):
+            if main(["--check"]) != 1:
+                bad.append("--check does not fail on a chapter with no TABLE 4.2")
     return bad
 
 

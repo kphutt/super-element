@@ -124,6 +124,27 @@ quote. `ref` takes a branch or a full commit hash:
 gh workflow run full-check.yml -f ref=<branch or commit>
 ```
 
+### The mutation check: every PR that changes a tool runs it
+
+It breaks each line a branch changed in one tool, in small ways, and reports every break the
+tool's self-test does not notice. It is the shared command in
+[kphutt/skills](https://github.com/kphutt/skills), run on GitHub by hand from
+`.github/workflows/mutation.yml`, once per changed tool, on a pushed branch:
+
+```sh
+gh workflow run mutation.yml --ref <branch> -f tool=<file in tools/, without .py>
+```
+
+The PR quotes the run and its last line. The run fails while any break is missed. Two kinds of
+miss need no new test, and the PR lists them as such: a change only to the wording of a message,
+and a change inside the self-test's own code, which nothing else tests. Any other miss is fixed
+with a test, or shown in the PR to change nothing the tool does. Each `tests/self/test_<tool>.py`
+only runs that tool's self-test, so new cases go in the tool's self-test.
+A PR whose only change to a tool is new `CROPS` entries skips this check: `python
+tools/validate.py` compares each entry with the scan.
+
+### Installing the hooks
+
 Install them **once per clone**:
 
 ```sh
