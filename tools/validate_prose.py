@@ -1314,7 +1314,8 @@ def row_order(line, h):
     speck counts for none of these; a mark as tall as a short letter still can. Each
     segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
     a segment goes after one it sits a full half height below, where the two overlap across.
-    In place; h is the median height.
+    One limit: a stack that opens the line (`N/D = x`) looks like two rows, so text centred
+    beside it lands after the upper piece. In place; h is the median height.
     """
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
@@ -2095,7 +2096,10 @@ def self_check():
                               # A stack away from the margin, lowest first: `k = N/D x`.
                               ("row-stack", [[0, 100, 30, 140], [60, 140, 90, 180],
                                              [61, 100, 91, 140], [62, 60, 92, 100],
-                                             [120, 100, 150, 140]], "adcbe")]:
+                                             [120, 100, 150, 140]], "adcbe"),
+                              # The known limit, `N/D = x`: `= x` lands after `N`.
+                              ("row-stack", [[0, 80, 60, 112], [1, 116, 60, 148],
+                                             [80, 100, 200, 128]], "acb")]:
         line = [{"text": t, "box": b} for t, b in zip("abcde", boxes)]
         row_order(line, 40)
         if "".join(seg["text"] for seg in line) != want:

@@ -253,7 +253,9 @@ For the five reference pages they are in [`tests/prose/`](../../../tests/prose/)
   upper row first (`row_order()`); it changes none of the five files. Two pieces at the
   line's left margin, one under the other and neither a speck, mark the two rows, and each
   other piece goes to the nearer one, so a caption's lower row no longer lands inside its
-  upper row.
+  upper row. A stack that opens a line, such as `N/D = x`, looks the same, so its `= x` reads
+  after `N`. In the pages read so far that happens only in table headings, which the prose
+  check leaves out.
 - `judge.json`: the blind judge's reading of each crop, keyed by the crop's hash, with the
   model and the SHA-256 of [the judge prompt](judge-prompt.md).
 - `ledger.json`: 26 settled disagreements and one kept typo, "2,6.1" on p. 28.
