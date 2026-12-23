@@ -385,6 +385,536 @@
    "latex": "\\sigma_{y}",
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "03579774862c5454": {
+   "latex": "\\text{kip/in}^{3} =",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "0550b537336e81f3": {
+   "latex": "M = \\sqrt{M_{1}^{2}+M_{2}^{2}+...+M_{N}^{2}} \\tag{5.15}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "05c242327841cc71": {
+   "latex": "\\mu_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "0c95b4a5ffbfadeb": {
+   "latex": "\\text{tion.}^{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "0cc47a13c9c42410": {
+   "latex": "10^{7})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "16b36466c4da3e9c": {
+   "latex": "\\text{stiffness } k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "192e3586503d61c4": {
+   "latex": "\\text{kN/m}))",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1a50e1f64dcebaaa": {
+   "latex": "\\text{where}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1a64e35ab75cb6c2": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1af38b54b02c5b3b": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1c17d88f73b82881": {
+   "latex": "(k_{v} =",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1e210e7c12ddcf4a": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1f56c3e51cdd294e": {
+   "latex": "(k_{v} =",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "210b8f72625b9e0a": {
+   "latex": "\\mu_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "22ef0858bf3da1ab": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "23f3108a46074207": {
+   "latex": "k_{v} \\geq 10^{4} \\text{ kips/ft } (14.6 \\times 10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "240821f411492f8d": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "29e30df96ef3eaa2": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2b26080c4adec708": {
+   "latex": "10^{5} kN/m))",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2e9f591558f4ee57": {
+   "latex": "\\delta = \\sqrt{(u_{r1}-u_{s1})^{2}+(u_{r2}-u_{s2})^{2}+...+(u_{rN}-u_{sN})^{2}} \\tag{5.12}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2ecc9d7e38bd45ce": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2f2a8ca0ee59c0f1": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2f38f2ed9d35facb": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "30109869d1cfcd31": {
+   "latex": "(k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "301b91292b74795a": {
+   "latex": "10^{4} \\text{ kips/ft to fully rig}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3209822c1d11c1a3": {
+   "latex": "\\text{kN/cm}^{3}),",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "34157ba538ab0545": {
+   "latex": "10^{2}(14.6",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3420017d0e8c1df1": {
+   "latex": "k_{v},\\mu_{c}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "36a9a70f38ec0e95": {
+   "latex": "V_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3b35bbb39f8284c7": {
+   "latex": "10^{5}).",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3ef5d83626228d57": {
+   "latex": "0.004(H/D_{s})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3f82736c7a14ab58": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "412e4b326b17b555": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "487777c4aecf1a27": {
+   "latex": "\\text{iffness varies from } 10^{7} \\text{ to } 10^{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "4a9308e5c6b33c8f": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "4b0166943a63bbc7": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "4c6745c9663f3f22": {
+   "latex": "10^{2})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "50c1a8bf4ab1de17": {
+   "latex": "\\text{kg/cm}^{3}).",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "516724b428dc5aaf": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "526de39ca28b3dc0": {
+   "latex": "(k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "58120b3799d39f86": {
+   "latex": "k_{v},\\mu_{c}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5ecb31014d0130f9": {
+   "latex": "k_{v} = 10^{4} \\text{ and } 10^{3} \\text{ kips/ft } (14.6 \\times 10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5f2fc66d33353be5": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5f5901a58da889bf": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5f97ec5d29f8a26e": {
+   "latex": "F_{a} = \\sqrt{F_{a1}^{2}+F_{a2}^{2}+...+F_{aN}^{2}} \\tag{5.16}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5fc0c4d255bc603d": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "63678773108d11bc": {
+   "latex": "10^{7} \\text{ kips/ft}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6454b90d135f58b8": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "65157dd54b899905": {
+   "latex": "k_{v} =",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6678f6479496e913": {
+   "latex": "(k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6aa15543a35e06b4": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6bbf3234e7ad8ed2": {
+   "latex": "F_{v} = \\sqrt{F_{v1}^{2}+F_{v2}^{2}+...+F_{vN}^{2}} \\tag{5.17}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6e33e93d4068c333": {
+   "latex": "\\text{kips-sec}^{2}/\\text{ft}^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6e5fac46a015b643": {
+   "latex": "^{2}\\text{Acceleration}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6f785d94606e2eae": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "7073d6aae71602e6": {
+   "latex": "M_{i}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "70a76cbcf9b3f046": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "71c383ba0ca7b644": {
+   "latex": "\\mu_{c} = \\max F_{v}(\\text{Dynamic})/\\max F_{v}(\\text{Static})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "71f00c5ad0b693b5": {
+   "latex": "\\{P\\}_{i} = [\\diagdown M \\diagdown]\\{\\phi\\}_{i} \\gamma_{i} S_{a} \\tag{5.5} S_{a} = \\omega^{2} S_{d} \\tag{5.6}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "7314dacc59488461": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "763da2f77552ed2a": {
+   "latex": "\\text{the } \\ell^{\\underline{th}}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "842983f7211696f8": {
+   "latex": "k",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "84376f9fdef526c8": {
+   "latex": "?_{a}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8692efd1a367fcd4": {
+   "latex": "(k",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "89b0e4ff4c599748": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "8d6e01845034e39c": {
+   "latex": "k_{a} \\approx 10^{2} \\text{ kips/ft } (14.6 \\times 10^{2} \\text{ kN/m})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9345b91233411cd1": {
+   "latex": "u_{\\ell} = \\sqrt{u_{\\ell 1}^{2} + u_{\\ell 2}^{2} + ... + u_{\\ell N}^{2}} \\tag{5.10}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "96af97fd7924b969": {
+   "latex": "\\gamma_{i} = \\{\\phi\\}_{i}^{T} [\\diagdown M \\diagdown] \\{I_{x}\\} \\tag{5.2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "96cd7151ae29a40d": {
+   "latex": "\\text{factor } \\mu_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "97344e698d74e25e": {
+   "latex": "10^{3} \\text{ kips/ft}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a0115e1fca21ea41": {
+   "latex": "g^{1} \\text{ peak}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a1ddca805f3a7294": {
+   "latex": "\\text{between } 10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a55e11deeed8067c": {
+   "latex": "(k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a60c9370ff3a64d4": {
+   "latex": "F_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a651d9f4df85b78b": {
+   "latex": "k_{V} = 10^{4} and 10^{3} kips/ft (14.6 x 10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "a82c92061d9dd5ed": {
+   "latex": "P_{\\ell} = \\sqrt{P_{\\ell 1}^{2}+P_{\\ell 2}^{2}+...+P_{\\ell N}^{2}} \\tag{5.13}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ad11f8d77b37390d": {
+   "latex": "10^{4})",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b0d250440d1eb3ab": {
+   "latex": "10^{4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b1074903af626e8a": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b63ec8ae56cfc97a": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "be879eac56f60645": {
+   "latex": "10^{7}(14.6",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c4defffcf0a0b9f7": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c85744bdeff0a2fd": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c9dca8ab4c25ba66": {
+   "latex": "\\text{m}^{2}),\\nu",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ca1a4ba02198e758": {
+   "latex": "\\{\\phi\\}_{i}^{T} [\\diagdown M \\diagdown]\\{\\phi\\}_{i} = 1 \\tag{5.3}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "cc6594a228156339": {
+   "latex": "\\{I_{x}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "cdf6b14e47fc6205": {
+   "latex": "(D_{s}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "d0bb6b3f3f5115dc": {
+   "latex": "10^{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "da1c9c4038ab5a6c": {
+   "latex": "\\text{stiffness } k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "de77e13ab32ead8b": {
+   "latex": "10^{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "decfdc2f57effdae": {
+   "latex": "T_{M} =",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e2b5926056ffdc2f": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e517c5e7b1442162": {
+   "latex": "k_{v}(1",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e7fa8790b02b1d72": {
+   "latex": "\\text{kips/in}^{2}.(2.76",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ebbfddae3ea2d1aa": {
+   "latex": "k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ed9ed9d0ac00d48d": {
+   "latex": "10^{4}(14.6",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ee229bd7cbfc5fe1": {
+   "latex": "?_{i} = [1]\\{P\\}_{ix} \\tag{5.7}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "efef7eab1e4477b3": {
+   "latex": "\\tag{5.11}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f4a8b874ebb02f8a": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f636d51e29b08995": {
+   "latex": "= \\sqrt{V_{1}^{2}+V_{2}^{2}+...+V_{N}^{2}} \\tag{5.14}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f6c1390df1ebca51": {
+   "latex": "10^{7}),",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f753e748fc12041d": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fa8efff94f358f78": {
+   "latex": "k_{V}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fd14036265cccdea": {
+   "latex": "k_{?}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ff5dd5331273ffa5": {
+   "latex": "(k_{v}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ff93de5d4f26fcca": {
+   "latex": "^{1}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   }
  }
 }
