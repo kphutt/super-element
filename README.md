@@ -95,6 +95,7 @@ The tools in `tools/`:
 - `montage_pagenums.py` — tiles page corners into contact sheets for reading those page numbers
 - `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
+- `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
 ## Repository layout
 
