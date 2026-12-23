@@ -251,9 +251,10 @@ For the five reference pages they are in [`tests/prose/`](../../../tests/prose/)
   300 DPI and the boxes it dropped. A second `read` reproduced all five files byte for byte.
   Where a small mark on its own row chains two printed rows into one line, `read` keeps the
   upper row first (`row_order()`); it changes none of the five files. Two pieces at the
-  line's left margin, one under the other and neither a speck, mark the two rows, and each
-  other piece goes to the nearer one, so a caption's lower row no longer lands inside its
-  upper row. A stack that opens a line, such as `N/D = x`, looks the same, so its `= x` reads
+  line's left margin, one under the other and neither a speck, mark the two rows (the lower
+  one taller than 0.6 of the line, so a subscript read alone is not one), and each other
+  piece goes to the nearer one, so a caption's lower row no longer lands inside its upper
+  row. A stack that opens a line, such as `N/D = x`, looks the same, so its `= x` reads
   after `N`. In the pages read so far that happens only in table headings, which the prose
   check leaves out.
 - `judge.json`: the blind judge's reading of each crop, keyed by the crop's hash, with the
