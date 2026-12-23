@@ -418,14 +418,18 @@ def spread(reading, ink):
     return out
 
 
-def half_page(name):
-    """The straightened sheet for a half page such as 273R."""
+def half_page(name, drawn=None):
+    """The straightened sheet for a half page such as 273R. drawn: a dict that keeps each page's
+    two sheets between calls, for a caller that wants both: drawing a page takes seconds."""
+    drawn = {} if drawn is None else drawn
     m = HALF.fullmatch(name)
     pages = json.loads((ROOT / "source" / "page-map.json").read_text(encoding="utf-8"))["pages"]
     index = {p["printed"]: p["index"] for p in pages if p["kind"] == "rotated_listing"}
     if not m or m.group(1) not in index:
         raise ListingError(f"{name} is not half of a listing page")
-    return sheets(render(index[m.group(1)]))[m.group(2)]
+    if m.group(1) not in drawn:
+        drawn[m.group(1)] = sheets(render(index[m.group(1)]))
+    return drawn[m.group(1)][m.group(2)]
 
 
 def read_lines(path):
@@ -715,6 +719,11 @@ def self_test_commands(must, drawn, lines):
     put(render=lambda index: index, sheets=lambda page: {"L": ("L", page), "R": ("R", page)})
     try:
         same([half_page(n) for n in ("273R", "265L")], [("R", 303), ("L", 295)], "half page")
+        kept, asked = {}, []
+        put(render=lambda index: asked.append(index) or index)
+        same([half_page(n, kept) for n in ("273L", "273R", "265L")],
+             [("L", 303), ("R", 303), ("L", 295)], "half page kept")
+        same(asked, [303, 295], "half page drawn once")
         for name in ("262L", "273", "x273R"):
             try:
                 half_page(name)

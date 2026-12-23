@@ -29,6 +29,10 @@ examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by to
 - **Preserve everything, faithfully:** prose → Markdown; equations → inline LaTeX (ambiguous
   ones → PNG crop); figures/tables → PNG ground truth (+ live numeric tables, + structured FE
   models); code → fenced code blocks (the original FORTRAN kept **verbatim**).
+- **The program listing:** each sideways page of Appendix D holds two code blocks and nothing
+  else, opened ```` ```fortran 265L ```` and ```` ```fortran 265R ```` after its two half pages,
+  with every character in its printed column. Its slips stay as printed. Any other code block
+  fails `tools/validate.py`.
 - **Page markers:** each printed page of a chapter file starts with `<!-- page N -->` (the
   printed number, or a lower-case roman numeral in the front matter), which
   `tools/validate_prose.py` uses to compare the file with the scan page by page. A page with
@@ -108,7 +112,7 @@ python tools/validate.py        # must print `clean` and exit 0
 ```
 
 It checks every chapter file `ROADMAP.md` lists against the page map, with every page present,
-and its prose, equations and tables against the committed second readings and ledgers, plus
+and its prose, equations, tables and program listing against the committed second readings and ledgers, plus
 every crop and model against the scan. A chapter not written yet is listed as `PENDING`;
 `thesis/00-front-matter.md` is `LEGACY`, pinned to its bytes, until the PR that converts it
 removes its entry from `LEGACY` in `tools/validate.py`. A chapter file needs its readings under
