@@ -86,17 +86,21 @@ NAME = re.compile(r"[0-9]{2}-[a-z0-9-]+\.md")
 NAME_RANGE = re.compile(r"([0-9]{2})…([0-9]{2})-([a-z0-9-]+)-([a-z])–([a-z])\.md")
 FENCE = re.compile(r"(?m)^[ \t]*(```|~~~)")
 HALF_BLOCK = re.compile(r"(?ms)^```fortran ([1-9][0-9]*)([LR])\n(.*?)^```$")
-# Raw HTML, by the shapes of CommonMark 0.31 section 6.6: an open tag (`<`, an ASCII letter,
-# then letters, digits or `-`, then whitespace, `/` or `>`), a closing tag (`</`, the same
-# name, optional whitespace, `>`), a comment `<!--`, a processing instruction `<?`, and a
-# declaration `<!` and a letter, or CDATA. Any element name counts, so `<word>` and `<canvas>`
-# fail. `x < y` (a space after `<`) and an autolink `<https://...>` (a colon after the scheme)
-# have none of these shapes. The page markers are the one comment allowed, and code spans and
-# `$...$` are left out first, each only within its block, since neither crosses a blank line.
-HTML_RAW = re.compile(r"<[A-Za-z][A-Za-z0-9-]*(?=[\s/>])"
-                      r"|</[A-Za-z][A-Za-z0-9-]*\s*>"
+# Raw HTML, by the shapes of CommonMark 0.31 sections 4.6 and 6.6: an open or closing tag (`<`
+# or `</`, an ASCII letter, then letters, digits or `-`, then whitespace, `/`, `>` or the end;
+# at a line start neither needs a `>` to be HTML), a comment `<!--`, a processing instruction
+# `<?`, and a declaration `<!` and a letter, or CDATA. Any element name counts, so `<word>` and
+# `<canvas>` fail. `x < y` (a space after `<`) and an autolink `<https://...>` (a colon after
+# the scheme) have none of these shapes. The page markers are the one comment allowed, and code
+# spans and `$...$` are left out first, each only within its block, since neither crosses a
+# blank line.
+HTML_RAW = re.compile(r"</?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|\Z)"
                       r"|<!--|<\?|<![A-Za-z]|<!\[CDATA\[")
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
+# Read left to right: an escaped character opens nothing, group 1 is a code span or a formula,
+# and a run of ticks with no partner is passed over whole. In a code span a backslash is an
+# ordinary character; in a formula `\$` does not close it.
+CODE_SPAN = re.compile(r"\\.|((`+)(?!`).+?(?<!`)\2(?!`))|`+", re.S)
+MATHS = re.compile(r"\\.|(\$\$(?:\\.|[^\\])+?\$\$|\$(?:\\.|[^\\])+?\$)", re.S)
 BLOCK_BREAK = re.compile(r"\n[ \t]*\n")
 IMAGE = vp.IMAGE          # one definition each, shared with the prose check, which leaves
 PIPE_LINE = vp.PIPE_LINE  # out of its comparison every table and image these find
@@ -379,13 +383,13 @@ def html_view(text):
     exact page marker, and, block by block (a blank line ends a block), every code span and
     every `$...$` formula."""
     def blank(m):
-        return " " * len(m.group(0))
-    out = vp.MARKER.sub(blank, text)
+        return " " * len(m.group(1)) if m.group(1) else m.group(0)
+    out = vp.MARKER.sub(lambda m: " " * len(m.group(0)), text)
     parts, last = [], 0
     for m in list(BLOCK_BREAK.finditer(out)) + [None]:  # guard: per-block
         stop = m.start() if m else len(out)
         block = out[last:stop]
-        parts.append(ve.FORMULA.sub(blank, CODE_SPAN.sub(blank, block)))
+        parts.append(MATHS.sub(blank, CODE_SPAN.sub(blank, block)))
         if m:
             parts.append(m.group(0))
             last = m.end()
@@ -1283,6 +1287,15 @@ def self_check():
         def rm(rel):
             return lambda t: (t.root / rel).unlink()
         ch = "thesis/01-one.md"
+
+        def swap(t):
+            """Pages 1 and 2 of the written chapter change places."""
+            text = (t.root / ch).read_text(encoding="utf-8")
+            one, two = text.index("<!-- page 1 -->"), text.index("<!-- page 2 -->")
+            write(t.root / ch, text[:one] + text[two:].rstrip() + "\n\n" + text[one:two])
+        fails = case(swap, "p. 1 line")["fails"]  # one finding for the pair (SE-36)
+        must(len(fails) == 1 and "marker out of order, after p. 2" in fails[0],
+             f"two swapped pages gave {fails}")
         # Coverage: ROADMAP.md against the page map.
         case(edit_file("ROADMAP.md", "| 1–4 |", "| 1–5 |"), "[coverage] 01-one.md + 02-two.md")
         case(edit_file("ROADMAP.md", "| 5–end |", "| 4–end |"), "[coverage] 03-app-a.md")
@@ -1432,13 +1445,27 @@ def self_check():
             (", a <p:q> pair.", False, ""), (", `<b>` in code.", False, ""),
             (", ``a `<b>` b`` in code.", False, ""), (", a `<b>\nx` span.", False, ""),
             (", $a<b/2$ in maths.", False, ""),
-            (" a ` <div> `` mix.", True, "<div>")]  # ticks of unequal runs never pair
+            (" a ` <div> `` mix.", True, "<div>"),  # ticks of unequal runs never pair
+            # An escaped tick or dollar opens nothing, and a tick after it still can (SE-34).
+            (" a \\` <div> ` tick.", True, "<div>"), (" costs \\$5 <div> and $6.", True, "<div>"),
+            (" a \\`` b ` <div> ` c.", True, "<div>"),
+            (", \\\\`<b>` in code.", False, ""), (", `a\\` b, `<b>` in code.", False, ""),
+            (", $$a<b/2$$ in maths.", False, ""), (", ``a `<b>` b.", False, ""),
+            # At a line start a closing tag is HTML with no `>` (SE-34).
+            ("\n\n</div foo>\n", True, "</div foo>"), ("\n\n</div\n", True, "</div\\n")]
         for snippet, bad, at in html_cases:
             go = edit_file(ch, "here.", "here" + snippet)
             if bad:
                 case(go, f"[content] raw HTML '{at}")
             else:
                 case(go, None, absent="raw HTML")
+        # An escaped dollar does not close a formula: what follows it is still in the formula,
+        # and what follows the formula is not (SE-34).
+        for snippet, left in (("$a\\$ <b>$ x", "x"), ("$$a\\$$ <b>$$ x", "x"),
+                              ("$a\\$ b$ <b> $6", "<b> $6")):
+            must(html_view(snippet).lstrip() == left, f"html_view({snippet!r}) is wrong")
+            must(len(html_view(snippet)) == len(snippet), "html_view() moved an offset")
+        must(HTML_RAW.search("x </div"), "a closing tag at the end of the text is not HTML")
         case(edit_file(ch, "here.", "here ![F](../figures/none.png)."), "[content] image")
         # An image whose alt text holds brackets is still an image link (SE-30).
         case(edit_file(ch, "here.", "here ![Ref. [41]](../figures/none.png)."), "[content] image")
