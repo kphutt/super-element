@@ -112,6 +112,14 @@ removes its entry from `LEGACY` in `tools/validate.py`. A chapter file needs its
 `docs/design/thesis-digitization/validation.md`, Proof for phase 4). `python tools/validate.py
 fixtures` shows the check failing on broken copies and passing on the verified ones.
 
+The same command also runs on GitHub, in `.github/workflows/full-check.yml`, started by hand. Use
+it when you would rather not run the check on your machine; the run's page is then the proof to
+quote. `ref` takes a branch or a full commit hash:
+
+```sh
+gh workflow run full-check.yml -f ref=<branch or commit>
+```
+
 Install them **once per clone**:
 
 ```sh
