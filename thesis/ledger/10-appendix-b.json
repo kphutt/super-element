@@ -1,0 +1,115 @@
+{
+ "settled": [
+  {
+   "page": "243",
+   "master": "",
+   "reading": "ff",
+   "before": "",
+   "after": "APPENDIX",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop b8e1272e9cadf5fe read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "",
+   "reading": "€",
+   "before": "",
+   "after": "B1.1SYMB",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f7974f355321ccf3 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "",
+   "reading": "4",
+   "before": "matrices",
+   "after": "K()Stiff",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop ed9f7ef48dc6f028 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "",
+   "reading": "母",
+   "before": "ssmatrix",
+   "after": "G()Subve",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 521f6ae2f38be6d8 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "Lastdiagonalelement",
+   "reading": "Last.diagonalelement",
+   "before": "atrixknn",
+   "after": "instiffn",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop be5349bfb4c761fb read 'Last diagonal element'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "xmnn",
+   "reading": "-xmnn",
+   "before": "ssmatrix",
+   "after": "Lastdiag",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 05291837a4a151b5 read '$xm_{nn}$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "S()",
+   "reading": "s()",
+   "before": "ssmatrix",
+   "after": "Stress-d",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop fd5a88056d1ffb84 read 'S( )'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "the",
+   "reading": "the.",
+   "before": "umbersin",
+   "after": "numberin",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 8e59f758773358ef read 'the'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "244",
+   "master": "sequence.",
+   "reading": "sequence:d",
+   "before": "umbering",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 6bcc095e713d936c read 'sequence. / '",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "idx 270",
+   "master": "APPENDIXB",
+   "reading": "APPENDIX",
+   "before": "",
+   "after": "",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 8047e187f2ce51e4: the divider prints \"APPENDIX B\"; an ink blot covers the top right of the B, the reading stops before it and the crop is cut to what the reading holds, so the blind judge read \"APPENDIX\" too",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  }
+ ],
+ "kept": []
+}
