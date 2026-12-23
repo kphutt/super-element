@@ -1313,12 +1313,19 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 - **The listing: a speck can hide one character.** One inked cell alone, past the end of a line,
   is taken for a speck and not reported. A single character missed there by both readers would
   pass. The form and sequence rules do not see it either.
+- **The listing: a worn mark inside a line can be dropped unseen.** A blank may stand on up to 39
+  core ink, so a faint comma or full stop that both readers miss is not reported.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the second reading tells them apart, and where the readers differed, the sense of
   the FORTRAN decided.
 - **The listing: a character of a kind typed fewer than three times is not checked by shape**,
   since there is no average to hold it against. In the whole listing that is `"` and `:`, two of
   each. A character both readings mistake for such a rare kind passes if its cell has ink.
+- **The listing: `place` is a help, not a check, and it often stops.** Given every word of the 36
+  half pages, it puts them all back on 5 of them. On 9 it counts ink at the page's bottom edge as
+  a card and stops; on 21 a speck or a worn letter leaves a word with no run of ink its length,
+  and it stops on that word. On one, 281L, it puts a card number on a speck. The columns are then
+  set by hand, and the five rules check them either way.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
   person has no page for its 598 agent-settled entries.
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
