@@ -1316,9 +1316,10 @@ def row_order(line, h):
     Each segment goes to the row start nearest to it in height, the upper one on a tie.
     Elsewhere, a segment goes after one it sits a full half height below, where the two
     overlap across.
-    Two limits, since both look like two rows: beside a stack that opens the line (`N/D = x`),
-    or a taller subscript read under a joined first piece, text lands after the upper piece.
-    In place; h is the median height.
+    Known limits. Beside a stack that opens the line (`N/D = x`), or a script taller than
+    0.6 of h read over or under a joined first piece, text lands out of place, since both look
+    like two rows. And a superscript in a lower row can be nearer to the upper row, and lands
+    at its end. In place; h is the median height.
     """
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
