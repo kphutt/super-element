@@ -24,6 +24,21 @@ How much that helps depends on the wall (Chapter IV, pages 84 to 88, and Table 4
 The thesis then uses the method to study how a 12-storey precast panel shear wall responds to
 earthquakes.
 
+## One result, redrawn
+
+These are the four slowest ways a thin plate, clamped along its lower edge, bends back and forth
+when it vibrates. The left picture is Figure 4.3 as printed in 1978. The right one is new, and is
+drawn only from the numbers in the converted Table 4.2.
+
+| Figure 4.3 in the scan (p. 106) | Redrawn from Table 4.2 (p. 95) |
+|---|---|
+| ![Figure 4.3 as printed: four mode shapes of a clamped plate](figures/fig-4-3.png) | ![The same four mode shapes, drawn from the numbers in Table 4.2](examples/fig-4-3-redrawn.svg) |
+
+The line is a published solution the thesis compares itself with. The circles and triangles are
+one panel element, with its mass represented in two ways. Both stay close to the line in modes 1
+and 2; in modes 3 and 4 the triangles (lumped mass) drift further off. The new drawing joins the
+points with straight lines, and `python tools/redraw.py` makes it again.
+
 ## Abstract (his words)
 
 > The modularity employed by the building industry, apparent in the increased use of
@@ -95,6 +110,7 @@ The tools in `tools/`:
 - `montage_pagenums.py` — tiles page corners into contact sheets for reading those page numbers
 - `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
+- `redraw.py` — draws Figure 4.3 again from the numbers in the converted Table 4.2
 - `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
 ## Repository layout
