@@ -26,6 +26,8 @@ must be equal. Unlike the prose glyph rule, $K_{22}$ and $K^{22}$ differ here.
 
 Checks that read nothing, on the master alone:
   brace     every formula's braces balance, and no `$` is left unpaired
+  row       no matrix row starts with a bare `[`, which LaTeX can take as the row break's
+            optional length and not print; it is braced, `\\\\ {[K_{21}]}`
   tag       a new \\tag number is the next one: (2.16) after (2.15), (2.30a) after (2.29),
             (2.30b) after (2.30a); an appendix numbers its own by its letter, (A.1). A gap
             counts only where the file holds every page between the two equations. A tag in
@@ -110,6 +112,11 @@ def _glyph(text):
     return unicodedata.normalize("NFD", text)
 
 
+# The optional length of a row break, `\\[4pt]`.
+ROW_LENGTH = re.compile(r"\s*\[\s*[+-]?(?:\d+\.?\d*|\.\d+)\s*"
+                        r"(?:pt|em|ex|mu|mm|cm|in|pc|bp)\s*\]")
+
+
 class _Parser:
     def __init__(self, tex):
         self.t, self.i, self.tags = tex, 0, []
@@ -192,9 +199,9 @@ class _Parser:
         self.i += len(m.group(0))
         name = m.group(1)
         if name == "\\":
-            self._space()
-            if self.t[self.i:self.i + 1] == "[":
-                self.i = self.t.index("]", self.i) + 1
+            # Only a length, `\\[4pt]`, is layout: a reading's `\\ [K_{21}]` is a printed entry.
+            m = ROW_LENGTH.match(self.t, self.i)  # guard: row-entry
+            self.i = m.end() if m else self.i
             return []
         if name in ("tag", "tag*"):
             self.tags.append("(" + render(eq_tokens(self.group_text())[0]) + ")")
@@ -257,6 +264,12 @@ def render(tokens):
             text = f"{c}{{{text}}}"
         out.append(text)
     return "".join(out)
+
+
+def row_opens_on_bracket(tex):
+    r"""True if a row break is followed by a bare `[`. LaTeX can read `\\ [K_{21}]` as the
+    break's optional length and print nothing for it, so a master braces it: `\\ {[K_{21}]}`."""
+    return re.search(r"(?<!\\)(?:\\\\)+\s*\[", tex) is not None
 
 
 def braces_balance(tex):
@@ -512,6 +525,11 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
             if not braces_balance(tex):  # guard: brace
                 fails.append(Fail(page=label, type="brace", where=name,
                                   detail=f"unbalanced braces in {name}"))
+            if row_opens_on_bracket(tex):  # guard: row
+                fails.append(Fail(page=label, type="row", where=name,
+                                  detail=f"a matrix row in {name} starts with a bare `[`, which "
+                                         "LaTeX can take as a length and not print; brace it, "
+                                         "`\\\\ {[...]}`"))
             if kind == "display" and tags:
                 page_tags.append(tags[0])
                 t = parse_tag(tags[0])
@@ -1064,6 +1082,15 @@ def self_check():
     must(t("[K]^{-1}") != t("[K]^{1}") and t("[T]^T") != t("[T]"), "a lost minus or transpose")
     must(eq_tokens("a \\tag{2.16}")[1] == ["(2.16)"], "the tag is not read")
     must(render(t("[K_{22}]^{-1}")) == "[K_{22}]^{-1}", "render is wrong")
+    # row-entry: a bracket after a row break is an entry unless it holds a length.
+    must(t("a \\\\ [K_{21}]") == t("a [K_{21}]") == t("a \\\\ {[K_{21}]}"),
+         "case 'row-entry': a row's bracketed first entry is dropped")
+    for length in ("[4pt]", " [ -1.5 em ]", "[.5ex]"):
+        must(t(f"a \\\\{length} b") == t("a b"),
+             f"case 'row-entry': the length {length} is read as an entry")
+    must(row_opens_on_bracket("a \\\\\n [b]") and row_opens_on_bracket("a \\\\[b]")
+         and not row_opens_on_bracket("a \\\\ {[b]}") and not row_opens_on_bracket("a \\[b")
+         and not row_opens_on_bracket("a \\\\\\[b"), "row_opens_on_bracket is wrong")
     must(not braces_balance("{a}}") and braces_balance("\\{a\\}{b}"), "brace counter is wrong")
 
     # A synthetic page: two prose lines, an inline formula, two display equations.
@@ -1126,6 +1153,8 @@ def self_check():
         ("compare-tag", "display", sub("\\tag{2.2}", "\\tag{2.3}"), ocr, None),
         ("brace", "brace", sub("[K_{12}][K_{21}] \\tag{2.1}$$\n\n$$[K_{22}]",
                                "[K_{12}][K_{21] \\tag{2.1}$$\n\n$$[K_{22}]"), ocr, None),
+        ("row", "row", sub("[K_{12}][K_{21}] \\tag{2.1}$$\n\n$$[K_{22}]",
+                           "[K_{12}] \\\\ [K_{21}] \\tag{2.1}$$\n\n$$[K_{22}]"), ocr, None),
         ("dollar", "brace", sub("and then", "and $then"), ocr, None),
         ("restated", "restated", sub("Restated:\n\n$$[\\bar{K}] = [K_{12}][K_{21}]",
                                      "Restated:\n\n$$[\\bar{K}] = [K_{21}][K_{21}]"), ocr, None),
