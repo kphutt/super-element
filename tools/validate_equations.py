@@ -627,6 +627,10 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
             if pin in pins:  # guard: settled
                 used.add(pin)
                 item["settled"] = pins[pin]
+                why = vp.unread(pins[pin], cid, judge)
+                if why:
+                    fails.append(Fail(page=label, type="ledger", where=name,
+                                      detail=f"{name}: {why}"))
                 continue
             item["open"] = True
             wins = diff_windows(toks, rtoks)
@@ -1454,11 +1458,17 @@ def self_check():
              "master": render(it["tokens"]) + "(2.2)", "reading": render(it["rtokens"]) + "(2.2)",
              "scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
     led = {"settled": [entry], "kept": []}
-    must(not check_text(broken, ["1", "2"], ocr, second, {"readings": {}}, led,
+    read = {"readings": {it["crop"]: {"latex": "x"}}}
+    must(not check_text(broken, ["1", "2"], ocr, second, read, led,
                         sections)["fails"], "case 'settled' did not settle its entry")
     must(check_text(sub("[L][\\tilde{L}]", "[L][L]", broken), ["1", "2"], ocr, second,
-                    {"readings": {}}, led, sections)["fails"],
+                    read, led, sections)["fails"],
          "case 'settled': an edit to the equation stayed settled")
+    # judge-first: an agent's entry whose crop the judge never read fails (SE-65).
+    got = check_text(broken, ["1", "2"], ocr, second, {"readings": {}}, led, sections)["fails"]
+    want = {"page": "1", "type": "ledger", "where": "(2.2)",
+            "detail": f"(2.2): {vp.unread(entry, it['crop'], {'readings': {}})}"}
+    must([dict(f) for f in got] == [want], f"case 'judge-first' gave {got}")
     # judge-master: the judge settles only on an exact match with the master.
     for latex, want in (("[K_{22}] = [L][\\tilde{L}]^T \\tag{2.2}", "master"),
                         ("[K_{22}] = [\\tilde{L}][\\tilde{L}]^T \\tag{2.2}", "reading"),

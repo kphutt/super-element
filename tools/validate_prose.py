@@ -901,11 +901,20 @@ def pin(page, w):
 _PAGE_CACHE = {}
 
 
-def check_text(text, expected, readings, ledger, regions=None):
+def unread(entry, crop, judge):
+    """Why an entry an agent settled cannot stand, or None: the blind judge has to have read its
+    crop first. crop None: no crop can be cut for it, so there is nothing to read."""
+    if entry["by"] == "agent" and crop and crop not in judge["readings"]:  # guard: judge-first
+        return f"settled by an agent, but the judge has not read its crop {crop}"
+    return None
+
+
+def check_text(text, expected, readings, ledger, regions=None, judge=None):
     """Check one master text. Returns a result dict: fails, open windows, settled, notes.
 
     regions: crop_regions(), where each table and figure sits on its page; None reads them
-    from tools/measure.py when a page has a table or an image link."""
+    from tools/measure.py when a page has a table or an image link.
+    judge: load_judge(); None leaves unread() out, for a caller that only wants the windows."""
     fails, notes = [], []
     pages, f = parse_pages(text)
     fails += f
@@ -958,6 +967,10 @@ def check_text(text, expected, readings, ledger, regions=None):
                 used.add(p)
                 w["settled"] = pins[p]
                 shift += len(w["reading"]) - len(w["master"])
+                why = unread(pins[p], crop_id(w), judge) if judge is not None else None
+                if why:
+                    fails.append(Fail(page=label, type="ledger", line=w["line"],
+                                      detail=f"master {w['master_src']!r}: {why}"))
             windows.append(w)
         # The counts, with each settled window read as the master has it: the ledger says the
         # scan supports the master there, so a settled speck does not count as printed text.
@@ -1625,7 +1638,7 @@ def cmd_fixtures(args):
         for f in bad:
             print(format_fail("reference pages", f))
         return 1
-    clean = check_text(text, REFERENCE_PAGES, readings, ledger)
+    clean = check_text(text, REFERENCE_PAGES, readings, ledger, judge=judge)
     print("## The verified fixture: the five reference pages")
     if report("reference pages", clean) or clean["notes"]:
         status = 1
@@ -1655,7 +1668,7 @@ def cmd_fixtures(args):
     print("|---|---|---|---|---|---|---|")
     clean_pages, _ = parse_pages(text)
     for plant, planted, (a, b) in apply_plants(text):
-        res = check_text(planted, REFERENCE_PAGES, readings, ledger)
+        res = check_text(planted, REFERENCE_PAGES, readings, ledger, judge=judge)
         hits = [f for f in res["fails"] if "window" in f and _touches(planted, f["window"]["src"], a, b)]
         kept = [f for f in res["fails"] if f["type"] == "kept" and f["page"] == plant["page"]]
         flagged = bool(hits or kept)
@@ -2251,6 +2264,24 @@ def self_check():
     moved = sub("a versatlle procedure", "an versatlle procedure", broken)
     if not check_text(moved, ["1", "2"], readings, led)["fails"]:
         sys.exit("self-check: case 'settled' (an edit in the pinned context) stayed settled")
+    # judge-first: an agent's entry whose crop the judge never read fails (SE-65); one with no
+    # crop, or settled by the judge or a person, does not.
+    agent, none_read = {**entry, "by": "agent"}, {"readings": {}}
+    crop = crop_id(w)
+    why = f"settled by an agent, but the judge has not read its crop {crop}"
+    for e, c, judge, want in ((agent, crop, none_read, why), (entry, crop, none_read, None),
+                              ({**entry, "by": "person"}, crop, none_read, None),
+                              (agent, None, none_read, None),
+                              (agent, crop, {"readings": {crop: {"lines": ["x"]}}}, None)):
+        if unread(e, c, judge) != want:
+            sys.exit(f"self-check: case 'judge-first' gave {unread(e, c, judge)!r}, not {want!r}")
+    for judge, want in ((none_read, [{"page": "1", "type": "ledger", "line": w["line"],
+                                      "detail": f"master 'versatlle': {why}"}]),
+                        ({"readings": {crop: {"lines": ["x"]}}}, [])):
+        got = check_text(broken, ["1", "2"], readings, {"settled": [agent], "kept": []},
+                         judge=judge)["fails"]
+        if [dict(f) for f in got] != want:
+            sys.exit(f"self-check: case 'judge-first' gave {got}, not {want}")
     # judge-master: the judge settles only on an exact match with the master.
     w2 = {**w, "reading_obj": readings["1"]}
     cid = crop_id(w2)
@@ -2583,9 +2614,10 @@ def main(argv):
         print("self-test passed")
         return 0
     if args.cmd == "check":
-        label, text, expected, rdir, lpath, _ = resolve(args)
+        label, text, expected, rdir, lpath, jpath = resolve(args)
         ledger, bad = load_ledger(lpath)
-        result = check_text(text, expected, load_readings(rdir, expected), ledger)
+        result = check_text(text, expected, load_readings(rdir, expected), ledger,
+                            judge=load_judge(jpath))
         result["fails"][:0] = bad
         return report(label, result, args.verbose)
     return {"read": cmd_read, "crops": cmd_crops, "settle": cmd_settle,

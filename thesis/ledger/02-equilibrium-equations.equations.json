@@ -75,7 +75,7 @@
    "reading": "{x_{i}}",
    "scan": "master",
    "by": "agent",
-   "evidence": "the reading has subscript i where the master has 1; a zoomed crop of `{x1} and {x2}` shows a typewriter 1 with a flag at the top and no dot above; the blot at its foot is a speck",
+   "evidence": "the reading has subscript i where the master has 1, and so does the blind judge; a zoomed crop of `{x1} and {x2}` shows a typewriter 1 with a flag at the top and no dot above; the blot at its foot is a speck",
    "reason": "the subscript is a 1, as the next formula {x2} also implies"
   },
   {
@@ -86,7 +86,7 @@
    "reading": "([[K_{11}][K_{12}][K_{21}][K_{22}]]-ω^{2}[[M][0][0][0]]){{x_{1}}{x_{2}}}={0}(2.19)",
    "scan": "master",
    "by": "agent",
-   "evidence": "the reading has `[M]` where the master has `\\lceil M \\rfloor` in the upper left of the mass matrix; a zoomed crop shows a tick only at the top left and the bottom right of M, the diagonal mass matrix symbol the Notation page (printed p. 235) lists",
+   "evidence": "the reading has `[M]`, and so does the blind judge, where the master has `\\lceil M \\rfloor` in the upper left of the mass matrix; a zoomed crop shows a tick only at the top left and the bottom right of M, the diagonal mass matrix symbol the Notation page (printed p. 235) lists",
    "reason": "the half-bracket glyph marks the diagonal mass matrix"
   },
   {
@@ -97,7 +97,7 @@
    "reading": "([K̄]-ω^{2}[M]){x_{1}}={0}(2.20)",
    "scan": "master",
    "by": "agent",
-   "evidence": "the reading has `[M]` where the master has `\\lceil M \\rfloor`; a zoomed crop shows ticks only at the top left and bottom right of M, the diagonal mass matrix symbol of the Notation page (printed p. 235)",
+   "evidence": "the reading has `[M]`, and so does the blind judge, where the master has `\\lceil M \\rfloor`; a zoomed crop shows ticks only at the top left and bottom right of M, the diagonal mass matrix symbol of the Notation page (printed p. 235)",
    "reason": "the half-bracket glyph marks the diagonal mass matrix"
   },
   {
