@@ -51,10 +51,10 @@ ACROSS, DOWN = (17.5, 20), (28, 33)    # the printed spacing of columns and of r
 # The upright pages: each one's crop in tools/measure.py CROPS, and the boxes (x0, y0, x1, y1) in
 # that crop's pixels that hold a drawing or handwriting between the lines, left out.
 UPRIGHT = {
-    "258": ("appendix-c-input-1-2", ((1565, 1215, 1920, 2270), (1130, 1612, 1920, 2270))),
-    "259": ("appendix-c-input-3", ((1000, 1481, 1970, 2510),)),
-    "261": ("appendix-c-files-1", ((280, 112, 540, 560), (853, 856, 1420, 1035))),
-    "262": ("appendix-c-files-2", ((307, 600, 622, 865),)),
+    "258": ("appendix-c-input-1-2", ((1565, 1215, 1920, 2270), (1130, 1612, 1920, 2270))),  # base
+    "259": ("appendix-c-input-3", ((1000, 1481, 1970, 2510),)),  # base
+    "261": ("appendix-c-files-1", ((280, 112, 540, 560), (853, 856, 1420, 1035))),  # base
+    "262": ("appendix-c-files-2", ((307, 600, 622, 865),)),  # base
 }
 # They are reproduced at sizes of their own, so the limits are wider.
 UPRIGHT_GLYPH = (4, 26), (12, 34)
@@ -208,7 +208,7 @@ def without_lines(grey):
     grey = grey.copy()
     for row in grey:
         edges = np.flatnonzero(np.diff(np.concatenate([[False], row < 128, [False]])))
-        for start, end in zip(edges[::2], edges[1::2]):
+        for start, end in zip(edges[::2], edges[1::2]):  # base
             if end - start >= PEN_LINE:  # guard: pen-line
                 row[start:end] = 255
     return grey
@@ -219,7 +219,7 @@ def upright_sheet(name, lines=False):
     drawn through the text are taken out for the rules; lines=True keeps them, for a reader."""
     crop, boxes = UPRIGHT[name]
     index, x, y, w, h = _load("measure").CROPS[crop]
-    grey = scanned(index)[y:y + h, x:x + w].copy()
+    grey = scanned(index)[y:y + h, x:x + w].copy()  # base
     for x0, y0, x1, y1 in boxes:
         grey[y0:y1, x0:x1] = 255
     plain = without_lines(grey)
@@ -279,10 +279,10 @@ def ink_items(lines, ink, top, upright=False):
             if not ch and dark[c] and (c <= len(line) or dark[c - 1] or dark[c + 1]):  # guard: extra-ink
                 yield card_of(line, r), c + 1, "ink", " ", "ink"
     for r in range(len(ink)):
-        if top <= r < top + len(lines):
+        if top <= r < top + len(lines):  # base
             continue
         if upright:  # guard: outside-upright
-            for c in np.flatnonzero(ink[r] >= CHARACTER):
+            for c in np.flatnonzero(ink[r] >= CHARACTER):  # base
                 yield f"row {r - top + 1}", int(c) + 1, "ink", " ", "ink"
         elif (ink[r, :NAME_COLS] >= BLANK).all():  # guard: outside
             yield f"row {r - top + 1}", 1, "ink", "", "a printed line above or below the text"
