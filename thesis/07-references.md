@@ -146,8 +146,6 @@ REFERENCES
 
 [64] Frank, A. R., Becker, J. M., Biggs, J. M., "Dynamic Modeling of Large Precast Panel Buildings Using Finite Elements with Substructuring". **Seismic Resistance of Precast Concrete Panel Buildings**, **Report No. 2**. Publication No. R76-36, Department of Civil Engineering, MIT, Cambridge, Massachusetts, Aug. 1976.
 
-<!-- Printed page 232, which holds references [65] to [73], is missing from the scan. -->
-
 <!-- page 233 -->
 
 [74] Stanley, P., **Computing Developments in Experimental and Numerical Stress Analysis**, Applied Science Publishers, London, 1976.
