@@ -7734,17 +7734,6 @@
    "reason": "the judge read the crop exactly as the master has it"
   },
   {
-   "page": "208",
-   "master": "",
-   "reading": "C",
-   "before": "NWALL2ON",
-   "after": "NORMALIZ",
-   "scan": "master",
-   "by": "blind judge",
-   "evidence": "crop c955f55c119e1721 read ''",
-   "reason": "the judge read the crop exactly as the master has it"
-  },
-  {
    "page": "209",
    "master": "",
    "reading": "a",
@@ -8768,17 +8757,6 @@
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
-   "page": "208",
-   "master": "x105kN/m))",
-   "reading": "x",
-   "before": "/ft(14.6",
-   "after": "",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 20af2d571b721204: the caption's second line ends 'x'; '10^5 kN/m))' follows on the third line, as the master has it",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
    "page": "217",
    "master": "muv",
    "reading": "μ",
@@ -8853,17 +8831,6 @@
    "scan": "master",
    "by": "agent",
    "evidence": "crop a3b91b0d5240e41a: a dust speck stands low before CONNECTOR in the caption, off the line of the typed full stops, and the word is printed whole",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "208",
-   "master": "(kv",
-   "reading": "10kN/m))",
-   "before": "ORFORCES",
-   "after": "=105kips",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 2539261faccb6fb2: the caption's last line, '10' with a raised 5 and 'kN/m))'; the master has it at the caption's end, and the '(k_v' stands on the line above",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
@@ -9272,6 +9239,28 @@
    "by": "agent",
    "evidence": "crop e8417a1ece01db54: the caption's second line ends with k and a v half a line below it, and the next line starts '(1 kip/ft'; the reading drops the v and takes a mark for a slash; the blind judge read 'k / (1'",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "208",
+   "master": "(kv=",
+   "reading": "(k=",
+   "before": "ORFORCES",
+   "after": "105kips/",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 402eba040aeb4cab read '($k_{v}$ ='",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "208",
+   "master": "105kN/m))",
+   "reading": "C10kN/m))",
+   "before": "ft(14.6x",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 281560a52d707061 read '$10^{5}$ kN/m))'",
+   "reason": "the judge read the crop exactly as the master has it"
   }
  ],
  "kept": [

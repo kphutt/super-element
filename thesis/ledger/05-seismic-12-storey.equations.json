@@ -973,11 +973,22 @@
       "kind": "inline",
       "tag": "$k_v$",
       "master": "k_{v}",
-      "reading": "kN/m))",
+      "reading": "(k",
       "scan": "master",
       "by": "agent",
-      "evidence": "crop 192e3586503d61c4 was cut on `kN/m))`, the end of the caption, not on the formula; the formula is on the caption line above, and on the 300 DPI page it reads k with subscript v, as the master has it",
-      "reason": "the crop missed the formula"
+      "evidence": "crop 0819f02b141704ff stops before or through the subscript, so the second reading has `(k`; the blind judge read the subscript in the wider prose crop 402eba040aeb4cab, and on the 300 DPI page the formula reads `k_{v}`",
+      "reason": "the crop cut the subscript"
+    },
+    {
+      "page": "208",
+      "kind": "inline",
+      "tag": "$10^5$",
+      "master": "10^{5}",
+      "reading": "10",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop db253aafdd37a757 stops before or through the superscript, so the second reading has `10`; the blind judge read the superscript in the wider prose crop 281560a52d707061, and on the 300 DPI page the formula reads `10^{5}`",
+      "reason": "the crop cut the superscript"
     },
     {
       "page": "209",

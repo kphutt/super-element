@@ -132,6 +132,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "01fbcbcea1de7c2b": {
+   "lines": [
+    "study"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "02031c2f758edcdb": {
    "lines": [
     "little"
@@ -149,6 +156,13 @@
   "028b8066fb11a7f6": {
    "lines": [
     "$\\rho$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "02b0e55e4220008a": {
+   "lines": [
+    "should"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -240,6 +254,20 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "0425fa3151fe7d03": {
+   "lines": [
+    "McGraw-Hill,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "04389d94cc6e9d65": {
+   "lines": [
+    "Panel"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "044181433a696ef7": {
    "lines": [
     ""
@@ -292,6 +320,14 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "05cc7b62567eb98d": {
+   "lines": [
+    "proper-",
+    "ties. However,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "05d2a9384df3e05b": {
    "lines": [
     "",
@@ -311,6 +347,13 @@
   "05f6e1f7e643b2b8": {
    "lines": [
     "10-11."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "061d9adfcc2c1eec": {
+   "lines": [
+    "Vol.40,"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -744,6 +787,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "0d52e6000f0867b3": {
+   "lines": [
+    "April"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "0d546fbca318c9eb": {
    "lines": [
     "v"
@@ -991,6 +1041,14 @@
   "11f098fcaa88498b": {
    "lines": [
     "S"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "120214181ebf6e31": {
+   "lines": [
+    "distribut-",
+    "ed"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1398,6 +1456,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "1a521e9f3e17c664": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "1a86d0214e8fd791": {
    "lines": [
     "0.69",
@@ -1444,6 +1509,13 @@
   "1b04c83731eb73f8": {
    "lines": [
     "e in"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1b1ab14340da289f": {
+   "lines": [
+    "5.5."
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1507,6 +1579,13 @@
     "$\\{\\sigma\\}$ is"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1c574b206060b229": {
+   "lines": [
+    "l'exécution"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "1c58b794b157c7d2": {
@@ -1748,6 +1827,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "1ff392b0404fb540": {
+   "lines": [
+    "Vol.3,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "1ff972f532771ea1": {
    "lines": [
     ""
@@ -1783,6 +1869,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "208d54a6a5472a8a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "20abda52501f0b62": {
    "lines": [
     "small."
@@ -1793,6 +1886,13 @@
   "20af2d571b721204": {
    "lines": [
     "x"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "20bdac8b49617628": {
+   "lines": [
+    "No.ST1,"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1984,6 +2084,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "24ae79c8b1b269cb": {
+   "lines": [
+    "12-storey"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "24ff8f34d8097252": {
    "lines": [
     "85"
@@ -2063,6 +2170,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "2682a9a530e69433": {
+   "lines": [
+    "Ph.D.Thesis."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "268e90c3d266f1dd": {
    "lines": [
     ""
@@ -2119,6 +2233,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "281560a52d707061": {
+   "lines": [
+    "$10^{5}$ kN/m))"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "282ceb21b8ce2399": {
    "lines": [
     "matrices"
@@ -2139,6 +2260,13 @@
     "level"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2874f0292119539d": {
+   "lines": [
+    "Suspended-Floor"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "28994a0871572657": {
@@ -2200,6 +2328,13 @@
   "294b3f71d76bbe3b": {
    "lines": [
     "necessary to"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "29792ae720501dfb": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -2436,6 +2571,13 @@
    "lines": [
     "$k_a$.",
     "Axial"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2e1f704aee6a8863": {
+   "lines": [
+    "Engineering,\""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -2718,6 +2860,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "33a19760fb20756f": {
+   "lines": [
+    "Civil"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "33b154c578ef7a7e": {
    "lines": [
     "(14.6"
@@ -2793,6 +2942,20 @@
    "lines": [
     "shear,",
     ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "349fb0ee8644f1b3": {
+   "lines": [
+    "No.EM1,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "34b4b7c8a987e782": {
+   "lines": [
+    "73-11,"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -2913,6 +3076,20 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "3795226a89b7425b": {
+   "lines": [
+    "and"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "379b9a5eb95db7a2": {
+   "lines": [
+    "ST12,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "37b9ecc8cc876208": {
    "lines": [
     "(Fig.4.10)"
@@ -2941,9 +3118,23 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "37fc3fafaf970465": {
+   "lines": [
+    "n?cessity"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "381d702b4a83722e": {
    "lines": [
     ".9(a)."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "384e39877b1b15cd": {
+   "lines": [
+    "M., \"Bolted"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -2996,6 +3187,13 @@
     "$[\\bar{K}]$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "38c005a2cfce4cfc": {
+   "lines": [
+    "ASCE, Vol.86,"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "38c113280f816660": {
@@ -3077,6 +3275,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "39ac35984d8419fc": {
+   "lines": [
+    "the"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "39fd178b4683e9c6": {
    "lines": [
     "($k_v$ ="
@@ -3119,6 +3324,13 @@
     "$\\{X\\}^T\\{m\\}$."
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3abb4e415946fbd1": {
+   "lines": [
+    "Vol.4,"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "3ac432459690744a": {
@@ -3456,6 +3668,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "402eba040aeb4cab": {
+   "lines": [
+    "($k_{v}$ ="
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4079ff184950b156": {
    "lines": [
     ""
@@ -3490,6 +3709,13 @@
     "creation"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "40fecd72575d1e01": {
+   "lines": [
+    "5-storey"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "41395cdee22aadf3": {
@@ -3684,6 +3910,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "450eaa1bfc006ece": {
+   "lines": [
+    "A.P.,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "452bd687a8b7b1be": {
    "lines": [
     "In"
@@ -3760,6 +3993,13 @@
     "for"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "481bb6cf31e2492b": {
+   "lines": [
+    "of"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "4838d0421772fad5": {
@@ -3932,6 +4172,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4beb92851ba0b4a2": {
+   "lines": [
+    "Prentice-Hall,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4c0644dedcaceb48": {
    "lines": [
     "stress-displacement"
@@ -4094,6 +4341,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4ebe72a93901226a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4f1c623d711e84dd": {
    "lines": [
     "174"
@@ -4147,6 +4401,13 @@
   "4fa73224c4e5608a": {
    "lines": [
     "$10^4$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4fc6a081e8b8317b": {
+   "lines": [
+    "format.\""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -4228,6 +4489,13 @@
     "ratio"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "50a56b72de9dfae3": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "5140ad35a50eb1fc": {
@@ -4333,6 +4601,13 @@
   "52688db5f70e414e": {
    "lines": [
     "opening,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "52b1ca0794cce5ff": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -4516,6 +4791,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "55de461c189fcc94": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "55e0609200a41ab9": {
    "lines": [
     "$\\{\\phi\\}_i$,"
@@ -4561,6 +4843,13 @@
   "56cb60df7aa825de": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "56d244d1ab625a5a": {
+   "lines": [
+    "rectangular"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -4719,6 +5008,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5a3cbdf47f553ffd": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5a957ae2b8e8a31b": {
    "lines": [
     ""
@@ -4768,6 +5064,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5bfc1a300a33ddc0": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5c66a5cca0b7ee11": {
    "lines": [
     "the height of the"
@@ -4812,6 +5115,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5d4223eccda6f95a": {
+   "lines": [
+    "substructure"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5d7aa1a32c31bd84": {
    "lines": [
     "In-plane"
@@ -4824,6 +5134,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5d9c64825757aef2": {
+   "lines": [
+    "applications demonstrate"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "5dae639e9442b086": {
@@ -4989,6 +5306,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "602f2c403130e8dc": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "6042af073fa9af3b": {
    "lines": [
     "substruc-",
@@ -5091,11 +5415,25 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "61658a384071e447": {
+   "lines": [
+    "Holze,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "6182a613a0cc5159": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "618c882115aa4d38": {
+   "lines": [
+    "the scheme"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "61b1b80714e89bb4": {
@@ -5488,6 +5826,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "67882829e306e81f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "679e286a56b0b80c": {
    "lines": [
     "interior"
@@ -5562,6 +5907,13 @@
   "6a3d32a6e458b886": {
    "lines": [
     "k"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6a3eee244d7764e4": {
+   "lines": [
+    "storeys, as well"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -5801,6 +6153,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "6eb90be77e7388b5": {
+   "lines": [
+    "Structural"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "6ece5f8de6ae0d65": {
    "lines": [
     ""
@@ -5977,6 +6336,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "713f83e4638ec5b3": {
+   "lines": [
+    "Vol.9,No.7,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "71820c5664628069": {
    "lines": [
     "reaches"
@@ -5994,6 +6360,13 @@
   "71c1ace889bc3ac1": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "720976a0d95ef22e": {
+   "lines": [
+    "Vol.8,"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -6197,6 +6570,20 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "769c8238e9b8cb05": {
+   "lines": [
+    "Modeling"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "76a2a5381763a0b1": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "76a774cfa2fb0251": {
    "lines": [
     "two"
@@ -6362,6 +6749,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "79748284cbcb2668": {
+   "lines": [
+    "\"Design"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "797b1b39f25d0ef8": {
    "lines": [
     "times the"
@@ -6430,6 +6824,13 @@
   "7b03c163ee802b7e": {
    "lines": [
     "matrix $[M]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7b0b32e4a3484867": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -6726,6 +7127,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "80a5184d6442267e": {
+   "lines": [
+    "Substitution\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8108db7ce2724bb3": {
    "lines": [
     "in shear"
@@ -6795,6 +7203,14 @@
     "cantilever"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "825d266a2ffa077b": {
+   "lines": [
+    "UCB/EERC-77/09,",
+    "College"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "8268c8799ddd867f": {
@@ -6967,6 +7383,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "84f8d0914024c6de": {
+   "lines": [
+    "Yamamoto, Y.,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8523c4d84d660e1f": {
    "lines": [
     ""
@@ -7033,6 +7456,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "860bc9a512746232": {
+   "lines": [
+    "Company,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "861fcb2e0371098d": {
    "lines": [
     "$\\mu$"
@@ -7067,6 +7497,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "86f05d0ca97bdb50": {
+   "lines": [
+    "\"Analysis of"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "871826f3f6183a5d": {
@@ -7310,6 +7747,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "8c63c53cc2b0b872": {
+   "lines": [
+    "Structures,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8c701beb51271cd9": {
    "lines": [
     ""
@@ -7380,6 +7824,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "8dd280997d1373d6": {
+   "lines": [
+    "for Distributed"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8de157a4744aa6fd": {
    "lines": [
     "a"
@@ -7437,6 +7888,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "8f1117863d8903b7": {
+   "lines": [
+    "Popov"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8f278a59b91f833c": {
    "lines": [
     ""
@@ -7474,6 +7932,13 @@
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "8f78b5f986286e65": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8fb5836688b0db78": {
    "lines": [
     ""
    ],
@@ -7617,7 +8082,28 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "93cfceb56e66dfad": {
+   "lines": [
+    "efficient"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "93e6da28d4bfc11f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "93fad3de105eef50": {
+   "lines": [
+    "lincar"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9409deeaaa2e36c2": {
    "lines": [
     ""
    ],
@@ -7636,6 +8122,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "94e18f10927bbc6c": {
+   "lines": [
+    "Walls,\""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "94e53d03a39c7c5b": {
@@ -7694,6 +8187,14 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "959037b36ea5d477": {
+   "lines": [
+    "storeys",
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "959c60639db0ae16": {
    "lines": [
     "($k_v$"
@@ -7701,9 +8202,23 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "95bd05566ec5aafc": {
+   "lines": [
+    "Large"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "95e81260196404af": {
    "lines": [
     "$_x$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "95fe5ba8d00730aa": {
+   "lines": [
+    "April"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -8487,6 +9002,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "a61849ae7d8ba284": {
+   "lines": [
+    "Press,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "a627e53cab4db21b": {
    "lines": [
     "$10^{6}$"
@@ -8596,6 +9118,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "a8890877308ca7cd": {
+   "lines": [
+    "April"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "a88d0a70bf4c0a2c": {
    "lines": [
     "$k_v$"
@@ -8629,6 +9158,13 @@
     "rotational),"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a960a811799f87e9": {
+   "lines": [
+    "[39]?"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "a965825171b011e7": {
@@ -8780,6 +9316,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "ac9682f533ff9dd0": {
+   "lines": [
+    "of"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "acff52dcdc13f0d0": {
    "lines": [
     "$T_M$ ="
@@ -8834,6 +9377,14 @@
     "are"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ad9fc9e41f2372b9": {
+   "lines": [
+    "W.E.",
+    "\"Numerical"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "adbaa02670093d69": {
@@ -8949,6 +9500,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "afe2927824cd80e4": {
+   "lines": [
+    "American"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "affcbae1d4056ab5": {
    "lines": [
     "as zones"
@@ -9017,6 +9575,14 @@
   "b0be358503daf8c3": {
    "lines": [
     "the"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b0f73cae953c50f0": {
+   "lines": [
+    "",
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -9127,6 +9693,13 @@
     "",
     "(2)",
     "placement"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b27ccc9cf3ddf30e": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -9464,6 +10037,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "b75f739dfc0e7090": {
+   "lines": [
+    "Systems,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "b76f2531ab675202": {
    "lines": [
     "observations"
@@ -9707,6 +10287,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "bc1b21b5708b39f2": {
+   "lines": [
+    "Panels,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "bc1c0cce775f29e3": {
    "lines": [
     "*"
@@ -9767,6 +10354,13 @@
    "lines": [
     "ratios",
     "= $10^4$ and"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bcd5e2fdcd9de91c": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -9992,11 +10586,25 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "bffa6933d38ccac6": {
+   "lines": [
+    "Vol.55,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "c00873715e3317e3": {
    "lines": [
     "in"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c011e494c639a5d1": {
+   "lines": [
+    "Solid"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "c041695751d39640": {
@@ -10136,6 +10744,13 @@
     "structures."
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c2995d68ba7e2694": {
+   "lines": [
+    "Vol.103,No.ST1,"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "c2ad079622562cc5": {
@@ -10311,6 +10926,14 @@
   "c5133606f65bea64": {
    "lines": [
     "k"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c53657a11ccce0c7": {
+   "lines": [
+    "Algorithm,",
+    "International"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -10685,6 +11308,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "cba9a49647c88517": {
+   "lines": [
+    "pp.171-189."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "cbc48c5a60c7c313": {
    "lines": [
     "panel"
@@ -10738,6 +11368,13 @@
   "cc942ffa791d8478": {
    "lines": [
     "For"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ccb073cd97b67ed3": {
+   "lines": [
+    "1966."
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -11097,6 +11734,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "d2d896ba9ba7dd8f": {
+   "lines": [
+    "Walls\". International"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "d2f4bebea342a045": {
    "lines": [
     "super finite"
@@ -11210,6 +11854,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "d48222080488e539": {
+   "lines": [
+    "Panel Buildings,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "d490400a337aa7d4": {
    "lines": [
     "(1 kip/ft = 14.6 kN/m)"
@@ -11254,6 +11905,13 @@
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "d5036c16da1f78e2": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d5557ff670ea60ee": {
    "lines": [
     ""
    ],
@@ -11390,6 +12048,30 @@
   },
   "d87e6493420cc29f": {
    "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d8f663edb9a813f7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d8f906fe914011cf": {
+   "lines": [
+    "McGraw-Hill"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d9273d1572a51d89": {
+   "lines": [
+    "",
+    "",
+    "",
     ""
    ],
    "model": "claude-opus-5-6",
@@ -11563,6 +12245,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "dc3ee500ced38b4a": {
+   "lines": [
+    "by a"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "dc419162c9560fad": {
    "lines": [
     ""
@@ -11636,6 +12325,13 @@
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "dd386b670f125947": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "dd3d800ae735c778": {
    "lines": [
     ""
    ],
@@ -11784,6 +12480,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "df59fc17e5a741ad": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "df9a627131ece568": {
    "lines": [
     ""
@@ -11882,11 +12585,25 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "e1c1db9d514fcfa8": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "e1eb5545d1265df1": {
    "lines": [
     "contribute to"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e20fe659d932755f": {
+   "lines": [
+    "Buildings,\""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "e224185af0dc5fcc": {
@@ -11914,6 +12631,13 @@
    "lines": [
     "plastic.",
     "Failure"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e2ee718fd98e30dc": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -12029,6 +12753,13 @@
     "multi-storey"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e4e66231e069a8c5": {
+   "lines": [
+    "Systems,\""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "e501d4935c684872": {
@@ -12277,6 +13008,13 @@
   "e80ae1dd93d18243": {
    "lines": [
     "193"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e811bc5be9c795d6": {
+   "lines": [
+    "Sept.1??5,"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -12546,6 +13284,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "ec2390845cc177d4": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "ec44552f9771fa57": {
    "lines": [
     "Free"
@@ -12762,6 +13507,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "f0dcf202c9b6b33a": {
+   "lines": [
+    "Journal"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "f0ddd032a9340e89": {
    "lines": [
     "analyst."
@@ -12774,6 +13526,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f102ae0dd8fd7214": {
+   "lines": [
+    "McGraw-Hill,"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "f10556a919b00a58": {
@@ -12816,6 +13575,13 @@
     "mentioned"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f15d15860d553b60": {
+   "lines": [
+    "of Aeronautics"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "f19982b6b5e3075a": {
@@ -12969,6 +13735,13 @@
     "",
     "",
     "FIG."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f41f0ed68cf7157f": {
+   "lines": [
+    "C??adian"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -13276,6 +14049,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "fa34eaf43093b3c8": {
+   "lines": [
+    "\"Vibration"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "fa4ac1921e4cec4a": {
    "lines": [
     ""
@@ -13398,6 +14178,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "fbd8f6d8b87ce2f3": {
+   "lines": [
+    "Concrete"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "fc33b4d67c8d1358": {
    "lines": [
     "$\\mu_v$,"
@@ -13438,6 +14225,13 @@
     "$\\{\\phi_E\\}$ and $\\{\\phi_A\\}$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd9deb1be74fcb8c": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "fdc3413ff50c9d7d": {
@@ -13491,6 +14285,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "fe8114d6366e7466": {
+   "lines": [
+    "magnitudes"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "fe87f2c4e6d0f011": {
    "lines": [
     "A multi?",
@@ -13502,6 +14303,13 @@
   "feb3fce11d9b1790": {
    "lines": [
     "non-uniformly"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "feb914da892b4dbd": {
+   "lines": [
+    ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -13581,800 +14389,6 @@
     "shear walls."
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "01fbcbcea1de7c2b": {
-   "lines": [
-    "study"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "02b0e55e4220008a": {
-   "lines": [
-    "should"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "05cc7b62567eb98d": {
-   "lines": [
-    "proper-",
-    "ties. However,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "120214181ebf6e31": {
-   "lines": [
-    "distribut-",
-    "ed"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "1b1ab14340da289f": {
-   "lines": [
-    "5.5."
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "208d54a6a5472a8a": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "24ae79c8b1b269cb": {
-   "lines": [
-    "12-storey"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "37fc3fafaf970465": {
-   "lines": [
-    "n?cessity"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "39ac35984d8419fc": {
-   "lines": [
-    "the"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "40fecd72575d1e01": {
-   "lines": [
-    "5-storey"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "481bb6cf31e2492b": {
-   "lines": [
-    "of"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4ebe72a93901226a": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "52b1ca0794cce5ff": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "55de461c189fcc94": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "56d244d1ab625a5a": {
-   "lines": [
-    "rectangular"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5a3cbdf47f553ffd": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5d4223eccda6f95a": {
-   "lines": [
-    "substructure"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5d9c64825757aef2": {
-   "lines": [
-    "applications demonstrate"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "602f2c403130e8dc": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "618c882115aa4d38": {
-   "lines": [
-    "the scheme"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "6a3eee244d7764e4": {
-   "lines": [
-    "storeys, as well"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "93cfceb56e66dfad": {
-   "lines": [
-    "efficient"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "93fad3de105eef50": {
-   "lines": [
-    "lincar"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "959037b36ea5d477": {
-   "lines": [
-    "storeys",
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ac9682f533ff9dd0": {
-   "lines": [
-    "of"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bcd5e2fdcd9de91c": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d9273d1572a51d89": {
-   "lines": [
-    "",
-    "",
-    "",
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "dc3ee500ced38b4a": {
-   "lines": [
-    "by a"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "dd3d800ae735c778": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "df59fc17e5a741ad": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e1c1db9d514fcfa8": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e2ee718fd98e30dc": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ec2390845cc177d4": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fd9deb1be74fcb8c": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fe8114d6366e7466": {
-   "lines": [
-    "magnitudes"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "0425fa3151fe7d03": {
-   "lines": [
-    "McGraw-Hill,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "04389d94cc6e9d65": {
-   "lines": [
-    "Panel"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "061d9adfcc2c1eec": {
-   "lines": [
-    "Vol.40,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "0d52e6000f0867b3": {
-   "lines": [
-    "April"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "1a521e9f3e17c664": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "1c574b206060b229": {
-   "lines": [
-    "l'exécution"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "1ff392b0404fb540": {
-   "lines": [
-    "Vol.3,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "20bdac8b49617628": {
-   "lines": [
-    "No.ST1,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "2682a9a530e69433": {
-   "lines": [
-    "Ph.D.Thesis."
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "2874f0292119539d": {
-   "lines": [
-    "Suspended-Floor"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "29792ae720501dfb": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "2e1f704aee6a8863": {
-   "lines": [
-    "Engineering,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "33a19760fb20756f": {
-   "lines": [
-    "Civil"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "349fb0ee8644f1b3": {
-   "lines": [
-    "No.EM1,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "34b4b7c8a987e782": {
-   "lines": [
-    "73-11,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "3795226a89b7425b": {
-   "lines": [
-    "and"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "379b9a5eb95db7a2": {
-   "lines": [
-    "ST12,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "384e39877b1b15cd": {
-   "lines": [
-    "M., \"Bolted"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "38c005a2cfce4cfc": {
-   "lines": [
-    "ASCE, Vol.86,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "3abb4e415946fbd1": {
-   "lines": [
-    "Vol.4,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "450eaa1bfc006ece": {
-   "lines": [
-    "A.P.,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4beb92851ba0b4a2": {
-   "lines": [
-    "Prentice-Hall,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4fc6a081e8b8317b": {
-   "lines": [
-    "format.\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "50a56b72de9dfae3": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5bfc1a300a33ddc0": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "61658a384071e447": {
-   "lines": [
-    "Holze,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "67882829e306e81f": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "6eb90be77e7388b5": {
-   "lines": [
-    "Structural"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "713f83e4638ec5b3": {
-   "lines": [
-    "Vol.9,No.7,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "720976a0d95ef22e": {
-   "lines": [
-    "Vol.8,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "769c8238e9b8cb05": {
-   "lines": [
-    "Modeling"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "76a2a5381763a0b1": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "79748284cbcb2668": {
-   "lines": [
-    "\"Design"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "7b0b32e4a3484867": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "80a5184d6442267e": {
-   "lines": [
-    "Substitution\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "825d266a2ffa077b": {
-   "lines": [
-    "UCB/EERC-77/09,",
-    "College"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "84f8d0914024c6de": {
-   "lines": [
-    "Yamamoto, Y.,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "860bc9a512746232": {
-   "lines": [
-    "Company,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "86f05d0ca97bdb50": {
-   "lines": [
-    "\"Analysis of"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "8c63c53cc2b0b872": {
-   "lines": [
-    "Structures,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "8dd280997d1373d6": {
-   "lines": [
-    "for Distributed"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "8f1117863d8903b7": {
-   "lines": [
-    "Popov"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "8fb5836688b0db78": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "9409deeaaa2e36c2": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "94e18f10927bbc6c": {
-   "lines": [
-    "Walls,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "95bd05566ec5aafc": {
-   "lines": [
-    "Large"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "95fe5ba8d00730aa": {
-   "lines": [
-    "April"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a61849ae7d8ba284": {
-   "lines": [
-    "Press,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a8890877308ca7cd": {
-   "lines": [
-    "April"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a960a811799f87e9": {
-   "lines": [
-    "[39]?"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ad9fc9e41f2372b9": {
-   "lines": [
-    "W.E.",
-    "\"Numerical"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "afe2927824cd80e4": {
-   "lines": [
-    "American"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b0f73cae953c50f0": {
-   "lines": [
-    "",
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b27ccc9cf3ddf30e": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b75f739dfc0e7090": {
-   "lines": [
-    "Systems,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bc1b21b5708b39f2": {
-   "lines": [
-    "Panels,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bffa6933d38ccac6": {
-   "lines": [
-    "Vol.55,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c011e494c639a5d1": {
-   "lines": [
-    "Solid"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c2995d68ba7e2694": {
-   "lines": [
-    "Vol.103,No.ST1,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c53657a11ccce0c7": {
-   "lines": [
-    "Algorithm,",
-    "International"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "cba9a49647c88517": {
-   "lines": [
-    "pp.171-189."
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ccb073cd97b67ed3": {
-   "lines": [
-    "1966."
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d2d896ba9ba7dd8f": {
-   "lines": [
-    "Walls\". International"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d48222080488e539": {
-   "lines": [
-    "Panel Buildings,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d5557ff670ea60ee": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d8f663edb9a813f7": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d8f906fe914011cf": {
-   "lines": [
-    "McGraw-Hill"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e20fe659d932755f": {
-   "lines": [
-    "Buildings,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e4e66231e069a8c5": {
-   "lines": [
-    "Systems,\""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e811bc5be9c795d6": {
-   "lines": [
-    "Sept.1??5,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f0dcf202c9b6b33a": {
-   "lines": [
-    "Journal"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f102ae0dd8fd7214": {
-   "lines": [
-    "McGraw-Hill,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f15d15860d553b60": {
-   "lines": [
-    "of Aeronautics"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f41f0ed68cf7157f": {
-   "lines": [
-    "C??adian"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fa34eaf43093b3c8": {
-   "lines": [
-    "\"Vibration"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fbd8f6d8b87ce2f3": {
-   "lines": [
-    "Concrete"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "feb914da892b4dbd": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   }
  }
