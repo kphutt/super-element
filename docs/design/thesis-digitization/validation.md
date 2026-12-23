@@ -730,13 +730,15 @@ Then, for every chapter file that exists:
 | Content | nothing reads it yet | any other code block, raw HTML, an image link to a file not under `figures/` or `elements/` |
 | Lists of tables and figures | each entry's number and page against the page map, the crops in `tools/measure.py` `CROPS` and every checked file's captions ([SE-32](#proof-for-se-32-the-lists-of-tables-and-figures)) | a page that is not printed, a page outside the section the number names, a page other than the crop's or caption's, no caption in a checked chapter, a list outside the front matter; an entry whose chapter is not written yet is a NOTE, and a FAIL under `--complete` |
 
-Raw HTML has the shapes of [CommonMark 0.31 §6.6](https://spec.commonmark.org/0.31.2/#raw-html):
-an open tag (`<`, an ASCII letter, then letters, digits or `-`, then whitespace, `/` or `>`), a
-closing tag (`</`, the same name, optional whitespace, `>`), a comment `<!--`, a processing
+Raw HTML has the shapes of [CommonMark 0.31 §6.6](https://spec.commonmark.org/0.31.2/#raw-html)
+and [§4.6](https://spec.commonmark.org/0.31.2/#html-blocks): an open or closing tag (`<` or `</`,
+an ASCII letter, then letters, digits or `-`, then whitespace, `/`, `>` or the end of the text; at
+a line start neither needs a `>`), a comment `<!--`, a processing
 instruction `<?`, a declaration `<!` and a letter, and CDATA. Any name counts, so `<div>`,
 `<word>`, `<sub-total>` and `<canvas>` all fail. The exact page markers are the one comment
 allowed. Code spans and `$...$` are left out first, each only within its block: neither
-crosses a blank line, so a stray tick or dollar cannot hide a tag paragraphs away. `x < y and
+crosses a blank line, so a stray tick or dollar cannot hide a tag paragraphs away. An escaped tick or dollar, `` \` `` or
+`\$`, opens neither. `x < y and
 z > w` (a space after `<`) and an autolink `<https://...>` (a colon after the scheme) have none
 of these shapes and pass; an autolink is prose text, which the prose check reads.
 
