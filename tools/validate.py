@@ -318,10 +318,10 @@ def split_listing(label, text, pages):
         halves[half] = m.group(3).rstrip("\n").split("\n")
         return re.sub(r"[^\n]", " ", m.group(0))
     out = HALF_BLOCK.sub(blank, text)
-    want = [p + side for p in pages for side in "LR"]
-    fails = [f"FAIL {label} p. {h[:-1]} [listing] no block ```fortran {h} on this page"
-             for h in want if h not in halves]  # guard: half-missing
-    if not fails and list(halves) != want:  # guard: half-order
+    want = {p + side: p for p in pages for side in "LR"}
+    fails = [f"FAIL {label} p. {p} [listing] no block ```fortran {h} on this page"
+             for h, p in want.items() if h not in halves]  # guard: half-missing
+    if not fails and list(halves) != list(want):  # guard: half-order
         fails.append(f"FAIL {label} [listing] the half pages are not in print order: L, then R")
     return out, halves, fails
 
@@ -1015,16 +1015,16 @@ def listing_cases(must, d):
         if p["printed"] in ("3", "4"):
             p["kind"] = "rotated_listing"
     write(tree.page_map, json.dumps(pmap))
-    blocks = {h: f"```fortran {h}\nPANE   {n}     | X(1) = $A <b> {h}\n\nPANE   {n + 1}\n```\n"
+    blocks = {h: f"```fortran {h}\nPANE   {n}     | X(1) = $A <b> {h}\n\nPANE   {n + 1} X\n```\n"
               for n, h in ((1, "3L"), (3, "3R"), (5, "4L"), (7, "4R"))}
     whole = ("<!-- page 3 -->\n\n" + blocks["3L"] + "\n" + blocks["3R"]
              + "\n<!-- page 4 -->\n\n" + blocks["4L"] + "\n" + blocks["4R"])
     write(tree.thesis / "ledger" / "02-two.json", json.dumps({"settled": [], "kept": []}))
     ledger = tree.thesis / "ledger" / "02-two.listing.json"
-    folder = tree.thesis.joinpath(*LISTING_READING_DIR)
+    folder = tree.thesis / "readings" / "listing"
     write(ledger, '{"settled": ["entry"]}')
     for h in blocks:
-        write(folder / f"{h}.txt", f"one {h}\n\ntwo\n\n")
+        write(folder / f"{h}.txt", f"one {h}\n\ntwo X\n\n")
     legacy = {"00-front.md": sha(tree.thesis / "00-front.md")}
     seen = []
 
@@ -1038,11 +1038,11 @@ def listing_cases(must, d):
         return check_tree(tree, legacy, False, no_diagrams, SYN_BASE_REGIONS, stub)["fails"]
     got = fails(whole)
     must(not got, f"case 'listing-clean': {got}")
-    want = {h: [f"PANE   {n}     | X(1) = $A <b> {h}", "", f"PANE   {n + 1}"]
+    want = {h: [f"PANE   {n}     | X(1) = $A <b> {h}", "", f"PANE   {n + 1} X"]
             for n, h in ((1, "3L"), (3, "3R"), (5, "4L"), (7, "4R"))}
     must(len(seen) == 1 and seen[0][0] is tree and list(seen[0][1].items()) == list(want.items()),
          f"case 'listing-halves': the check was handed {seen}")
-    must(seen[0][2] == {h: [f"one {h}", "", "two"] for h in blocks}
+    must(seen[0][2] == {h: [f"one {h}", "", "two X"] for h in blocks}
          and seen[0][3] == {"settled": ["entry"]}, f"case 'listing-files': {seen}")
     for what, text, needle in (
             ("missing half", whole.replace(blocks["3R"], ""),
@@ -1058,7 +1058,7 @@ def listing_cases(must, d):
              "p. 4 [content] a code block"),
             ("block with no half named", whole.replace("```fortran 4R", "```fortran"),
              "p. 4 [content] a code block"),
-            ("text beside the blocks", whole + "\nA stray line of words\n", "p. 4 line"),
+            ("text beside the blocks", whole + "\nA stray line of words\n", "p. 4 line 29 "),
             ("page missing", whole.split("<!-- page 4")[0], "[page]")):
         got = fails(text)
         must([f for f in got if needle in f], f"case 'listing {what}' was accepted: {got}")
