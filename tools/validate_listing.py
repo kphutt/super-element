@@ -23,8 +23,8 @@ straightens the sheet onto it, and compares the text with it:
 Appendix C prints four more pages of the same printer's output upright: input decks and a list of
 file records, the pages of UPRIGHT. Each is one sheet, named by its page number, and a cell of it
 is a row and a column of the paper. They hold no FORTRAN cards, so the sequence and form rules do
-not apply, and neither does the check for a printed line above or below the text: a dropped first
-or last row is the reading rule's to catch.
+not apply. They have no deck names either, so any mark the size of a character above or below the
+text is reported, which catches a dropped first or last row.
 
 A real difference is settled by an entry in the ledger. An entry that settles nothing fails.
 A shape just under the limit may have an entry and needs none, because two computers can put the
