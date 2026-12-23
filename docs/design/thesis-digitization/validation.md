@@ -1122,7 +1122,7 @@ Now every inline formula is checked against a blind reading. Listing only the ac
 the gap: once its bar is dropped, a formula has no accent, leaves the list and passes. The
 self-test's `no-script` case holds both halves, and fails under that shortcut.
 
-In the six converted files that hold inline formulas, that added 205 crops, each read blind
+In the seven converted files that hold inline formulas, that added 207 crops, each read blind
 once. Fifteen formulas in 13 crops then disagreed with the master, and a second blind reader, the
 judge, read those crops too. None was a mistake in the master:
 
@@ -1220,7 +1220,7 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
 
 2026-11-29 — a list entry whose chapter is not written yet, with no crop, is a NOTE, and a FAIL under `--complete` — judgment call (it cannot be checked against a caption that does not exist yet, and failing it would block the front matter's conversion, SE-40, until every chapter is written; its text is still checked against the scan)
 
-2026-12-22 — every inline formula is read a second time, not only those with a script or an accent — data: the self-test's `no-script` case → with only accented formulas listed, $[\bar{M}]$ leaves the list with its bar and the lost bar passes; cost accepted: 205 more crops to read in the six converted files with inline formulas; revisit if a chapter's readings become the slow part of converting it
+2026-12-22 — every inline formula is read a second time, not only those with a script or an accent — data: the self-test's `no-script` case → with only accented formulas listed, $[\bar{M}]$ leaves the list with its bar and the lost bar passes; cost accepted: 207 more crops to read in the seven converted files with inline formulas; revisit if a chapter's readings become the slow part of converting it
 
 2026-12-22 — a stale ledger entry stays a NOTE — data: removing each of 37 accents in turn → one passed, on p. 11, where two formulas share a crop and the stale entry was the only sign; cost accepted: in a crop two formulas share, one can be turned into the other unseen; revisit when another shared crop is settled
 
