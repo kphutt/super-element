@@ -223,7 +223,7 @@ def ink_items(lines, ink, top):
             if not ch and dark[c] and (c <= len(line) or dark[c - 1] or dark[c + 1]):  # guard: extra-ink
                 yield card_of(line, r), c + 1, "ink", " ", "ink"
     for r in range(len(ink)):
-        named = (ink[r, :NAME_COLS] >= CHARACTER).all()
+        named = (ink[r, :NAME_COLS] >= BLANK).all()
         if named and not top <= r < top + len(lines):  # guard: outside
             yield f"row {r - top + 1}", 1, "ink", "", "a printed line above or below the text"
 
@@ -627,7 +627,7 @@ def self_test_rules(must):
     same(inked("A C", [18, 39, 17]), [("row 1", 3, "ink", "C", "blank")], "ink: a faint character")
     same(inked("A", [50, 0, 0, 50]), [], "ink: a speck in the last column")
     same(inked("", [0, 0, 50]), [], "ink: a speck by an empty line")
-    same(inked("AAAA", [40] * 4, [50] * 4, [50, 50, 50, 39], at=1),
+    same(inked("AAAA", [50, 50, 50, 18], [50] * 4, [50, 50, 50, 17], at=1),
          [("row 0", 1, "ink", "", "a printed line above or below the text")], "ink: a line above")
 
     same(sequence_items(["AAAA   1 X", "", "      12       END", "AAAA   3"], None),

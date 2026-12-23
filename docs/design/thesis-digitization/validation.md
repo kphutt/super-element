@@ -1289,6 +1289,9 @@ in a shape close to the right one, can still pass.
   pass. The form and sequence rules do not see it either.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the second reading tells them apart.
+- **The listing: a character of a kind typed fewer than three times is not checked by shape**,
+  since there is no average to hold it against. On half page 273R that is `+` and `/`, two of
+  each. A character both readings mistake for such a rare kind passes if its cell has ink.
 
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
