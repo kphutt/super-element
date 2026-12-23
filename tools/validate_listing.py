@@ -42,6 +42,7 @@ BLANK = 18               # less core ink than this is a blank cell
 CHARACTER = 40           # this much core ink or more is a character; between, either is allowed
 MARGIN = 0.05            # how much better another kind must fit before the shape rule speaks
 KIND_MIN = 3             # a kind seen fewer times than this has no average picture
+SPARE = 2                # columns past the last letter: a comma or a period is too small to be one
 NAME_COLS = 4            # a card opens with its deck's four-character name
 FIRST = 10               # the text column where column 1 of the card itself is printed
 CARD = re.compile(r"([A-Z][A-Z0-9]{3}) +([0-9]+)(?: |$)")
@@ -136,6 +137,7 @@ def fit_grid(centres):
 def straighten(grey, centres):
     """The sheet's ink (0 to 255) with every cell CW by CH pixels."""
     sx, sy, cols, rows = fit_grid(centres)
+    cols += SPARE
     gx, gy = np.meshgrid((np.arange(cols * CW) + 0.5) / CW - 0.5,
                          (np.arange(rows * CH) + 0.5) / CH - 0.5)
     terms = basis(gx.ravel(), gy.ravel())
@@ -149,13 +151,23 @@ def straighten(grey, centres):
     return flat.reshape(gx.shape)
 
 
+def without_border(grey):
+    """The page with the ink that touches its edge taken out: the scan's black border."""
+    grey, last = grey.copy(), np.array(grey.shape) - 1
+    for comp in _load("measure").components(grey < 128):
+        if (comp.min(0) == 0).any() or (comp.max(0) == last).any():
+            grey[comp[:, 0], comp[:, 1]] = 255
+    return grey
+
+
 def sheets(grey):
     """{"L": sheet, "R": sheet}, straightened."""
+    grey = without_border(grey)
     centres = glyph_centres(grey)
     middle = gutter(centres, grey.shape[1])
-    left = centres[:, 0] < middle
-    return {"L": trim(straighten(grey, centres[left])),
-            "R": trim(straighten(grey, centres[~left]))}
+    left, on_left = centres[:, 0] < middle, np.arange(grey.shape[1]) < middle
+    return {"L": trim(straighten(np.where(on_left, grey, 255), centres[left])),
+            "R": trim(straighten(np.where(on_left, 255, grey), centres[~left]))}
 
 
 def trim(sheet):
@@ -608,12 +620,21 @@ def self_test():
                     x = x0 + 18.7 * c - 0.004 * y + 4 * (r / 20) ** 2
                     y, x = round(y), round(x)
                     page[y:y + 20, x:x + 14][glyph(ch) > 0] = 0
+            if r == 7:  # a comma after the widest line
+                y, x = round(y), round(x + 18.7)
+                page[y + 12:y + 21, x + 3:x + 11] = 0
     for y in (100, 400, 700):
         page[y:y + 16, 40:50] = 0
+    page[:, -160:] = page[-40:] = 0  # the scan's black border, close to the text
+    both = sheets(page)
     for name, lines in (("L", left * 3), ("R", right * 6)):
-        sheet = sheets(page)[name]
-        items = ink_items(lines, core_ink(sheet), place(lines, core_ink(sheet)))
-        must(list(items) == [], f"case 'page': sheet {name} is not straightened onto its grid")
+        sheet = both[name]
+        items = list(ink_items(lines, core_ink(sheet), place(lines, core_ink(sheet))))
+        must([i[1:] for i in items] == [(len(lines[7]) + 1, "ink", " ", "ink")],
+             f"case 'edge': the comma that ends sheet {name}'s widest line is not in the sheet")
+        lines[7] += ","
+        items = list(ink_items(lines, core_ink(sheet), place(lines, core_ink(sheet))))
+        must(items == [], f"case 'page': sheet {name} is not straightened onto its grid")
         must(spread([" ".join(x.split()) for x in lines], core_ink(sheet)) == lines,
              f"case 'spread': the words of sheet {name} do not go back to their columns")
     for words, why in ((["AAAA 9"], "too few lines"), (["AAAA 9 TOOLONGAWORDFORTHIS"]
