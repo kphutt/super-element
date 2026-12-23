@@ -215,12 +215,13 @@ class _Parser:
             return [(path, "\\frac{")] + a + [(path, "}{")] + b + [(path, "}")]
         if name == "sqrt":
             self._space()
-            root = []
+            opening = "√("
             if self.t[self.i:self.i + 1] == "[":  # the 3 of a cube root
                 end = self.t.index("]", self.i)
-                root = [(path + "^", g) for _, g in eq_tokens(self.t[self.i + 1:end])[0]]
+                # Inside the root's own mark: as a superscript it would equal x^{3}\sqrt{T}.
+                opening = "√[" + render(eq_tokens(self.t[self.i + 1:end])[0]) + "]("
                 self.i = end + 1
-            return root + [(path, "√(")] + self.operand(path) + [(path, ")")]
+            return [(path, opening)] + self.operand(path) + [(path, ")")]
         if name in ("begin", "end"):
             env = self.group_text().rstrip("*")
             if name == "begin" and env == "array":
@@ -1097,8 +1098,9 @@ def self_check():
          "bmatrix and \\left[ matrix differ")
     must(t("[K]^{-1}") != t("[K]^{1}") and t("[T]^T") != t("[T]"), "a lost minus or transpose")
     root = [("", "√("), ("", "T"), ("", ")"), ("", "b")]
-    must(t("\\sqrt{T}b") == root and t("\\sqrt[3]Tb") == [("^", "3")] + root,
+    must(t("\\sqrt{T}b") == root and t("\\sqrt[3]Tb") == [("", "√[3](")] + root[1:],
          "the index of a root is not read as printed")
+    must(t("x\\sqrt[3]{T}") != t("x^{3}\\sqrt{T}"), "a root's index reads as a superscript")
     must(eq_tokens("a \\tag{2.16}")[1] == ["(2.16)"], "the tag is not read")
     must(render(t("[K_{22}]^{-1}")) == "[K_{22}]^{-1}", "render is wrong")
     # row-entry: a bracket after a row break is an entry unless it holds a length.

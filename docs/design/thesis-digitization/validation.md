@@ -416,8 +416,8 @@ The fixtures are in [`tests/equations/`](../../../tests/equations/) and
 
 ### How the equation check works
 
-Every displayed equation and every inline formula is cut out of the 300 DPI page (SE-64 added
-the inline formulas with no script, see [Proof for SE-64](#proof-for-se-64-inline-formulas-with-no-script)). Where it is comes from the page's RapidOCR reading, aligned with the
+Every displayed equation and every inline formula is cut out of the 300 DPI page (for the ones with
+no script, added later, see [the proof](#proof-for-inline-formulas-with-no-script)). Where it is comes from the page's RapidOCR reading, aligned with the
 master by the prose check's own alignment: an equation is the reading lines that align mostly
 with it, plus the line where RapidOCR read its number at the right margin, plus any script
 line the prose check already gives it; an inline formula is the reading words its glyphs align
@@ -550,7 +550,7 @@ spaces after the number, as the master writes it; with one space it is prose.
 
 ### Results on the real pages
 
-Equations, as phase 3 measured them (SE-64 later added three). 13 formulas on the fixture pages: 10 displayed equations (pp. 20, 28 and 38) and 3
+Equations, as phase 3 measured them (the [formulas with no script](#proof-for-inline-formulas-with-no-script) later added three). 13 formulas on the fixture pages: 10 displayed equations (pp. 20, 28 and 38) and 3
 inline formulas with scripts (two $m^{\underline{th}}$ on p. 28, $[K_{22}]$ on p. 38).
 
 | Page | Formulas | Second reading agrees with the master | Judge reads it as the master |
@@ -603,7 +603,7 @@ Equations (`tests/equations/plants.json`), each one edit to a copy of the fixtur
 | I1 | 38 | Inline $[K_{22}]$ as $[K^{22}]$ (phase 2's limit X1) | inline | $[K_{22}]$ | sides with the scan |
 | I2 | 28 | Inline $m^{\underline{th}}$ as $m_{\underline{th}}$ | inline | $m^{\underline{th}}$ | sides with the scan |
 | B1 | 28 | A row of Eq. (2.29) that starts with a bare `[` (added by SE-57) | row | not asked | the check reads no crop |
-| I3 | 28 | A bar added to inline $[K]$, which has no script (added by SE-64) | inline | $[K]$ | sides with the scan |
+| I3 | 28 | A bar added to inline $[K]$, which has no script (added later) | inline | $[K]$ | sides with the scan |
 
 TABLE 4.4 (`tests/tables/plants.json`), each one edit inside the table on a copy of
 `docs/conversion-sample.md`:
@@ -777,7 +777,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 |---|---|---|---|---|
 | Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
-| Equations | the reference pages and p. 20, as two chapter files | 0 | 16: phase 3's 14, SE-57's and SE-64's (`tests/equations/plants.json`) | 1 |
+| Equations | the reference pages and p. 20, as two chapter files | 0 | 16: phase 3's 14, SE-57's and I3 (`tests/equations/plants.json`) | 1 |
 | Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |
 | Prose, with a table or figure | pp. 68 and 97 (`prose-regions`, added by SE-30) | 0 | 6 (`tests/prose/regions/plants.json`) | 1 |
 | Prose, unnumbered dividers | PDF indexes 3 and 20 (`prose-dividers`, added by SE-31) | 0 | 4 (`tests/prose/dividers/plants.json`) | 1 |
@@ -1111,7 +1111,7 @@ the table check's claim of a list table; and the header guard put back to the lo
 version (any first cell) and with the two lists' headers swapped. Each time a self-test
 failed, on the case named for that rule: 22 of 22.
 
-## Proof for SE-64: inline formulas with no script
+## Proof for inline formulas with no script
 
 Phase 3 read an inline formula a second time only if it had a subscript or superscript. The
 rest, such as $[\bar{K}]$, had only the prose check, which compares letters and drops accents:
@@ -1122,7 +1122,7 @@ Now every inline formula is checked against a blind reading. Listing only the ac
 the gap: once its bar is dropped, a formula has no accent, leaves the list and passes. The
 self-test's `no-script` case holds both halves, and fails under that shortcut.
 
-In the seven converted files that hold inline formulas, that added 207 crops, each read blind
+In the seven converted files that hold inline formulas with no script, that added 207 crops, each read blind
 once. Fifteen formulas in 13 crops then disagreed with the master, and a second blind reader, the
 judge, read those crops too. None was a mistake in the master:
 
@@ -1186,7 +1186,7 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
 
 2026-11-29 — a displayed equation is found on its page by the RapidOCR alignment and anchored by the line where RapidOCR read its number — data: `python tools/validate_equations.py fixtures` → without the anchor, plant E8 (a lost minus in Eq. (2.15)) moved a half-misread line below the 50% mark and the equation could not be found
 
-2026-11-29 — the inline-formula reading closes phase 2's limit X1, and covers only inline formulas with a subscript or superscript — judgment call (a formula without scripts prints nothing the prose glyph rule cannot already compare; plant I1 shows the X1 case is now caught) (SE-64 replaced the scope: every inline formula is now read)
+2026-11-29 — the inline-formula reading closes phase 2's limit X1, and covers only inline formulas with a subscript or superscript — judgment call (a formula without scripts prints nothing the prose glyph rule cannot already compare; plant I1 shows the X1 case is now caught) (scope replaced 2026-12-22: every inline formula is now read)
 
 2026-11-29 — the equation judge is a third fresh context reading the same crop with the same prompt as the second reading — judgment call (an equation crop is already the smallest unit that can be read as maths; a narrower crop would cut scripts from their letters)
 
@@ -1220,7 +1220,7 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
 
 2026-11-29 — a list entry whose chapter is not written yet, with no crop, is a NOTE, and a FAIL under `--complete` — judgment call (it cannot be checked against a caption that does not exist yet, and failing it would block the front matter's conversion, SE-40, until every chapter is written; its text is still checked against the scan)
 
-2026-12-22 — every inline formula is read a second time, not only those with a script or an accent — data: the self-test's `no-script` case → with only accented formulas listed, $[\bar{M}]$ leaves the list with its bar and the lost bar passes; cost accepted: 207 more crops to read in the seven converted files with inline formulas; revisit if a chapter's readings become the slow part of converting it
+2026-12-22 — every inline formula is read a second time, not only those with a script or an accent — data: the self-test's `no-script` case → with only accented formulas listed, $[\bar{M}]$ leaves the list with its bar and the lost bar passes; cost accepted: 207 more crops to read in the seven converted files that hold inline formulas with no script; revisit if a chapter's readings become the slow part of converting it
 
 2026-12-22 — a stale ledger entry stays a NOTE — data: removing each of 37 accents in turn → one passed, on p. 11, where two formulas share a crop and the stale entry was the only sign; cost accepted: in a crop two formulas share, one can be turned into the other unseen; revisit when another shared crop is settled
 
@@ -1304,7 +1304,7 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
   fixtures neither reading disagreed with the master once, which shows they read these 13
   formulas right, not that they would disagree where the master errs the way they do. The
   `ocr-tag` check and the restatement check are the parts that share nothing with that family.
-  The judge has settled no real equation disagreement yet; its record here is the 13 plants.
+  The judge has settled 16 real equation disagreements in the chapters, on top of the 14 plants.
 - **Equations: what is not read twice.** Maths typed as plain prose, outside `$...$`, is left
   to the prose glyph check. Equation numbers must look like (n.m) or (n.ma), or (A.1) in an
   appendix. A cross-reference in prose that ends a line at

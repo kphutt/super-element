@@ -104,7 +104,7 @@
    "page": "28",
    "find": "stiffness matrix $[K]$ applied",
    "replace": "stiffness matrix $[\\bar{K}]$ applied",
-   "note": "A bar added to an inline formula with no script (SE-64)"
+   "note": "A bar added to an inline formula with no script"
   },
   {
    "id": "B1",
