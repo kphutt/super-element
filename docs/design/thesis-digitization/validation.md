@@ -1332,9 +1332,9 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
-2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
+2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files converted by then the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
 
-2026-12-23 — a line holding only a list marker, one letter or digit in round brackets, is never part of an equation — data: `python tools/validate_prose.py --self-test`, cases `script-tag` and `script-marker` → a dropped "(1)" passed before; no page of the 12 chapter files changes; cost accepted: a script printed in round brackets on a line of its own would be reported; revisit if one is
+2026-12-23 — a line holding only a list marker, one letter or digit in round brackets, is never part of an equation — data: `python tools/validate_prose.py --self-test`, cases `script-tag` and `script-marker` → a dropped "(1)" passed before; no page of the 12 chapter files converted by then changes; cost accepted: a script printed in round brackets on a line of its own would be reported; revisit if one is
 
 ## Limits and open findings
 
