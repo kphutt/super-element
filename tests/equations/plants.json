@@ -98,6 +98,13 @@
    "find": "the $m^{\\underline{th}}$ level equation",
    "replace": "the $m_{\\underline{th}}$ level equation",
    "note": "Inline superscript set as a subscript, $m^{th}$ as $m_{th}$"
+  },
+  {
+   "id": "B1",
+   "page": "28",
+   "find": "\\\\ {[\\bar{K}_m]}",
+   "replace": "\\\\ [\\bar{K}_m]",
+   "note": "A matrix row of Eq. (2.29) that starts with a bare bracket (SE-57)"
   }
  ]
 }
