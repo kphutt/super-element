@@ -268,7 +268,8 @@ def place(lines, ink):
 def ink_items(lines, ink, top, upright=False):
     """A lone inked cell past the end of a line is a speck, and is not reported; two together,
     or one beside the text, are. Above and below the text, a row that starts with a deck name is.
-    An upright page has no deck names, so there each inked cell is."""
+    An upright page has no deck names, and rows of single digits set apart, so there each inked
+    cell is reported, wherever it stands."""
     for r, line in enumerate(lines):
         row = ink[r + top]
         dark = [bool(n >= CHARACTER) for n in row] + [False] * (len(line) + 1)
@@ -276,7 +277,8 @@ def ink_items(lines, ink, top, upright=False):
             ch = line[c:c + 1].strip()
             if ch and (c >= len(row) or row[c] < BLANK):  # guard: no-ink
                 yield card_of(line, r), c + 1, "ink", ch, "blank"
-            if not ch and dark[c] and (c <= len(line) or dark[c - 1] or dark[c + 1]):  # guard: extra-ink
+            if not ch and dark[c] and (upright or c <= len(line)
+                                       or dark[c - 1] or dark[c + 1]):  # guard: extra-ink
                 yield card_of(line, r), c + 1, "ink", " ", "ink"
     for r in range(len(ink)):
         if top <= r < top + len(lines):
@@ -776,6 +778,13 @@ def self_test_upright(must):
     ink[0, 0], ink[1, 2], ink[3, 4] = 200, CHARACTER, CHARACTER - 1
     must(list(ink_items(["1"], ink, 0, True)) == [("row 2", 3, "ink", " ", "ink")],
          f"case 'upright-under': {list(ink_items(['1'], ink, 0, True))}")
+    # A row of single digits set apart, blank in the text: each is reported, and on a page with
+    # deck names each is a speck.
+    ink = np.zeros((2, 8), int)
+    ink[0, 0] = ink[1, 2] = ink[1, 5] = 200
+    got = [list(ink_items(["1", ""], ink, 0, upright)) for upright in (True, False)]
+    must(got == [[("row 2", 3, "ink", " ", "ink"), ("row 2", 6, "ink", " ", "ink")], []],
+         f"case 'upright-lone': {got}")
     # A last or first row left out of both the text and the reading, one character or two.
     for left, want in ((["12  34"], [(4, 1)]), (["5"], [(-2, 1), (-2, 2), (-2, 5), (-2, 6)])):
         got = found(lines=left, reading=left)
