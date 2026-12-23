@@ -233,11 +233,12 @@ The backlog step, run after merges as its own small PR, one sync PR open at a ti
    explainer page" bullet.
 4. Mirror In progress from our own open PRs: match each by its `Closes:` line, using a script. A
    row no open PR of ours claims goes back to Ready to build.
-5. Apply each `Next rows:` comment a maintainer named here posted on a PR merged since the last
-   sync, unless an earlier sync applied it, and list the ones applied in the sync PR body. Turn
-   accepted issues into rows, taking IDs from the `Next ID` line and raising it in the same commit.
-   Add each new or split row's ID to exactly one feature's Rows cell. Never move a row into or out
-   of On hold: only the maintainer does that.
+5. Apply each `Next rows:` comment a maintainer named here posted on any merged PR since the last
+   sync, going by the comment's own date and not the PR's merge date, and any older one no sync has
+   applied. List the ones applied in the sync PR body. Turn accepted issues into rows, taking IDs
+   from the `Next ID` line and raising it in the same commit. Add each new or split row's ID to
+   exactly one feature's Rows cell. Never move a row into or out of On hold: only the maintainer
+   does that.
 6. Run `python scripts/check_backlog.py super-element SE`; it must print `clean`. Then scan the
    three files for local paths, personal data, tracker links and unfixed security issues.
 7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with
