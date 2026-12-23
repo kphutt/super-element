@@ -241,6 +241,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "2ffbdb9677cf415d": {
+   "latex": "M_{r} = [x]\\{P_{r}\\}_{x}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "3244b2c2837e7f3a": {
    "latex": "j^{\\underline{th}}",
    "model": "claude-opus-5-5",
@@ -461,6 +466,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "56db8c00a27a56aa": {
+   "latex": "\\{P\\}_{r}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "57725f33eb99ace6": {
    "latex": "c_{i}",
    "model": "claude-opus-5-5",
@@ -659,6 +669,11 @@
   "7d83921e8e3c8dbd": {
    "latex": "c_{i}",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "7d9299ba724e91fd": {
+   "latex": "V_{r} = [1]\\{P\\}_{rx}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "7f7e9743dac9ea6c": {
@@ -1011,6 +1026,11 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "be920d7ca8133f9c": {
+   "latex": "\\{P\\}_{rx}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "c05073c53facdaeb": {
    "latex": "[\\bar{S}_{m}]",
    "model": "claude-opus-5-5",
@@ -1134,6 +1154,16 @@
   "def95dff49515cf1": {
    "latex": "[\\bar{K}] = [K_{11}] - \\frac{1}{k_{nn}} \\{g\\}\\{g\\}^{T} \\tag{3.9}",
    "model": "claude-opus-5-5",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "dfe373c1f50cc2f9": {
+   "latex": "\\{P\\}_{r} = \\lceil M \\rfloor \\{\\phi\\}_{r} \\gamma_{r} S_{a}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "dfed4ed104d52adb": {
+   "latex": "\\{P\\}_{r}",
+   "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
   "e0fcc84d1764617d": {
