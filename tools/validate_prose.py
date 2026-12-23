@@ -1310,7 +1310,8 @@ def row_order(line, h):
     (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and sorting by x then mixes the rows.
     A segment at the line's left margin, a full half height below another there and under it,
     starts a new row. A subscript (`F` `a` `=`) sits beside its letter and does not, nor do a
-    letter's two scripts, which have the letter to their left, higher than the lower one. Each
+    letter's two scripts, which have the letter to their left, higher than the lower one. A
+    speck counts for none of these; a mark as tall as a short letter still can. Each
     segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
     a segment goes after one it sits a full half height below, where the two overlap across.
     In place; h is the median height.
@@ -1328,13 +1329,14 @@ def row_order(line, h):
         return over(a, b) and mid(b) < mid(a) - 0.5 * h  # guard: row-order
 
     def scripts(a, b):
-        """a and b are a letter's superscript and subscript; the letter is no mere speck."""
+        """a and b are a letter's superscript and subscript."""
         return any(mid(s) < mid(b) and s["box"][0] < b["box"][0] and not over(s, a)
-                   and not over(s, b) and s["box"][3] - s["box"][1] > 0.5 * h
-                   for s in line)  # guard: row-scripts
-    left = min(s["box"][0] for s in line)
+                   and not over(s, b) for s in real)  # guard: row-scripts
+    # A speck is no row's start and no letter; a short letter is over 0.4 of the height.
+    real = [s for s in line if s["box"][3] - s["box"][1] > 0.4 * h] or line  # guard: row-speck
+    left = min(s["box"][0] for s in real)
     starts = []
-    for s in sorted((s for s in line if s["box"][0] - left < h), key=mid):  # guard: row-margin
+    for s in sorted((s for s in real if s["box"][0] - left < h), key=mid):  # guard: row-margin
         if not starts or below(s, starts[-1]) and not scripts(starts[-1], s):  # guard: row-start
             starts.append(s)
     # The sort is stable: within a row, the order by x that read_page() gave stays.
@@ -2060,15 +2062,30 @@ def self_check():
                               # A first letter with two scripts: `K_e^T = `.
                               ("row-scripts", [[0, 100, 30, 140], [31, 80, 50, 105],
                                                [31, 130, 50, 155], [60, 100, 90, 140]], "abcd"),
+                              # The same after a short letter: `ω_i^2 = `.
+                              ("row-scripts", [[0, 111, 30, 131], [31, 80, 50, 105],
+                                               [31, 130, 50, 155], [60, 100, 90, 140]], "abcd"),
                               # Two rows, with a speck left of both and level with the lower.
                               ("row-speck", [[0, 145, 10, 155], [12, 100, 300, 140],
                                              [13, 130, 60, 170], [310, 100, 400, 140]], "bdac"),
                               # The same, with the speck level with the upper row.
                               ("row-speck", [[0, 118, 10, 128], [12, 100, 300, 140],
                                              [13, 130, 60, 170], [310, 100, 400, 140]], "abdc"),
+                              # And with the speck a little above the upper row's middle.
+                              ("row-speck", [[0, 112, 10, 122], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "abdc"),
+                              # A first letter with two scripts and a speck above it.
+                              ("row-speck", [[0, 114, 30, 140], [12, 80, 26, 94],
+                                             [30, 84, 54, 104], [28, 128, 68, 154]], "bacd"),
+                              # A speck further left than the margin of the two rows.
+                              ("row-speck", [[0, 115, 10, 125], [45, 100, 300, 140],
+                                             [46, 130, 90, 170], [310, 100, 400, 140]], "abdc"),
                               # A lower row of two pieces, its first under the upper row.
                               ("row-letter", [[0, 118, 30, 158], [5, 100, 300, 140],
                                               [35, 125, 300, 165]], "bac"),
+                              # A lower row of three pieces, two of them near the margin.
+                              ("row-letter", [[0, 122, 30, 162], [5, 100, 300, 140],
+                                              [35, 125, 60, 165], [70, 122, 300, 162]], "bacd"),
                               # An indented row, then a row that starts `K^2`.
                               ("row-indent", [[0, 130, 30, 170], [35, 60, 300, 100],
                                               [31, 115, 50, 140]], "bac"),
