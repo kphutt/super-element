@@ -1158,7 +1158,8 @@ converted yet, and `tools/validate.py` still refuses a code block; the conversio
 the page upright, finds the marks the size of a character, fits the grid to them, bends
 included, and redraws each half page with every cell 20 by 32 pixels. The columns are then
 measured, not judged by eye. The fit worked on all 36 half pages: cell edges hold at most 14%
-of the ink that cell middles do.
+of the ink that cell middles do. Ink that touches the edge of the page, such as the
+scan's black border, is left out.
 
 **The rules**, each with its own cases in the self-test:
 
