@@ -1,0 +1,79 @@
+# The mutation check: breaks each line a branch changed in one tool, in small ways, and reports
+# every break the tool's self-test does not notice. The command is the shared one in
+# kphutt/skills, never a copy. Started by hand on a pushed branch that contains this file:
+#
+#     gh workflow run mutation.yml --ref <branch> -f tool=<name> [-f base=<commit or origin/branch>]
+#
+# It is not a required check. The run fails when a mutant survives, times out or breaks the run,
+# when the tests fail with no mutant, and when nothing was mutated. Needs no scan.
+name: mutation
+run-name: mutation ${{ inputs.tool }} on ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tool:
+        description: The changed file in tools/, without .py
+        required: true
+        type: choice
+        options:
+          - measure
+          - redraw
+          - review_sheet
+          - validate
+          - validate_equations
+          - validate_prose
+          - validate_tables
+      base:
+        description: Mutate the lines changed since the branch left this commit or origin/<branch>
+        default: origin/main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}-${{ inputs.tool }}
+  cancel-in-progress: true
+
+jobs:
+  mutate:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    # Longer than the command's own limit below, so it stops first and prints its counts.
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Dependabot does not track this commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kphutt/skills
+          ref: 2d4d273a971606e6da85547702afc6bd6eb3d1ac
+          path: .mutation/skills
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # Dependabot does not track the uv pin either. The tests import the tools, so they need
+      # the tools' packages and pytest, each from its own pinned list.
+      - name: Install the pinned packages
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.14
+          python -m venv .mutation/tools
+          .mutation/tools/bin/python -m pip install --require-hashes --only-binary=:all: \
+            -r tools/requirements.txt -r .mutation/skills/scripts/mutation/requirements.txt
+
+      - name: Mutate the changed lines
+        env:
+          TOOL: ${{ inputs.tool }}
+          BASE: ${{ inputs.base }}
+          UV_PYTHON_DOWNLOADS: never
+        run: >-
+          python .mutation/skills/scripts/mutation/mutate.py "tools/${TOOL}.py"
+          --tests "tests/self/test_${TOOL}.py" --base "${BASE}"
+          --python .mutation/tools/bin/python --timeout 3600

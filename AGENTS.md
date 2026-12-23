@@ -17,7 +17,7 @@ figures/     ground-truth PNG crops of figures and tables (verification)
 elements/    structured finite-element models — JSON + SVG + preview, all generated from the models in tools/digitize.py
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
 docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
-tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops)
+tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops; tests/self/: runs each tool's self-test under pytest, for the mutation check)
 examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by tools/redraw.py, and Panel-Super-Element-1978.html
 ```
 
@@ -123,6 +123,32 @@ quote. `ref` takes a branch or a full commit hash:
 ```sh
 gh workflow run full-check.yml -f ref=<branch or commit>
 ```
+
+### The mutation check: every PR that changes a tool with a self-test runs it
+
+It breaks each line a branch changed in one tool, in small ways, and reports every break the
+tool's self-test does not notice. It is the shared command in
+[kphutt/skills](https://github.com/kphutt/skills), run on GitHub by hand from
+`.github/workflows/mutation.yml`, once per changed tool, on a pushed branch:
+
+```sh
+gh workflow run mutation.yml --ref <branch> -f tool=<file in tools/, without .py>
+```
+
+The PR quotes the run and its last line. The run fails while any break is missed. Two kinds of
+miss need no new test, and the PR lists them as such: a change only to the wording of a message,
+and a change inside the self-test's own code, which nothing else tests. Any other miss is fixed
+with a test, or shown in the PR to change nothing the tool does. Each `tests/self/test_<tool>.py`
+only runs that tool's self-test (and, for `redraw`, its `--check`), so new cases go in the
+tool's self-test.
+
+The tools with no self-test (`digitize.py`, `fetch_scan.py` and the others the workflow does not
+list) are not covered. When a change only deletes lines or edits comments, the run fails because
+there is nothing to mutate; the PR quotes that line instead.
+A PR whose only change to a tool is new `CROPS` entries skips this check: `python
+tools/validate.py` compares each entry with the scan.
+
+### Installing the hooks
 
 Install them **once per clone**:
 
