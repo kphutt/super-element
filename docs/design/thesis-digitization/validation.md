@@ -1321,9 +1321,6 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   each. A character both readings mistake for such a rare kind passes if its cell has ink.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
   person has no page for its 598 agent-settled entries.
-||||||| 9f57fd8
-  same. Only the second reading tells them apart.
-
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
