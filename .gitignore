@@ -42,3 +42,6 @@ source/Peter-Thesis.pdf.bad
 
 # Pages for checking readings by eye: written by `python tools/review_sheet.py`, not committed.
 /review/
+
+# The mutation check's virtualenv (AGENTS.md).
+/.mutation/

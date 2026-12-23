@@ -28,6 +28,7 @@ updates:
 
   # The workflows' actions are pinned by commit SHA with a version comment; this keeps those pins
   # current. Every release-age delay is 7 days.
+  # Two pins in mutation.yml are not covered: the kphutt/skills commit and the uv version.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
