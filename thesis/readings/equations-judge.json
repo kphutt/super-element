@@ -915,6 +915,66 @@
    "latex": "^{1}",
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "06539a56fd46d738": {
+   "latex": "[M], [C]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "1331d6524bdd7f03": {
+   "latex": "[R] \\frac{r(r-1)(n-r)}{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "15b0ec6760ff72b6": {
+   "latex": "\\{u\\}, \\{\\dot{u}\\}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "24ef5ef7d7708a8b": {
+   "latex": "[\\diagdown M \\diagdown]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3cec9845d3dcf816": {
+   "latex": "[\\diagdown M \\diagdown]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "483167c59036c112": {
+   "latex": "[\\diagdown M \\diagdown]:",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "5a0e988f78d359f0": {
+   "latex": "0.5/\\sqrt[3]{T}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "608c8a2c0f6b0c74": {
+   "latex": "M \\diagdown]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "6413005b267b5730": {
+   "latex": "H/\\sqrt{D}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "9c05758353547cb8": {
+   "latex": "\\leq 10^{5}).",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "dae253e95e5018ed": {
+   "latex": "=",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fb78b51e67aac9d1": {
+   "latex": "0.20, \\rho",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   }
  }
 }

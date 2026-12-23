@@ -1,5 +1,17 @@
 {
- "settled": [],
+ "settled": [
+  {
+   "page": "242",
+   "kind": "inline",
+   "tag": "$\\frac{r(r-1)(n-r)} {2}$",
+   "master": "\\frac{r(r-1)(n-r)}{2}",
+   "reading": "[R]\\frac{r(r-1)(n-r)}{2}",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 1331d6524bdd7f03: the crop is wider than the formula and also holds `[R]` and the table rule before it, which the master prints as text beside it; the fraction itself is as the master has it, in the second reading and the judge's alike",
+   "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
+  }
+ ],
  "kept": [
   {
    "page": "239",
