@@ -980,6 +980,365 @@
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0f42768b3fe7a458": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "163761b57dc9515f": {
+   "lines": [
+    "4.1"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "31dc508dc838f270": {
+   "lines": [
+    "EQUIVALENT",
+    "DISTRIBUTED",
+    "JOINT STIFF-",
+    "NESS,kips/in$^3$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "326bc88eac5e5f5c": {
+   "lines": [
+    "Transition Over 3-Storeys",
+    "Multiples",
+    "m"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "329e61a76739637e": {
+   "lines": [
+    "from Seismic Loads,",
+    "n",
+    "CASE 1"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "356686586ed00004": {
+   "lines": [
+    "Tr?nsition Over 4-Storeys",
+    "Multiples",
+    "m"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "487831c41ac91d8c": {
+   "lines": [
+    "from Seismic Loads,",
+    "= 4",
+    "CASE 2"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4d0070385eb0fa77": {
+   "lines": [
+    "Lateral",
+    "Mode No."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "530b24bc5ffeeb88": {
+   "lines": [
+    "WALL (3)",
+    "Top",
+    "Deflection",
+    "Ratio",
+    "$D/D_5$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5323e87442fa681a": {
+   "lines": [
+    "WALL (2)",
+    "Top",
+    "Deflection",
+    "Ratio",
+    "$D/D_5$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5436ec774da06930": {
+   "lines": [
+    "9.4"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5a519ead31a6fd91": {
+   "lines": [
+    "WALL (3)",
+    "Period",
+    "Ratio",
+    "$T/T_5$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5d8842275443bdfc": {
+   "lines": [
+    "from Seismic Loads,",
+    "Kips/ft",
+    "n",
+    "CASE 1"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6295d20c00ace637": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6306f56d7261f354": {
+   "lines": [
+    "WALL (2)",
+    "Period",
+    "Ratio",
+    "$T/T_5$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "649ecf64acd27b9d": {
+   "lines": [
+    "VALUES FOR MONOLITHIC WALL",
+    "Lateral Natural",
+    "Periods,$T_M$(sec)"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "68bd7f8e1c551f49": {
+   "lines": [
+    "Floor",
+    "Level"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6a7fcc3296151082": {
+   "lines": [
+    "Maximum Forces",
+    "n",
+    "CASE 1"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6e71d7b3fd662608": {
+   "lines": [
+    "Force Reduction Factor",
+    "Monolithic",
+    "Shear Wall"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6eb8c98703747cea": {
+   "lines": [
+    "4.4"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6f084bac009ce13d": {
+   "lines": [
+    "1.4"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "71cf927e2d0930e7": {
+   "lines": [
+    "4.7"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7328f116be7dea1c": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "78433acd0ab06d9a": {
+   "lines": [
+    "CONNECTOR STIFFNESS,",
+    "kips/ft"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "79b7b293e610a356": {
+   "lines": [
+    "Tr?nsition Over 4-Storeys",
+    "Exponent",
+    "n"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "79f49ce69a70b3ed": {
+   "lines": [
+    "4.20"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "81e84d43e3459fc9": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8418f831a217b7e8": {
+   "lines": [
+    "TABLE 5.7 FORCE REDUCTION FACTORS $\\mu_v$ ALONG",
+    "STRUCTURE HEIGHT"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8ccce5e33bdf6dd7": {
+   "lines": [
+    "16.9"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "95625d99541b51a5": {
+   "lines": [
+    "Force Reduction Factor",
+    "Single Shear",
+    "Walls"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9d8514b3b61aac24": {
+   "lines": [
+    "Kips/ft",
+    "= 2",
+    "CASE 2"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a2e421c48b9b19a7": {
+   "lines": [
+    "6"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a5fa3269e7c51e64": {
+   "lines": [
+    "TABLE 5.1 COMPARISON OF CONNECTOR SHEAR STIFFNESS",
+    "DEFINITION"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ad18c36582fdb031": {
+   "lines": [
+    "4.3"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ad7f1890640c70c9": {
+   "lines": [
+    "4.7"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b04358c581f2f760": {
+   "lines": [
+    "Table 5.3 FORCES IN HORIZONTAL JOINTS DUE TO VERTICAL DEAD",
+    "LOAD AND LATERAL SEISMIC LOAD FOR DIFFERENT CON-",
+    "NECTOR SHEAR STIFFNESS, $k_v$ = $10^n$ kips/ft."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c30f633fdd1a7216": {
+   "lines": [
+    "4.40"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c68894583ddef1a5": {
+   "lines": [
+    "3.98"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c6c3f228751c5c4f": {
+   "lines": [
+    "VALUES FOR MONOLITHIC WALL",
+    "Lateral Modal Partici-",
+    "pation Factors $\\gamma_M$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d7e38e92cee7f46a": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "daa03091569e23ad": {
+   "lines": [
+    "2.51"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "df78869b6a3de2dc": {
+   "lines": [
+    "1"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fa3088876a8b80ec": {
+   "lines": [
+    "3.2"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fb1e21ef9dbda308": {
+   "lines": [
+    "Maximum Forces",
+    "= 7",
+    "CASE 2"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   }
  }
 }
