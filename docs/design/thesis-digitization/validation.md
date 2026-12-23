@@ -375,17 +375,10 @@ a malformed marker, an unclosed comment, text before the first marker, a page ma
 out of order, a missing or extra page, a page with no reading, the count band, a skipped line,
 a malformed settled or kept ledger entry, a ledger entry settling its pinned window (and an
 edit in its context reopening it), a kept typo changed, the judge settling only on an exact
-<<<<<<< HEAD
-match, an agent's entry whose crop the judge has not read, the exit code, and the four
-conditions on a script line next to an equation (a
-connecting word, a line outside the equation's span, a full prose line, and a short line that
-||||||| 911ba6e
-match, the exit code, and the four conditions on a script line next to an equation (a
-connecting word, a line outside the equation's span, a full prose line, and a short line that
-=======
-match, the exit code, a compound's hyphen kept at a line end while a broken word's stays free,
-and the conditions on a script line next to an equation (a connecting word, a list marker, a line outside the equation's span, a full prose line, and a short line that
->>>>>>> origin/main
+match, an agent's entry whose crop the judge has not read, the exit code, a compound's hyphen
+kept at a line end while a broken word's stays free, and the conditions on a script line next to
+an equation (a connecting word, a list marker, a line outside the equation's span, a full prose
+line, and a short line that
 is close only to another absorbed line must each stay prose and fail when the master drops it;
 a real stray superscript must still be absorbed). It also checks that a
 changed displayed equation does not fail the prose check, that a line-end hyphen is free, and
@@ -1352,16 +1345,12 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
-<<<<<<< HEAD
 2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 591 agent entries in the prose, equation and table ledgers, 41 had a crop the judge had not read, on 40 crops; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
 
-||||||| 911ba6e
-=======
 2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files converted by then the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
 
 2026-12-23 — a line holding only a list marker, one letter or digit in round brackets, is never part of an equation — data: `python tools/validate_prose.py --self-test`, cases `script-tag` and `script-marker` → a dropped "(1)" passed before; no page of the 12 chapter files converted by then changes; cost accepted: a script printed in round brackets on a line of its own would be reported; revisit if one is
 
->>>>>>> origin/main
 ## Limits and open findings
 
 - **The listing: a speck can hide one character.** One inked cell alone, past the end of a line,
