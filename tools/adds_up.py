@@ -3,7 +3,7 @@ adds_up.py - checks whether each printed difference can come from the two number
 
     python tools/adds_up.py              # writes examples/does-it-add-up.html
     python tools/adds_up.py --check      # fails if that page no longer matches the tables
-    python tools/adds_up.py --live       # fails if the page has reached a published site
+    python tools/adds_up.py --live       # fails if the page shows on our published sites
     python tools/adds_up.py --self-test
 
 Tables 4.1, 4.5 and 4.9 print two values and the difference between them in per cent, 32 rows in
@@ -13,7 +13,8 @@ of such numbers gives a difference that prints as the page's does. The sums use 
 A row that can't add up, as printed, may be a typo, or its difference may come from other, more
 exact numbers than the page prints. It doesn't show that the research is wrong.
 
-The page is not published: --live looks for it on the sites and in the folder they are built from.
+The page is not published: --live looks for it on the pages in SITES and in the files the
+explainers site is built from.
 """
 import argparse
 import contextlib
@@ -178,7 +179,7 @@ def named(data):
 
 
 def published(get=fetch):
-    """Where the page shows on a published site. A site that can't be read raises."""
+    """Where the page shows, of the places --live looks. A site that can't be read raises."""
     out = [url for url in SITES if named(get(url))]
     if json.loads(get(REPO))["has_pages"] is not False:
         out.append("this repository has a GitHub Pages site")
