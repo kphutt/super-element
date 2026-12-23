@@ -180,7 +180,7 @@ pre-merge review runs in the cloud and does not depend on the workflow file.
 - `super-element-backlog.md` — open work, with its order and status; `super-element-archive.md`
   holds closed work and `super-element-notes.md` holds facts git can't show. IDs use the `SE-`
   prefix.
-- `ROADMAP.md` — the big rocks at a glance, with no status (that lives in the backlog).
+- `ROADMAP.md` — what the project covers and what may come later, with no status (that lives in the backlog).
 - `docs/decisions/NNNN-*.md` — ADRs, append-only.
 - `docs/design/{initiative}/brainstorm.md` — design exploration scratchpad.
 - `docs/conversion-sample.md` — worked proof-of-concept of the method.
