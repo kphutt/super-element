@@ -278,6 +278,7 @@ def self_test():
     for url in SITES:
         must(published({**clean, url: b'<a href="/Does-It-Add-Up/">'}.get) == [url], f"a link on {url}")
     must(published({**clean, SITES[0]: b"<title>Does it add up?</title>"}.get) == [SITES[0]], "the title")
+    must(published({**clean, SITES[0]: b"\xff does-it-add-up"}.get) == [SITES[0]], "a page that is not all UTF-8")
     must(len(published({**clean, REPO: b'{"has_pages": true}'}.get)) == 1, "a Pages site")
     for files in ({"pages/x/does-it-add-up.html": b""}, {"pages/x/index.html": b"Does it add up?"}):
         must(published({**clean, SITE_FILES: tar(files)}.get) == [f"explainers: {next(iter(files))}"],
