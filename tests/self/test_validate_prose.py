@@ -14,6 +14,6 @@ def test_fixtures(monkeypatch):
             judges.append(kwargs.get("judge"))
         return real(*args, **kwargs)
     monkeypatch.setattr(validate_prose, "check_text", watched)
-    assert validate_prose.main(["fixtures"]) == 0
+    assert validate_prose.cmd_fixtures(None) == 0
     # Without the judge's readings, the rule that the judge reads a crop first is left out.
     assert judges and all(judge and judge["readings"] for judge in judges)
