@@ -143,8 +143,9 @@ The PR quotes the run and its last line. The run fails while any break is missed
 miss need no new test, and the PR lists them as such: a change only to the wording of a message,
 and a change inside the self-test's own code, which nothing else tests. Any other miss is fixed
 with a test, or shown in the PR to change nothing the tool does. Each `tests/self/test_<tool>.py`
-only runs that tool's self-test (and, for `redraw`, its `--check`), so new cases go in the
-tool's self-test.
+only runs that tool's self-test (and, for `redraw`, its `--check`; for `validate_prose`,
+`validate_tables` and `validate`, the fixtures that need no scan), so new cases go in the tool's
+self-test.
 
 The tools with no self-test (`digitize.py`, `fetch_scan.py` and the others the workflow does not
 list) are not covered. When a change only deletes lines or edits comments, the run fails because
