@@ -1,0 +1,55 @@
+# The full `python tools/validate.py`, which compares the thesis with the scan. It is started by
+# hand, not on every pull request, because each run downloads the scan from the university:
+#
+#     gh workflow run full-check.yml -f ref=<branch or full commit hash>
+#
+# The scan is not redistributed: it is never uploaded, cached or kept as an artifact.
+# Skipped while the repository is private, so it spends no Actions minutes.
+name: full-check
+run-name: full-check ${{ inputs.ref || github.head_ref }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or full commit hash to check
+        required: true
+  # A change to this file runs it once, so a broken workflow shows on its own pull request.
+  pull_request:
+    paths: [.github/workflows/full-check.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-check-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Show the commit being checked
+        run: git log -1 --format='%H %s'
+
+      - name: Install the pinned packages
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
+
+      # Checks the download against the SHA-256 pinned in the script.
+      - name: Fetch the scan from the university
+        run: python tools/fetch_scan.py
+
+      - name: Check the thesis against the scan
+        run: python tools/validate.py

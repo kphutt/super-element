@@ -2,18 +2,27 @@
 
 **Hans-Peter Huttelmaier, Ph.D. · Concordia University, Montréal · November 1978**
 
-This repository preserves and digitizes the doctoral thesis above — lifting a 313-page
-scanned, typewritten document out of flat images into a faithful, structured, machine-readable
-form. The original is preserved exactly; its text, equations, tables, and finite-element
-diagrams are made usable again.
+This repository turns the thesis above, a 313-page scan of typewritten pages, into files you
+can search and reuse: its text, equations, tables and finite-element diagrams. It keeps what
+the thesis prints, typing errors included. The scan itself stays at Concordia University.
 
 ## In plain terms
 
-Tall buildings made from large precast concrete panels are hard to simulate — the math
-balloons as you model every detail. This thesis invents a shortcut: bundle each wall panel
-into a single reusable **"super element"** so a computer can work out how the whole building
-flexes and shakes (including in an earthquake) far faster, without losing accuracy. He then
-used it to study the seismic response of a 12-storey precast-panel building.
+Buildings made from large precast concrete panels are hard to simulate: the more detail you
+model, the more equations the computer has to solve. This thesis develops a shortcut. It can
+treat a whole wall panel as one reusable **"super element"**, which leaves fewer equations.
+
+How much that helps depends on the wall (Chapter IV, pages 84 to 88, and Table 4.7 on page 101):
+
+- **Time.** On a five-storey test wall, one version saved no time, and the other two took about
+  50 and 30 per cent of the full model's time. On a second wall it took 85 to 90 per cent, and
+  the thesis says the real gain there was simpler input data.
+- **Accuracy.** On the five-storey wall, with floors ten times as heavy as the wall itself, the
+  first 12 vibration periods came out within or very close to 1 per cent of the full model's.
+  With the weight spread evenly and no heavy floors, some were 15 per cent off or more.
+
+The thesis then uses the method to study how a 12-storey precast panel shear wall responds to
+earthquakes.
 
 ## Abstract (his words)
 
@@ -29,7 +38,7 @@ used it to study the seismic response of a 12-storey precast-panel building.
 > by the development of a substructuring scheme which is described as a multilevel
 > super-finite element technique, based on a series of static condensations. The "panel
 > element" thus derived consists of a rectangular substructure with interior nodes eliminated
-> and flexible boundary node arrangement. Inertia characterization is represented by either a
+> and flexible boundary node arrangement. Inertia characteristics are represented by either a
 > consistent or a lumped mass matrix. A substructure stress-displacement matrix allows full
 > stress recovery. The present coded version for the panel element is attached to a
 > multipurpose linear analysis program (SAP4) in the form of SUBROUTINE PANEL.
@@ -57,18 +66,18 @@ of shear-wall and precast large-panel buildings.
 ## How the digitization works
 
 This README is just the landing page — **not** the thesis. The digitized thesis lives in
-`thesis/`, as **one Markdown file per chapter** (front matter, Chapters I–VI, references).
-`pandoc` concatenates those into a single PDF / DOCX / HTML / EPUB. All chapters share the
+`thesis/`, as **one Markdown file per chapter** (front matter, Chapters I to VI, references, notation and appendices).
+The plan is to join them with `pandoc` into one PDF, DOCX, HTML or EPUB. All chapters share the
 `figures/` and `elements/` assets. (`docs/conversion-sample.md` is only a proof-of-concept of
 the method, not part of the thesis.) Each kind of content is handled by its own approach:
 
 | Content | Becomes | Notes |
 |---|---|---|
-| Prose | Markdown text | OCR of the typewritten body |
-| Equations | LaTeX (inline) | gnarly/ambiguous ones fall back to a PNG crop |
+| Prose | Markdown text | read from the page images by a vision model, then compared with an OCR reading |
+| Equations | LaTeX (inline) | compared with a second, blind reading; unclear ones also keep a PNG crop |
 | Figures & tables | PNG crop (ground truth) | crop bounds detected from the table's own gridlines |
 | Tables (numeric) | live Markdown table | kept *alongside* the PNG, never replacing it |
-| Finite-element diagrams | structured **JSON** + generated **SVG** | solver/AI-ready geometry, not pixels |
+| Finite-element diagrams | structured **JSON** + generated **SVG** | geometry as numbers, measured against the scan |
 
 The scanned thesis is not kept in the working tree. Run `python tools/fetch_scan.py` first: it downloads
 the PDF from Concordia University's repository to `source/Peter-Thesis.pdf` and checks its SHA-256.
@@ -77,19 +86,16 @@ The other tools read it from there.
 The tools in `tools/`:
 
 - `fetch_scan.py` — downloads the scan and checks its SHA-256
-- `digitize.py` — the digitization core: page render and crop, gridline detection, FE diagram to JSON and SVG
+- `digitize.py` — page rendering and cropping, and the finite-element diagrams as JSON and SVG
+- `measure.py` — measures those diagrams in the scan and checks the models and crops against it
+- `validate.py` — runs every check over every chapter, crop and model
+- `validate_prose.py`, `validate_equations.py`, `validate_tables.py` — the checks it runs on each
+  kind of content
 - `build_page_map.py` — builds `source/page-map.json` from the printed page numbers read off the scan
 - `montage_pagenums.py` — tiles page corners into contact sheets for reading those page numbers
+- `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
-
-`digitize.py` is organized internally around these concerns, and will split into a small package
-only when a second handler needs the shared core:
-
-- **shared core** — PDF page render + crop, gridline detection, the SVG/preview engine
-- **diagrams** — scanned FE sketch → JSON model → SVG (implemented)
-- **tables** — gridline-detected crops + numeric extraction (planned)
-- **equations** — equation crop → LaTeX (planned)
-- **prose** — OCR of body text (planned)
+- `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
 ## Repository layout
 
@@ -99,20 +105,23 @@ super-element/
 ├── thesis/     the digitized thesis itself — one Markdown file per chapter
 │   ├── 00-front-matter.md   title, abstract, acknowledgements, contents
 │   ├── 01-introduction.md   Chapter I
-│   └── ...                   Chapters II–VI, references
+│   └── ...                   one file per later chapter, as each is converted
 ├── figures/    ground-truth PNG crops of figures and tables (verification)
 ├── elements/   digitized finite-element models — JSON + SVG + preview PNG, generated by tools/digitize.py
 ├── source/     the scan (downloaded, not committed) and the page map
-├── tools/      fetch_scan.py, digitize.py, build_page_map.py, montage_pagenums.py, ocr_ab.py
+├── tools/      the scripts listed above
 └── docs/       conversion-sample.md — worked proof-of-concept of the method
 ```
 
 ## Status
 
-Early. The proof-of-concept in `docs/conversion-sample.md` demonstrates every content type on
-a handful of representative pages; the finite-element digitization in `elements/` is working.
-Full thesis conversion is not done yet, and each digitized model is flagged `verified: false`
-until checked against its ground-truth scan.
+In progress. The chapters in `thesis/` are converted; [`ROADMAP.md`](ROADMAP.md) lists every
+chapter file, and the ones not in `thesis/` yet are still to come.
+
+Each converted chapter has been compared with the scan by `python tools/validate.py`. That means
+a second machine reading agreed, or an AI model looked at the scan and settled the difference.
+No person has confirmed those settled readings yet, so check the scan before you rely on a
+value. Printed page 232, which holds references 65 to 73, is missing from the scan.
 
 ## License
 
