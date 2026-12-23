@@ -214,33 +214,45 @@ and stay off the board while open.
 The backlog step, run after merges as its own small PR, one sync PR open at a time:
 
 1. `git fetch origin`, then branch from `origin/main`.
-2. Find the last sync, the newest commit titled `chore(backlog): sync to <hash>`. List the PRs
-   merged since and read each one's `Closes:` line from its squash commit body. A PR with no
-   `Closes:` line is a finding: say so in the sync PR body.
+2. Open at most one sync PR a day, so one review covers the day's merges. Find the last sync, the
+   newest commit titled `chore(backlog): sync to <hash>`. If its commit date in UTC is today, stop
+   here. Otherwise list the PRs merged since that hash and read each one's `Closes:` line from its
+   squash commit body. A PR with no `Closes:` line is a finding: say so in the sync PR body.
 3. Move each closed row to the top of the archive, with the PR and the full commit hash (or, for
-   rows closed before the republish, the file evidence).
-   When a feature's Done when now holds, ask the maintainer to confirm it in the PR's "Features for
-   review" list and hold the PR until they do. Then write one line under `## Features done` in the
-   notes file (the date, the feature name, the IDs of the rows it shipped (from the archive), and
-   the PR or check that showed it) and remove the feature's row from the Features table.
-   Also check the explainables repository's merged PRs since the last sync. If an explainer
+   rows closed before the republish, the file evidence), and drop its ID from its feature's Rows
+   cell.
+   A feature is done when its Done when holds and every one of its rows is closed or moved to
+   another feature. Name the PR or check that shows it in the PR's "Features for review" list,
+   write one line under `## Features done` in the notes file (the date, the feature name, the IDs
+   of the rows it shipped (from the archive), and the same PR or check) and remove the feature's
+   row from the Features table. The PR does not wait for an answer; the maintainer reopens a
+   feature by saying so, and the next sync puts it back.
+   Also check the explainers repository's merged PRs since the last sync. If an explainer
    release merged, update the status phrase in the notes file's explainer check bullet from the
    new "Where it stands" text, and run both commands in the notes file's "How to check the
    explainer page" bullet.
 4. Mirror In progress from our own open PRs: match each by its `Closes:` line, using a script. A
    row no open PR of ours claims goes back to Ready to build.
-5. Turn accepted issues into rows, taking IDs from the `Next ID` line and raising it in the same
-   commit. Add each new or split row's ID to exactly one feature's Rows cell, and drop archived IDs
-   from every Rows cell.
+5. Apply each `Next rows:` comment a maintainer named here posted on any merged PR since the last
+   sync, going by the comment's own date and not the PR's merge date, and any older one no sync has
+   applied. List the ones applied in the sync PR body. Turn accepted issues into rows, taking IDs
+   from the `Next ID` line and raising it in the same commit. Add each new or split row's ID to
+   exactly one feature's Rows cell. Never move a row into or out of On hold: only the maintainer
+   does that.
 6. Run `python scripts/check_backlog.py super-element SE`; it must print `clean`. Then scan the
    three files for local paths, personal data, tracker links and unfixed security issues.
 7. Open the sync PR, titled `chore(backlog): sync to <short hash of main>`, with
    `Closes: none, a backlog sync that finishes no row`.
    If it adds, changes, reorders or finishes a feature, its body starts with a "Features for
-   review" list: each feature, what changed and why. The body also says that
-   `scripts/check_backlog.py` matches the backlogs kit's copy at kit commit `<sha>`, and that a
-   local byte-for-byte compare showed it. The kit sha goes in the PR body only, never in the
-   squash commit message on `main`.
+   review" list: each feature, what changed and why. If it copies a newer rules block or checker
+   from the backlogs kit, the body names the kit commit `<sha>` from the block's source line, and
+   says that the `RULES_SHA256` and `CHECKER_SHA256` lines of `scripts/check_backlog.py` equal the
+   same two in the kit's `check_backlog.py` at `<sha>`. The kit sha goes in the PR body and in the
+   source line, never in the squash commit message on `main`.
+
+After each finished item, check that the next few rows are still needed, still the most useful and
+in the right order. Post any change as a comment on the merged PR that starts `Next rows:`, with
+the reason, for the next sync to make. If nothing changes, post nothing.
 
 The rules for each section are in the backlog's "How this file works" block.
 
