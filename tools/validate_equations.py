@@ -268,8 +268,9 @@ def render(tokens):
 
 def row_opens_on_bracket(tex):
     r"""True if a row break is followed by a bare `[`. LaTeX can read `\\ [K_{21}]` as the
-    break's optional length and print nothing for it, so a master braces it: `\\ {[K_{21}]}`."""
-    return re.search(r"(?<!\\)(?:\\\\)+\s*\[", tex) is not None
+    break's optional length and print nothing for it, so a master braces it: `\\ {[K_{21}]}`.
+    A real length, `\\[4pt]`, is layout and passes."""
+    return re.search(r"(?<!\\)(?:\\\\)+(?!" + ROW_LENGTH.pattern + r")\s*\[", tex) is not None
 
 
 def braces_balance(tex):
@@ -1090,7 +1091,9 @@ def self_check():
              f"case 'row-entry': the length {length} is read as an entry")
     must(row_opens_on_bracket("a \\\\\n [b]") and row_opens_on_bracket("a \\\\[b]")
          and not row_opens_on_bracket("a \\\\ {[b]}") and not row_opens_on_bracket("a \\[b")
-         and not row_opens_on_bracket("a \\\\\\[b"), "row_opens_on_bracket is wrong")
+         and not row_opens_on_bracket("a \\\\\\[b")
+         and not row_opens_on_bracket("a \\\\[4pt] {[b]}")
+         and row_opens_on_bracket("a \\\\[4pt] b \\\\ [c]"), "row_opens_on_bracket is wrong")
     must(not braces_balance("{a}}") and braces_balance("\\{a\\}{b}"), "brace counter is wrong")
 
     # A synthetic page: two prose lines, an inline formula, two display equations.
