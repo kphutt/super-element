@@ -105,10 +105,8 @@ CROPS = {
     "table-4-7": (124, 385, 500, 1760, 1710),   # printed p. 101
     "table-4-8": (125, 570, 510, 1540, 1710),   # printed p. 102
     "table-4-9": (126, 430, 510, 1770, 1960),   # printed p. 103
-    "appendix-c-input-1-2": (287, 300, 790, 1920, 2270),  # printed p. 258
-    "appendix-c-input-3": (288, 310, 440, 1970, 2510),  # printed p. 259
-    "appendix-c-files-1": (290, 400, 780, 1420, 2050),  # printed p. 261
-    "appendix-c-files-2": (291, 518, 785, 622, 1545),  # printed p. 262
+    "table-a-1": (269, 385, 530, 1845, 2415),   # printed p. 242
+    "appendix-b-flowchart": (271, 570, 735, 1390, 2065),  # printed p. 243
     "fig-4-1": (127, 520, 790, 1610, 1090),     # printed p. 104
     "fig-4-2": (128, 540, 620, 1300, 1130),     # printed p. 105
     "fig-4-3": (129, 500, 460, 1680, 2270),     # printed p. 106
@@ -121,6 +119,10 @@ CROPS = {
     "fig-4-9": (136, 400, 580, 1520, 1940),     # printed p. 113
     "fig-4-10": (137, 530, 680, 1500, 1270),    # printed p. 114
     "fig-4-11": (138, 330, 500, 1820, 1730),    # printed p. 115
+    "appendix-c-input-1-2": (287, 300, 790, 1920, 2270),  # printed p. 258
+    "appendix-c-input-3": (288, 310, 440, 1970, 2510),  # printed p. 259
+    "appendix-c-files-1": (290, 400, 780, 1420, 2050),  # printed p. 261
+    "appendix-c-files-2": (291, 518, 785, 622, 1545),  # printed p. 262
     "blot-vi-5-4-2": (8, 640, 2075, 1610, 85),  # printed p. vi: the word a blot hides
     "fig-2-1": (54, 500, 600, 1650, 2360),      # printed p. 33
     "glyph-30-x-t": (51, 1190, 2480, 330, 130),  # printed p. 30: the T over-typed in {X}^T{m}
