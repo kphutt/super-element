@@ -435,7 +435,8 @@ A fresh Opus context read each crop alone with the equation prompt, as LaTeX; a 
 context, the judge, read the same crops with the same prompt. Neither saw the master or the
 other reading. `eq_tokens` reduces both LaTeX strings to the glyphs they print, each tagged
 with its script position (baseline, subscript, superscript, a script's script), with accents
-kept on their letter and layout dropped (`\left`, `\begin{aligned}`, `&`, `\\`, braces),
+kept on their letter and layout dropped (`\left`, `\begin{aligned}`, `&`, `\\` with a length
+such as `[4pt]`, braces),
 and with a subscript and superscript on one letter put in one order, since they print stacked.
 So `[K_{22}]` and `[K^{22}]` differ, `^T` and `^{\mathrm{T}}` do not, and `\bar` equals
 `\overline`. The two token lists and the two equation numbers must be equal. A disagreement
@@ -445,7 +446,9 @@ reads:
 FAIL fixture pages p. 38 [display (2.17)] master "+[K_{12}][K" vs second reading "+[K_{21}][K"
 ```
 
-Checks on the master alone: braces balance and no `$` is left open (`brace`); a new equation
+Checks on the master alone: braces balance and no `$` is left open (`brace`); no matrix row
+starts with a bare `[`, which LaTeX can take as the length after `\\` and not print, so it is
+written `\\ {[K_{21}]}` (`row`); a new equation
 number is the next one, (2.30a) after (2.29) and (2.30b) after (2.30a), with gaps checked only
 where the file holds every page between, and a chapter whose first page the file holds starts
 at (n.1) (`tag`); a number seen before, or one in another chapter's numbering, is a
@@ -586,13 +589,14 @@ Equations (`tests/equations/plants.json`), each one edit to a copy of the fixtur
 | E5 | 38 | A wrong number, (3.2) as (3.3) | display, ocr-tag | (3.2) | sides with the scan |
 | E6 | 38 | A lost inverse in Eq. (2.16) | display, restated | $[K_{22}]^{-1}$ | sides with the scan |
 | E7 | 28 | A lost transpose in Eq. (2.30b) | display | $[T_0]^T$ | sides with the scan |
-| E8 | 20 | A lost minus in the matrix of Eq. (2.15) | display | $-[K_{22}]^{-1}$ | sides with the scan |
+| E8 | 20 | A lost minus in the matrix of Eq. (2.15) | display, row | $-[K_{22}]^{-1}$ | sides with the scan |
 | E9 | 28 | A dropped overbar in Eq. (2.30a) | display | $[\bar{K}_1]$ | sides with the scan |
 | E10 | 28 | A wrong subscript, $\{X_1\}$ for $\{X_0\}$ in Eq. (2.29) | display | $\{X_0\}$ | sides with the scan |
 | R1 | 20 | The first appearance of Eq. (2.16) changed, which p. 38 restates | display, restated | as printed | sides with the scan |
 | C1 | 38 | "Eqs.(2.16) and (2.18)", a reference to no equation | reference | not asked | the check reads no crop |
 | I1 | 38 | Inline $[K_{22}]$ as $[K^{22}]$ (phase 2's limit X1) | inline | $[K_{22}]$ | sides with the scan |
 | I2 | 28 | Inline $m^{\underline{th}}$ as $m_{\underline{th}}$ | inline | $m^{\underline{th}}$ | sides with the scan |
+| B1 | 28 | A row of Eq. (2.29) that starts with a bare `[` (added by SE-57) | row | not asked | the check reads no crop |
 
 TABLE 4.4 (`tests/tables/plants.json`), each one edit inside the table on a copy of
 `docs/conversion-sample.md`:
@@ -609,8 +613,8 @@ TABLE 4.4 (`tests/tables/plants.json`), each one edit inside the table on a copy
 | C1 | The caption's hyphen as an em dash (SE-1 issue 15) | caption | REF. [41] - CANTILEVER ... | split, to a person |
 | L1 | A wrong element label, (3,100,110,110/1,2,1) | label, group 2 | (3,100,110, / 110/1,2,2) | sides with the scan |
 
-All 23 flagged, and the judge confirmed none. It was asked about 22 plants (equation plant C1
-needs no reading). On 19, every crop it read matched the scan's side exactly. On 3 (H1, H2
+All 24 flagged, and the judge confirmed none. It was asked about 22 plants (equation plants C1
+and B1 need no reading). On 19, every crop it read matched the scan's side exactly. On 3 (H1, H2
 and the table's C1) at least one crop matched neither side exactly, so the check sends those
 to a person: in each the judge read the scan correctly, but the scan's side was RapidOCR's
 reading, which missed ε_F or the 4.4, so the two could not match.
@@ -625,11 +629,12 @@ its crop, if the clean fixture fails, or if a real disagreement is not read as t
 
 ### The self-tests
 
-`python tools/validate_equations.py --self-test` runs 25 guards on synthetic pages, with no
+`python tools/validate_equations.py --self-test` runs its guards on synthetic pages, with no
 scan and no committed reading: `eq_tokens` keeping a subscript apart from a superscript, a
 swap, a dropped tilde, a lost minus or transpose, and equal for `\bar`/`\overline`, the `^T`
 spellings, stacked script order and `bmatrix`/`\left[`; then a compared equation, inline
-formula and number; unbalanced braces and an open `$`; a changed restatement and a number in
+formula and number; unbalanced braces and an open `$`; a matrix row that starts with a bare
+`[`, and a reading's bracket after `\\` kept unless it holds a length (SE-57); a changed restatement and a number in
 another chapter's numbering seen nowhere before; across two chapter files, a correct
 restatement that must pass, a changed one, and one no file defines; a number that falls,
 skips, or does not start its chapter at (n.1), each on its own so no other tag rule covers
@@ -765,7 +770,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 |---|---|---|---|---|
 | Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
-| Equations | the reference pages and p. 20, as two chapter files | 0 | 14, phase 3's (`tests/equations/plants.json`) | 1 |
+| Equations | the reference pages and p. 20, as two chapter files | 0 | 15: phase 3's 14, and SE-57's (`tests/equations/plants.json`) | 1 |
 | Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |
 | Prose, with a table or figure | pp. 68 and 97 (`prose-regions`, added by SE-30) | 0 | 6 (`tests/prose/regions/plants.json`) | 1 |
 | Prose, unnumbered dividers | PDF indexes 3 and 20 (`prose-dividers`, added by SE-31) | 0 | 4 (`tests/prose/dividers/plants.json`) | 1 |

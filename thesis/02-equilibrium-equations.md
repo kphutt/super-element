@@ -154,7 +154,7 @@ In order to derive Ritz transformation shapes used in static condensation, Eq. (
 
 <!-- page 19 -->
 
-$$\left(\begin{bmatrix} [K_{11}][K_{12}] \\ [K_{21}][K_{22}] \end{bmatrix} - \omega^2 \begin{bmatrix} [M_{11}][M_{12}] \\ [M_{21}][M_{22}] \end{bmatrix}\right) \begin{Bmatrix} \{x_1\} \\ \{x_2\} \end{Bmatrix} = \{0\} \tag{2.12}$$
+$$\left(\begin{bmatrix} [K_{11}][K_{12}] \\ {[K_{21}]}[K_{22}] \end{bmatrix} - \omega^2 \begin{bmatrix} [M_{11}][M_{12}] \\ {[M_{21}]}[M_{22}] \end{bmatrix}\right) \begin{Bmatrix} \{x_1\} \\ \{x_2\} \end{Bmatrix} = \{0\} \tag{2.12}$$
 
 This system of equations consists of two sets, unknown in displacement vectors $\{x_1\}$ and $\{x_2\}$, where $\{x_2\}$ defines displacements which are to be eliminated. Using the second equation set, subvector $\{x_2\}$ can be expressed in terms of subvector $\{x_1\}$ in the following manner:
 
@@ -198,7 +198,7 @@ The reduced mass matrix $[\bar{M}]$ in Eqs. (2.17) and (2.18) will always be con
 
 For many engineering applications it is common practice to assume masses of eliminated degrees of freedom as zero. The complete equation set (Eq.2.12)) is then written as:
 
-$$\left(\begin{bmatrix} [K_{11}][K_{12}] \\ [K_{21}][K_{22}] \end{bmatrix} - \omega^2 \begin{bmatrix} \lceil M \rfloor & [0] \\ [0] & [0] \end{bmatrix}\right) \begin{Bmatrix} \{x_1\} \\ \{x_2\} \end{Bmatrix} = \{0\} \tag{2.19}$$
+$$\left(\begin{bmatrix} [K_{11}][K_{12}] \\ {[K_{21}]}[K_{22}] \end{bmatrix} - \omega^2 \begin{bmatrix} \lceil M \rfloor & [0] \\ {[0]} & [0] \end{bmatrix}\right) \begin{Bmatrix} \{x_1\} \\ \{x_2\} \end{Bmatrix} = \{0\} \tag{2.19}$$
 
 Applying the reduction leads to
 
@@ -218,21 +218,21 @@ The component mode synthesis [16,17,33], leads to an improved representation of 
 
 The unreduced component matrices are partitioned according to boundary and interior degrees of freedom
 
-$$[K] = \begin{bmatrix} [K_{BB}][K_{BI}] \\ [K_{IB}][K_{II}] \end{bmatrix} \tag{2.21a}$$
+$$[K] = \begin{bmatrix} [K_{BB}][K_{BI}] \\ {[K_{IB}]}[K_{II}] \end{bmatrix} \tag{2.21a}$$
 
 and
 
 <!-- page 23 -->
 
-$$[M] = \begin{bmatrix} [M_{BB}][M_{BI}] \\ [M_{IB}][M_{II}] \end{bmatrix} \tag{2.21b}$$
+$$[M] = \begin{bmatrix} [M_{BB}][M_{BI}] \\ {[M_{IB}]}[M_{II}] \end{bmatrix} \tag{2.21b}$$
 
 A transformation is then performed using Eqs.(2.3a) and (2.3c) with transformation matrix
 
-$$[T'] = \begin{bmatrix} [I] & [0] \\ [T_S] & [T_N] \end{bmatrix} \tag{2.22}$$
+$$[T'] = \begin{bmatrix} [I] & [0] \\ {[T_S]} & [T_N] \end{bmatrix} \tag{2.22}$$
 
 Matrix $[T']$ is composed of submatrix
 
-$$[T_I] = \begin{bmatrix} [I] \\ [T_S] \end{bmatrix} = \begin{bmatrix} [I] \\ -[K_{II}]^{-1}[K_{IB}] \end{bmatrix} \tag{2.23}$$
+$$[T_I] = \begin{bmatrix} [I] \\ {[T_S]} \end{bmatrix} = \begin{bmatrix} [I] \\ -[K_{II}]^{-1}[K_{IB}] \end{bmatrix} \tag{2.23}$$
 
 which corresponds to Eq. (2.15) and represents a static condensation, with $[T_S] = -[K_{II}]^{-1}[K_{IB}]$. The submatrix
 
@@ -248,11 +248,11 @@ represented by the internal degrees of freedom.
 
 Applying the congruence transformation to $[K]$ and $[M]$, using $[T']$ (and Eqs. 2.3a,c), leads to the reduced matrices
 
-$$[\bar{K}] = \begin{bmatrix} [\bar{K}_{BB}] & [0] \\ [0] & [\bar{K}_{NN}] \end{bmatrix} \tag{2.26}$$
+$$[\bar{K}] = \begin{bmatrix} [\bar{K}_{BB}] & [0] \\ {[0]} & [\bar{K}_{NN}] \end{bmatrix} \tag{2.26}$$
 
 and
 
-$$[\bar{M}] = \begin{bmatrix} [\bar{M}_{BB}] & [\bar{M}_{BN}] \\ [\bar{M}_{NB}] & [\bar{M}_{NN}] \end{bmatrix} \tag{2.27}$$
+$$[\bar{M}] = \begin{bmatrix} [\bar{M}_{BB}] & [\bar{M}_{BN}] \\ {[\bar{M}_{NB}]} & [\bar{M}_{NN}] \end{bmatrix} \tag{2.27}$$
 
 The submatrices in $[\bar{K}]$ are defined as follows:
 
@@ -288,7 +288,7 @@ $$[\bar{K}] = \begin{bmatrix} [\bar{K}_{BB}] & & \\ & \omega_1^2 & \\ & & \ddots
 
 and
 
-$$[\bar{M}] = \begin{bmatrix} [\bar{M}_{BB}] & [\bar{M}_{BN}] \\ [\bar{M}_{NB}] & [I] \end{bmatrix} \tag{2.28b}$$
+$$[\bar{M}] = \begin{bmatrix} [\bar{M}_{BB}] & [\bar{M}_{BN}] \\ {[\bar{M}_{NB}]} & [I] \end{bmatrix} \tag{2.28b}$$
 
 Component frequencies $\omega_1$ to $\omega_p$ were derived from the internal eigenvalue problem (Eq.(2.25)). The fact that $[\bar{M}_{BN}] = [\bar{M}_{NB}]^T \neq [0]$,creates a "generalized inertia coupling"
 
@@ -314,7 +314,7 @@ A super element is a multilevel substructure subjected to a series of static con
 
 Static condensation of stiffness matrix $[K]$ applied in a multilevel scheme implies the creation of transformation matrix $[T]$ (Eq. (2.15)) at each level. The series of transformations, beginning with zero level and ending with the $m^{\underline{th}}$ level equation may be summarized as
 
-$$\begin{aligned} [K_0]\{X_0\} &= \{P_0\} \\ &\vdots \\ [\bar{K}_m]\{\bar{X}_m\} &= \{\bar{P}_m\} \end{aligned} \tag{2.29}$$
+$$\begin{aligned} [K_0]\{X_0\} &= \{P_0\} \\ &\vdots \\ {[\bar{K}_m]}\{\bar{X}_m\} &= \{\bar{P}_m\} \end{aligned} \tag{2.29}$$
 
 The procedure is initiated by a transformation from zero to first level equations; i.e.,
 
