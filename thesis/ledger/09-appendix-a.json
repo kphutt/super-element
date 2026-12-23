@@ -1,0 +1,137 @@
+{
+ "settled": [
+  {
+   "page": "239",
+   "master": "",
+   "reading": "•",
+   "before": "MINATION",
+   "after": "Thecondi",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop d2a6ad8f5a007fce read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "239",
+   "master": "",
+   "reading": "0",
+   "before": "ymmetric",
+   "after": "matrices",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop ae09210e970e6ed8 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "239",
+   "master": "",
+   "reading": "f",
+   "before": "ofmatrix",
+   "after": "operatio",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 15ea2ed07ec7d32f read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "239",
+   "master": "",
+   "reading": "1",
+   "before": "on3.2.1:",
+   "after": "[K̄]=[K1",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e14bd7162629d6e6 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "239",
+   "master": "A.1,",
+   "reading": "A.l,.",
+   "before": "dinTable",
+   "after": "onpage23",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop caf47d9aa3d47051 read 'A.1,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "239",
+   "master": "",
+   "reading": "3",
+   "before": "er(3.11)",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop b09bcc03ca16d7f7 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "241",
+   "master": "operations",
+   "reading": "opera-tios",
+   "before": "numberof",
+   "after": "isrequir",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop fa8ac4325d2f1593 read 'opera- / tions'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "241",
+   "master": "",
+   "reading": "1$",
+   "before": "ngatotal",
+   "after": "OS=4NorO",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 312c25271a2113c5 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "241",
+   "master": "and",
+   "reading": "ad",
+   "before": "tonly[K]",
+   "after": "[M]needt",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2883d727419e3ec5 read 'and'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "240",
+   "master": "",
+   "reading": "nnk2nn",
+   "before": "}T(3.10)",
+   "after": "Anoperat",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop d4d084730b01e9a3: the letters are the subscripts and exponent of \"k_nn\" and \"k_nn^2\", printed under the fraction bars of (3.10); the master holds them in the displayed equation, which the equation check covers",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "240",
+   "master": "duringrsteps",
+   "reading": "duringsteps",
+   "before": "]reduced",
+   "after": "isperfor",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop 62c1ab88e4b8da82: the page prints \"during r steps\": the \"r\" stands at the left margin before \"steps\", outside the crop. The judge sides with the second reading, which skips it",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "idx 265",
+   "master": "",
+   "reading": "中",
+   "before": "PPENDIXA",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop d367402fb7d6da05 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  }
+ ],
+ "kept": []
+}

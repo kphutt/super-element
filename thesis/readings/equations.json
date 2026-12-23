@@ -1636,6 +1636,171 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
   },
+  "1070a89cd1aefe82": {
+   "latex": "\\begin{array}{c|c} \\text{Step} & \\text{Operation Count} \\\\ \\hline 1^{\\underline{st}} & \\frac{(n-1)n}{2} \\approx \\frac{n^{2}}{2} \\\\ 2^{\\underline{nd}} & \\frac{(n-2)(n-1)}{2} \\approx \\frac{(n-1)^{2}}{2} \\\\ \\vdots & \\vdots \\quad \\vdots \\\\ r^{\\underline{th}} & \\frac{(n-r)n-r+1)}{2} \\approx \\frac{(n-r+1)^{2}}{2} \\\\ \\hline \\text{TOTAL} & N = \\frac{1}{2} \\sum_{i=n-r+1}^{n} i^{2} \\end{array}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "25f0e7249eb00e72": {
+   "latex": "N = \\frac{1}{2} \\sum_{1}^{n} i^{2} - \\frac{1}{2} \\sum_{1}^{n-r} i^{2} \\tag{A.1}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "279bb829f0773066": {
+   "latex": "[R]^{T}[R]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2b839825a50d8701": {
+   "latex": "xm_{nn}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "2fa3e35d7d046c3f": {
+   "latex": "\\underbrace{[K],[M]}_{n^{2}},\\underbrace{[Z_{2}]}_{+ r(n-r)}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "335873040a333943": {
+   "latex": "[\\bar{M}] = [M_{11}] - \\frac{1}{k_{nn}} \\{h\\}\\{g\\}^{T} - - \\frac{1}{k_{nn}} \\{g\\}\\{h\\}^{T} + \\frac{m_{nn}}{k_{nn}^{2}} \\{g\\}\\{g\\}^{T} \\tag{3.10}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "3642dc2433544f46": {
+   "latex": "[K],[M],[Z_{2}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "42fd58b6b57f3740": {
+   "latex": "OB = \\frac{3}{2} n^{2} - nr^{2} - \\frac{1}{3} r^{3} + \\text{terms of lower order} \\tag{3.11}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "46c06b2939fb40da": {
+   "latex": "[Z_{2}] = [M_{21}]-[Z_{1}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "4b7192fc1c34148e": {
+   "latex": "\\frac{r(n-r)^{2}}{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "550b0dcf769c5945": {
+   "latex": "[\\bar{M}] = [M_{11}] - [M_{12}][Y] - - [Y]^{T}([M_{21}] -[M_{22}][Y]) \\tag{3.6}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "7e73b2b96fd570ad": {
+   "latex": "[\\bar{K}] = [K_{11}] - \\frac{1}{k_{nn}} \\{g\\}\\{g\\}^{T} \\tag{3.9}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "82873cdb4b2681e9": {
+   "latex": "k_{nn}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "86da9b9b5029a9b5": {
+   "latex": "N = \\frac{1}{12} (n(n+1)(2n+1)) - \\frac{1}{12}(s(s+1)(2s+1)) \\tag{A.2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "94b9cd7c126f5525": {
+   "latex": "[Y^{T}][Z_{2}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ad49a6c18cd9307a": {
+   "latex": "[\\bar{K}] = [K_{11}] - [R]^{T}[R] \\tag{3.4}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b3d12a74c964657a": {
+   "latex": "N = \\frac{1}{2} n^{2}r - \\frac{1}{2} nr^{2} + \\frac{1}{6} r^{3} + \\text{terms of lower order} \\tag{A.3}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "b56804794c951764": {
+   "latex": "(n^{2} + r(n-r)).",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "c7a80e20e2f4db73": {
+   "latex": "s = n-r",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "d58f12bd74d25896": {
+   "latex": "n^{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "db0494b2fa6eb551": {
+   "latex": "[M_{12}][Y]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "db9b7c5b64edd81e": {
+   "latex": "[K_{22}] = [\\tilde{L}][\\tilde{L}]^{T}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "dd9aa4d672ce5351": {
+   "latex": "\\frac{r(r-n)^{2}}{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e2943118ad839df5": {
+   "latex": "\\frac{r^{3}}{6}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "e718f098cd4adabc": {
+   "latex": "[Z_{1}] = [M_{22}][Y]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "ecf0ee23b51c3486": {
+   "latex": "r^{2}(n-r)",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f1cada215601432a": {
+   "latex": "OS = 2n^{2}r - 2nr^{2} + \\frac{2}{3} r^{3} + \\text{terms of lower order} \\tag{3.12}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f258a970cad814f5": {
+   "latex": "\\frac{r(r-n)^{2}}{2}",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f31d653dfe71c405": {
+   "latex": "[\\tilde{L}]^{T}[Y] = [R]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "f7bf068a78d9faa0": {
+   "latex": "[K],[M],[Z_{1}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fb234075d5161a39": {
+   "latex": "OS = 4N",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fb9ac4e221fc18bf": {
+   "latex": "[\\tilde{L}][R] = [K_{21}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
+  "fbeb9771e0b85883": {
+   "latex": "[K],[M],[Z_{2}]",
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "efb3405b84783689d309d10730cb8245acfa185d37195c59c06126bf90082cad"
+  },
   "00f09718569ddf49": {
    "latex": "k_{v}",
    "model": "claude-opus-5-6",
