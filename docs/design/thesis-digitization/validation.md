@@ -1289,6 +1289,10 @@ in a shape close to the right one, can still pass.
   pass. The form and sequence rules do not see it either.
 - **The listing: a worn mark inside a line can be dropped unseen.** A blank may stand on up to 39
   core ink, so a faint comma or full stop that both readers miss is not reported.
+- **The listing: nothing is read under the page number.** The box around it, about 5 columns by 4
+  rows, is blanked in the check and in the readers' pictures, so a character there would be missed.
+  On the 18 listing pages it holds only the number; the nearest character, on p. 266, ends
+  just outside it.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the second reading tells them apart.
 - **The listing: a character of a kind typed fewer than three times is not checked by shape**,
