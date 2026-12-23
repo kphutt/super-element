@@ -100,6 +100,13 @@
    "note": "Inline superscript set as a subscript, $m^{th}$ as $m_{th}$"
   },
   {
+   "id": "I3",
+   "page": "28",
+   "find": "stiffness matrix $[K]$ applied",
+   "replace": "stiffness matrix $[\\bar{K}]$ applied",
+   "note": "A bar added to an inline formula with no script"
+  },
+  {
    "id": "B1",
    "page": "28",
    "find": "\\\\ {[\\bar{K}_m]}",

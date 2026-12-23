@@ -1231,6 +1231,72 @@
       "by": "agent",
       "evidence": "crop a55e11deeed8067c: both readings give the subscript as a capital V; on the 300 DPI page it is 26 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the bracket is the caption's",
       "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "124",
+      "kind": "inline",
+      "tag": "$\\nu$",
+      "master": "ν",
+      "reading": "m^{2}),ν",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop c9dca8ab4c25ba66: the crop is wider than the formula and also holds the end of the unit before it, `m^2),`, which the master prints as text beside it; ν itself is as the master has it, in the second reading and the judge's alike",
+      "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
+    },
+    {
+      "page": "130",
+      "kind": "inline",
+      "tag": "$\\lceil M \\rfloor$",
+      "master": "\\lceilM\\rfloor",
+      "reading": "M]",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 608c8a2c0f6b0c74: the crop starts at the M, so it cuts off the opening mark; the judge read a slanted stroke on the right of M; the 300 DPI page shows a tick at the top left and at the bottom right of M, the diagonal mass matrix symbol the Notation page (printed p. 235) lists",
+      "reason": "the half-bracket glyph marks the diagonal mass matrix"
+    },
+    {
+      "page": "130",
+      "kind": "inline",
+      "tag": "$\\lceil M \\rfloor$",
+      "master": "\\lceilM\\rfloor",
+      "reading": "[M]",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 483167c59036c112: the second reading has `[M]` with plain brackets and the judge a slanted stroke on each side of M; the 300 DPI page shows a tick at the top left and at the bottom right of M, the diagonal mass matrix symbol the Notation page (printed p. 235) lists",
+      "reason": "the half-bracket glyph marks the diagonal mass matrix"
+    },
+    {
+      "page": "151",
+      "kind": "inline",
+      "tag": "$\\leq$",
+      "master": "≤",
+      "reading": "≤10^{5})",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 9c05758353547cb8: the crop is wider than the formula and also holds the number after it, `10^5).`, which the master prints as text beside it; ≤ itself is as the master has it, in the second reading and the judge's alike",
+      "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
+    },
+    {
+      "page": "165",
+      "kind": "inline",
+      "tag": "$\\sqrt[3]{T}$",
+      "master": "√[3](T)",
+      "reading": "0.5/√[3](T)",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 5a0e988f78d359f0: the crop is wider than the formula and also holds `0.5/` before it, which the master prints as text beside it; the cube root of T itself is as the master has it, in the second reading and the judge's alike",
+      "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
+    },
+    {
+      "page": "165",
+      "kind": "inline",
+      "tag": "$\\sqrt{D}$",
+      "master": "√(D)",
+      "reading": "H/√(D)",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 6413005b267b5730: the crop is wider than the formula and also holds `H/` before it, which the master prints as text beside it; the square root of D itself is as the master has it, in the second reading and the judge's alike",
+      "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
     }
   ],
   "kept": []

@@ -307,6 +307,28 @@
    "by": "agent",
    "evidence": "RapidOCR's `(0.305)` is the prose `(0.305 m).` ending a line of p. 89 (y 1208-1274), a unit conversion, not an equation number; the page prints no equation number",
    "reason": "a unit conversion in the prose at the right margin"
+  },
+  {
+   "page": "87",
+   "kind": "inline",
+   "tag": "$\\rho$",
+   "master": "ρ",
+   "reading": "0.20,ρ",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop fb78b51e67aac9d1: the crop is wider than the formula and also holds `0.20,` before it, which the master prints as text beside it; ρ itself is as the master has it, in the second reading and the judge's alike",
+   "reason": "the crop also holds a neighbour; the formula itself is as the master has it"
+  },
+  {
+   "page": "89",
+   "kind": "inline",
+   "tag": "$\\nu$",
+   "master": "ν",
+   "reading": "=",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop dae253e95e5018ed: the crop fell on the `=` after the letter, and both readings read only that; on the 300 DPI page the line opens `ν = 0.4.`, with a Greek nu",
+   "reason": "the crop missed the letter; the page prints the master"
   }
  ],
  "kept": []

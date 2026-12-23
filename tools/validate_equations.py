@@ -1,6 +1,6 @@
 """
 validate_equations.py - phase 3 of the validation system (SE-5): check a chapter's displayed
-equations, and its inline formulas with scripts, against a second, blind reading of the scan.
+equations and inline formulas against a second, blind reading of the scan.
 
     python tools/validate_equations.py check FILE --section "Chapter II"   # exit 1 on any FAIL
     python tools/validate_equations.py check FILE --pages 11-33
@@ -14,8 +14,8 @@ equations, and its inline formulas with scripts, against a second, blind reading
 pages plus the displayed equations of printed p. 20 (tests/equations/p020.md), with the files
 in tests/equations/. The design is docs/design/thesis-digitization/validation.md, phase 3.
 
-What is compared. Every displayed equation ($$...$$) and every inline formula ($...$) that has
-a subscript or superscript is cut out of the 300 DPI page as a crop. Where it is on the page
+What is compared. Every displayed equation ($$...$$) and every inline formula ($...$)
+is cut out of the 300 DPI page as a crop. Where it is on the page
 comes from the committed RapidOCR reading (tools/validate_prose.py `read`), aligned with the
 master the way the prose check aligns them. A fresh vision context reads each crop alone with
 docs/design/thesis-digitization/equation-prompt.md, never seeing the master, and its LaTeX is
@@ -215,9 +215,13 @@ class _Parser:
             return [(path, "\\frac{")] + a + [(path, "}{")] + b + [(path, "}")]
         if name == "sqrt":
             self._space()
-            if self.t[self.i:self.i + 1] == "[":
-                self.i = self.t.index("]", self.i) + 1
-            return [(path, "√(")] + self.operand(path) + [(path, ")")]
+            opening = "√("
+            if self.t[self.i:self.i + 1] == "[":  # the 3 of a cube root
+                end = self.t.index("]", self.i)
+                # Inside the root's own mark: as a superscript it would equal x^{3}\sqrt{T}.
+                opening = "√[" + render(eq_tokens(self.t[self.i + 1:end])[0]) + "]("
+                self.i = end + 1
+            return [(path, opening)] + self.operand(path) + [(path, ")")]
         if name in ("begin", "end"):
             env = self.group_text().rstrip("*")
             if name == "begin" and env == "array":
@@ -297,14 +301,15 @@ TAG_WORD = re.compile(r"\(?(" + NUMBER + r")\)?[.,;:]*")
 
 
 def formulas(page_text):
-    """[(kind, tex, start, end)] on one page: every display formula, and every inline one
-    with a script. HTML comments are blanked first."""
+    """[(kind, tex, start, end)] on one page: every display formula and every inline one.
+    HTML comments are blanked first. An inline formula is listed whatever it holds: a rule such
+    as "only one with an accent" would drop $[\\bar{K}]$ from the list with its bar."""
     blank = vp.COMMENT.sub(lambda m: " " * len(m.group(0)), page_text)
     out = []
     for m in FORMULA.finditer(blank):
         if m.group(1) is not None:
             out.append(("display", m.group(1), m.start(), m.end()))
-        elif re.search(r"[_^]", m.group(2)):
+        else:
             out.append(("inline", m.group(2), m.start(), m.end()))
     return out
 
@@ -1092,6 +1097,10 @@ def self_check():
                                                            "\\end{matrix}\\right]"),
          "bmatrix and \\left[ matrix differ")
     must(t("[K]^{-1}") != t("[K]^{1}") and t("[T]^T") != t("[T]"), "a lost minus or transpose")
+    root = [("", "√("), ("", "T"), ("", ")"), ("", "b")]
+    must(t("\\sqrt{T}b") == root and t("\\sqrt[3]Tb") == [("", "√[3](")] + root[1:],
+         "the index of a root is not read as printed")
+    must(t("x\\sqrt[3]{T}") != t("x^{3}\\sqrt{T}"), "a root's index reads as a superscript")
     must(eq_tokens("a \\tag{2.16}")[1] == ["(2.16)"], "the tag is not read")
     must(render(t("[K_{22}]^{-1}")) == "[K_{22}]^{-1}", "render is wrong")
     # row-entry: a bracket after a row break is an entry unless it holds a length.
@@ -1159,6 +1168,19 @@ def self_check():
     must(len(got) == 1 and got[0]["box"][0] > stress[2],
          f"case 'greek': the crop of $\\sigma_y$ takes in the word before it: "
          f"{[(it['name'], it['box']) for it in got]} (`stress` ends at x {stress[2]})")
+    # no-script: an inline formula with no script is read too, so its bar cannot go missing,
+    # and dropping the bar must not take the formula off the list.
+    ntext = "<!-- page 1 -->\n\nThe matrix $[\\bar{M}]$ is full\n"
+    nread = {"1": reading_for([("The matrix [M] is full", [450, 500, 1110, 560])])}
+    nargs = ({"readings": {}}, EMPTY_LEDGER, {"1": "Chapter II"})
+    items = check_text(ntext, ["1"], nread, {"readings": {}}, *nargs)["items"]
+    must([it["name"] for it in items] == ["$[\\bar{M}]$"],
+         "case 'no-script': an inline formula with no script is not listed")
+    barred = {"readings": {items[0]["crop"]: {"latex": "[\\bar{M}]"}}}
+    must(not check_text(ntext, ["1"], nread, barred, *nargs)["fails"],
+         "case 'no-script': the clean page fails")
+    dropped = check_text(ntext.replace("\\bar{M}", "M"), ["1"], nread, barred, *nargs)["fails"]
+    must([f["type"] for f in dropped] == ["inline"], "case 'no-script': a dropped bar passes")
 
     def sub(old, new, text=base, count=1):
         must(text.count(old) == count, f"bad case text {old!r}")
