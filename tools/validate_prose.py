@@ -1304,21 +1304,35 @@ def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
 
 
 def row_order(line, h):
-    """Put each segment after one it sits a full row below, where the two overlap across.
+    """Put the printed rows of one line in order, upper row first.
 
-    The line rule chains two printed rows into one line through a subscript between them
-    (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and two rows that start at the same
-    margin then sort by a pixel of x, the lower row first. In place; h is the median height.
+    The line rule chains two printed rows into one line through a small mark between them
+    (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and sorting by x then mixes the rows.
+    A segment at the line's left margin, a full half height below another there and under it,
+    starts a new row; a subscript (`F` `a` `=`) sits beside its letter and does not. Each
+    segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
+    a segment goes after one it sits a full half height below, where the two overlap across.
+    In place; h is the median height.
     """
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
+
+    def below(a, b):
+        """b is a full half height above a, and the two overlap across."""
+        overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
+        narrow = min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
+        return overlap > 0.5 * narrow and mid(b) < mid(a) - 0.5 * h  # guard: row-order
+    left = min(s["box"][0] for s in line)
+    starts = []
+    for s in sorted((s for s in line if s["box"][0] - left < h), key=mid):  # guard: row-margin
+        if not starts or below(s, starts[-1]):  # guard: row-start
+            starts.append(s)
+    # The sort is stable: within a row, the order by x that read_page() gave stays.
+    line.sort(key=lambda s: min(range(len(starts)), key=lambda i: abs(mid(s) - mid(starts[i]))))
     for _ in range(len(line)):  # a bubble pass per segment: enough for any order
         for i in range(len(line) - 1):
-            a, b = line[i], line[i + 1]
-            overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
-            narrow = min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
-            if overlap > 0.5 * narrow and mid(b) < mid(a) - 0.5 * h:  # guard: row-order
-                line[i], line[i + 1] = b, a
+            if below(line[i], line[i + 1]):
+                line[i], line[i + 1] = line[i + 1], line[i]
 
 
 def read_regions(label, engine, png_path, height, render, dest, boxes, rereads, roman=False):
@@ -1785,7 +1799,7 @@ def self_check():
                                word_results=[[(t, 0.99, q)] for (t, *_), q in
                                              zip(spans, quads)])
     got = [[seg["text"] for seg in line] for line in read_page(rows, "p.png", 1000)[0]]
-    if got != [["top", "mid", "low", "v", "w"]]:
+    if got != [["top", "v", "mid", "w", "low"]]:
         sys.exit(f"self-check: case 'row-order': the rows read as {got}")
     # read_page bands: a band read again on its own adds the words the page read missed, in
     # page pixels, and drops a word that meets a segment the page read already has.
@@ -2023,8 +2037,21 @@ def self_check():
         sys.exit("self-check: case 'band-meets': _meets is wrong at an edge")
     # row_order: a row is a full half height above, measured at the middles of the boxes.
     for case, boxes, want in [("row-same", [[0, 110, 100, 150], [0, 100, 100, 140]], "ab"),
-                              ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba")]:
-        line = [{"text": t, "box": b} for t, b in zip("ab", boxes)]
+                              ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba"),
+                              # The lower row's end sits under nothing it overlaps.
+                              ("row-start", [[0, 122, 60, 162], [2, 100, 300, 140],
+                                             [70, 124, 160, 164], [310, 101, 400, 141]], "bdac"),
+                              # Two heights away from the margin are one row: `x^2 y_i`.
+                              ("row-margin", [[0, 100, 100, 140], [110, 85, 130, 115],
+                                              [140, 122, 160, 152]], "abc"),
+                              # A subscript beside the line's first letter: `F_a = 2`.
+                              ("row-subscript", [[0, 100, 30, 140], [28, 130, 50, 160],
+                                                 [60, 100, 90, 140]], "abc"),
+                              # A stack away from the margin, lowest first: `k = N/D x`.
+                              ("row-stack", [[0, 100, 30, 140], [60, 140, 90, 180],
+                                             [61, 100, 91, 140], [62, 60, 92, 100],
+                                             [120, 100, 150, 140]], "adcbe")]:
+        line = [{"text": t, "box": b} for t, b in zip("abcde", boxes)]
         row_order(line, 40)
         if "".join(seg["text"] for seg in line) != want:
             sys.exit(f"self-check: case '{case}': row_order gave {line}")

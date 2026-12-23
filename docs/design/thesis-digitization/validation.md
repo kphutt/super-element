@@ -249,8 +249,10 @@ For the five reference pages they are in [`tests/prose/`](../../../tests/prose/)
 
 - `rapidocr/pNNN.json`: RapidOCR 3.10.0, the SE-2 settings, with every line's and word's box at
   300 DPI and the boxes it dropped. A second `read` reproduced all five files byte for byte.
-  Where a subscript on its own row chains two printed rows into one line, `read` keeps the
-  upper row first (`row_order()`); it changes none of the five files.
+  Where a small mark on its own row chains two printed rows into one line, `read` keeps the
+  upper row first (`row_order()`); it changes none of the five files. Two pieces at the
+  line's left margin, one under the other, mark the two rows, and each other piece goes to
+  the nearer one, so a caption's lower row no longer lands inside its upper row.
 - `judge.json`: the blind judge's reading of each crop, keyed by the crop's hash, with the
   model and the SHA-256 of [the judge prompt](judge-prompt.md).
 - `ledger.json`: 26 settled disagreements and one kept typo, "2,6.1" on p. 28.
