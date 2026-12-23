@@ -35,7 +35,8 @@ matter (list_sections()) is prose: only its pipes and delimiter row are left out
 and its leader dots out of the reading; a list table outside a `LIST OF TABLES` or `LIST OF
 FIGURES` section, or anything else inside one, fails (`list`). The master is aligned with the RapidOCR reading by edit distance; a
 hyphen that ends a reading line inside a word may be dropped for free, since the master joins
-a broken word. Every run of disagreeing characters is widened to the whole words of the
+a broken word, unless the chapter's readings print the same two words hyphenated inside a line
+(compounds()). Every run of disagreeing characters is widened to the whole words of the
 reading around it, and each such window is one FAIL line, unless the ledger settles it:
 
     FAIL thesis/02-x.md p. 38 line 4 [prose changed] master "number of" vs second reading "numbet of"

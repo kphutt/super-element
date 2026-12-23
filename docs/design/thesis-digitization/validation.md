@@ -1421,8 +1421,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   a script moved up or down (plant X1). Closed by phase 3: `validate_equations.py` reads every
   inline formula a second time and flags it (plant I1).
 - **Prose: a wrong hyphen join.** A hyphen ending a reading line may be dropped for free unless the
-  same chapter prints the two words hyphenated inside a line. Of the 13 compounds the chapters keep
-  at a line end, that protects 8. The other 5 are never printed that way in their chapter, so a
+  same chapter prints the two words hyphenated inside a line. Of the 14 compounds the chapters keep
+  at a line end, that protects 9. The other 5 are never printed that way in their chapter, so a
   wrong join of one still passes: "to-floor" (p. 6), "deformation-shapes" (p. 30), "super-element"
   (p. 31), "non-identical" (p. 174) and "y-direction" (p. 253). The opposite slip, a broken word
   that keeps its hyphen ("develop-ment"), passes too.
@@ -1433,8 +1433,10 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   equation's scripts unless it is a connecting word or a list marker. So the master dropping a printed token of
   3 or fewer characters that sits that close, inside the equation's span, and is not on the
   connecting-word list or a marker would be missed. A reading line whose characters mostly align with the
-  equation's own glyphs also counts as part of the equation.
-- **Five pages.** The judge's 0 errors are on 26 real and 14 planted spans. The ledger records
+  equation's own glyphs also counts as part of the equation. So a list marker printed on the
+  equation's own row, `(1)  [A] = [B]`, would be missed if the master dropped it; a marker on a
+  line of its own is not. No chapter page prints one that way.
+- **Five pages.** The judge's 0 errors are on 26 real and 15 planted spans. The ledger records
   each verdict, so its record over the chapters is the measure from here on.
 - **Equations: one model family reads twice.** The second reading, the judge and the master
   are all vision readings of one model family, so a misreading they share would pass. On the
