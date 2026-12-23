@@ -1635,7 +1635,7 @@ def cmd_check(args):
     ledger, bad = load_ledger(lpath)
     result = check_text(text, expected, load_readings(rdir, expected), ledger,
                         judge=load_judge(jpath))
-    result["fails"][:0] = bad
+    result["fails"] = bad + result["fails"]
     return report(label, result, args.verbose)
 
 
@@ -2286,9 +2286,11 @@ def self_check():
                               (agent, crop, {"readings": {crop: {"lines": ["x"]}}}, None)):
         if unread(e, c, judge) != want:
             sys.exit(f"self-check: case 'judge-first' gave {unread(e, c, judge)!r}, not {want!r}")
+    if check_text(broken, ["1", "2"], readings, {"settled": [agent], "kept": []})["fails"]:
+        sys.exit("self-check: case 'judge-first' (no judge given) failed an agent's entry")
     for judge, want in ((none_read, [{"page": "1", "type": "ledger", "line": w["line"],
                                       "detail": f"master 'versatlle': {why}"}]),
-                        ({"readings": {crop: {"lines": ["x"]}}}, []), (None, [])):
+                        ({"readings": {crop: {"lines": ["x"]}}}, [])):
         got = check_text(broken, ["1", "2"], readings, {"settled": [agent], "kept": []},
                          judge=judge)["fails"]
         if [dict(f) for f in got] != want:

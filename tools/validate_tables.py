@@ -1387,7 +1387,7 @@ def files_check(must, master, reading, empty, sub):
         for name, led, judged, want, text in (
                 ("read", [entry], {it["crop"]: {"lines": ["x"]}}, 0, "0 FAIL"),
                 ("unread", [entry], {}, 1, why), ("no-judge", [entry], None, 1, why),
-                ("no-ledger", None, None, 1, "[cell")):
+                ("no-ledger", None, None, 1, "0 settled in the ledger, 1 FAIL")):
             for path, key, data in ((tmp / "ledger.json", "settled", led),
                                     (tmp / "judge.json", "readings", judged)):
                 path.unlink(missing_ok=True)

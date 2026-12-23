@@ -1412,7 +1412,8 @@ def self_check():
         unread = "settled by an agent, but the judge has not read its crop"
 
         def settle_by_agent(kind, judged):
-            """A tree with one disagreement an agent settled, its crop read by the judge or not."""
+            """A tree with one disagreement an agent settled, its crop read by the judge or
+            not; judged None: the tree has no judge file at all."""
             base_entry = {"scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
 
             def go(t):
@@ -1458,12 +1459,16 @@ def self_check():
                 if kind != "table":
                     led["kept"] = []
                 write(ledger / out, json.dumps(led))
+                if judged is None:
+                    (readings / jout).unlink(missing_ok=True)
+                    return
                 write(readings / jout, json.dumps(
                     {"readings": {crop: {"lines": ["x"], "latex": "x"}} if judged else {}}))
             return go
         for kind in ("prose", "equation", "table"):
             regions = SYN_REGIONS if kind == "table" else SYN_BASE_REGIONS
             case(settle_by_agent(kind, False), unread, regions=regions)
+            case(settle_by_agent(kind, None), unread, regions=regions)
             res = case(settle_by_agent(kind, True), None, absent=unread, regions=regions)
             must(not res["fails"], f"case 'judge-first {kind}': {res['fails']}")
         # Lists of tables and figures (SE-32): a list table in its section is not an orphan
