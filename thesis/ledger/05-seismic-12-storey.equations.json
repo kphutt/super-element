@@ -617,28 +617,6 @@
       "reason": "the crop holds the text round the formula"
     },
     {
-      "page": "151",
-      "kind": "inline",
-      "tag": "$10^4$",
-      "master": "10^{4}",
-      "reading": "10^{?}",
-      "scan": "master",
-      "by": "agent",
-      "evidence": "crop 4b0166943a63bbc7 stops before or through the exponent, so the second reading `10^{?}` and the judge `10^{?}` put `?` there; on the 300 DPI page with the crop widened, the exponent is printed and the formula reads `10^{4}`",
-      "reason": "the crop cut off the exponent"
-    },
-    {
-      "page": "151",
-      "kind": "inline",
-      "tag": "$k_v$",
-      "master": "k_{v}",
-      "reading": "k_{v}=10^{4}and10^{3}kips/ft(14.6×10^{4}",
-      "scan": "master",
-      "by": "agent",
-      "evidence": "crop 5ecb31014d0130f9 holds the characters printed round the formula; the second reading `k_{v} = 10^{4} \\text{ and } 10^{3} \\text{ kips/ft } (14.6 \\times 10^{4}` and the judge `k_{v} = 10^{4} \\text{ and } 10^{3} \\text{ kips/ft } (14.6 \\times 10^{4}` both read the formula itself as the master's `k_{v}`, and on the 300 DPI page the extra characters are the text that the master writes next to it",
-      "reason": "the crop holds the text round the formula"
-    },
-    {
       "page": "153",
       "kind": "inline",
       "tag": "$10^4$",
@@ -769,17 +747,6 @@
       "by": "agent",
       "evidence": "crop 8d6e01845034e39c prints a typewriter x between 14.6 and 10; the readings write it `\\times` where the master keeps `x`, as it does in the prose; every other character agrees with the 300 DPI page",
       "reason": "two ways to write the same printed x"
-    },
-    {
-      "page": "161",
-      "kind": "inline",
-      "tag": "$k_a$",
-      "master": "k_{a}",
-      "reading": "?_{a}",
-      "scan": "master",
-      "by": "agent",
-      "evidence": "crop 84376f9fdef526c8 starts to the right of the k, so the readings put `?` for it; on the 300 DPI page the k is whole and the formula reads k with subscript a",
-      "reason": "the crop cut off the first letter"
     },
     {
       "page": "164",
@@ -1099,6 +1066,160 @@
       "by": "agent",
       "evidence": "crop eed353d47ae4e5cc cuts off the superscript, so the second reading gives only `T`; on the 300 DPI page the footnote prints T with a raised minus sign and 1, just under the 77 of `NBCC-1977` on the line above",
       "reason": "the crop cut off the superscript"
+    },
+    {
+      "page": "138",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}^{′}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop b63ec8ae56cfc97a: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the mark the second reading took for a prime is the comma after the formula",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "139",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 5f2fc66d33353be5: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "141",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 3f82736c7a14ab58: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "151",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop e2b5926056ffdc2f: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the same entry covers crops fa8efff94f358f78 and 516724b428dc5aaf on this page, whose subscripts are 24 and 23 pixels high",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "151",
+      "kind": "inline",
+      "tag": "$10^4$",
+      "master": "10^{4}",
+      "reading": "10^{5}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 70a76cbcf9b3f046 stops at the edge of the superscript, so the second reading guesses 5 and the judge puts `?`; on the 300 DPI page the whole superscript is a 4, with an ink speck before it",
+      "reason": "the crop cut off the exponent"
+    },
+    {
+      "page": "151",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}=10^{4}and10^{3}kips/ft(14.6x10^{4}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop a651d9f4df85b78b: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the rest of the line is the text the master writes next to it",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "155",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 2ecc9d7e38bd45ce: both readings give the subscript as a capital V; on the 300 DPI page it is 25 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "193",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "k",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 842983f7211696f8 stops inside the subscript, so both readings give `k`; on the 300 DPI page a small v is printed below and right of the k",
+      "reason": "the crop cut off the subscript"
+    },
+    {
+      "page": "203",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "(k",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 8692efd1a367fcd4 stops before the subscript and holds the caption's opening bracket, so both readings give `(k`; on the 300 DPI page a small v is printed below and right of the k",
+      "reason": "the crop cut off the subscript"
+    },
+    {
+      "page": "206",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "(k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 526de39ca28b3dc0: both readings give the subscript as a capital V; on the 300 DPI page it is 25 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the bracket is the caption's",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "210",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "(k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 6678f6479496e913: both readings give the subscript as a capital V; on the 300 DPI page it is 24 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the bracket is the caption's",
+      "reason": "a small v read as a capital V"
+    },
+    {
+      "page": "210",
+      "kind": "inline",
+      "tag": "$10^5$",
+      "master": "10^{5}",
+      "reading": "10^{5}kN/m))",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop 2b26080c4adec708 holds the unit after the formula; both readings read the formula itself as 10 with superscript 5, and on the 300 DPI page `kN/m))` is the caption text the master writes next to it",
+      "reason": "the crop holds the text round the formula"
+    },
+    {
+      "page": "210",
+      "kind": "ocr-tag",
+      "tag": "-",
+      "master": "",
+      "reading": "(14.6)",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "RapidOCR's `(14.6)` is the caption's `kips/ft (14.6 x` near the right margin; the page prints no equation number",
+      "reason": "a unit conversion in the caption near the right margin"
+    },
+    {
+      "page": "212",
+      "kind": "inline",
+      "tag": "$k_v$",
+      "master": "k_{v}",
+      "reading": "(k_{V}",
+      "scan": "master",
+      "by": "agent",
+      "evidence": "crop a55e11deeed8067c: both readings give the subscript as a capital V; on the 300 DPI page it is 26 pixels high, near the small letters typed on these pages (23 to 25) and well under the capitals (31 to 34), so it is a small v, as the master has it; the bracket is the caption's",
+      "reason": "a small v read as a capital V"
     }
   ],
   "kept": []

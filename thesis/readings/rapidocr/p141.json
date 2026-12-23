@@ -261,6 +261,50 @@
     "band": true
    },
    {
+    "text": "stiffness",
+    "score": 0.9996,
+    "box": [
+     1306,
+     679,
+     1569,
+     740
+    ],
+    "words": [
+     [
+      "stiffness",
+      [
+       1306,
+       679,
+       1569,
+       740
+      ]
+     ]
+    ],
+    "band": true
+   },
+   {
+    "text": "k",
+    "score": 0.9732,
+    "box": [
+     1585,
+     690,
+     1618,
+     729
+    ],
+    "words": [
+     [
+      "k",
+      [
+       1585,
+       690,
+       1618,
+       729
+      ]
+     ]
+    ],
+    "band": true
+   },
+   {
     "text": "This fact is attri-",
     "score": 0.9966,
     "box": [
@@ -2562,6 +2606,28 @@
    "why": "band: meets the full-page read"
   },
   {
+   "text": "ing",
+   "score": 1.0,
+   "box": [
+    1196,
+    677,
+    1292,
+    750
+   ],
+   "words": [
+    [
+     "ing",
+     [
+      1196,
+      677,
+      1287,
+      750
+     ]
+    ]
+   ],
+   "why": "band: meets the full-page read"
+  },
+  {
    "text": "4",
    "score": 0.9484,
    "box": [
@@ -2634,6 +2700,12 @@
    680,
    2420,
    772
+  ],
+  [
+   1196,
+   674,
+   1702,
+   780
   ]
  ]
 }
