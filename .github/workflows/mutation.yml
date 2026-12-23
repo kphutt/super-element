@@ -41,7 +41,7 @@ jobs:
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
     # Longer than the command's own limit below, so it stops first and prints its counts.
-    timeout-minutes: 75
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,4 +77,4 @@ jobs:
         run: >-
           python .mutation/skills/scripts/mutation/mutate.py "tools/${TOOL}.py"
           --tests "tests/self/test_${TOOL}.py" --base "${BASE}"
-          --python .mutation/tools/bin/python --timeout 3600
+          --python .mutation/tools/bin/python --timeout 11400
