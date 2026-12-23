@@ -17,6 +17,6 @@
   {"id": "M1", "page": "28", "expect": "flag", "find": "the $m^{\\underline{th}}$ level equation", "replace": "the $m^{\\underline{ht}}$ level equation", "note": "Swapped script letters in inline math: m^th as m^ht"},
   {"id": "M2", "page": "38", "expect": "flag", "find": "submatrix $[K_{22}]$", "replace": "submatrix $[K_{12}]$", "note": "Wrong subscript in inline math: [K_22] as [K_12]"},
   {"id": "X1", "page": "38", "expect": "limit", "find": "submatrix $[K_{22}]$", "replace": "submatrix $[K^{22}]$", "note": "Subscript moved to a superscript: [K_22] as [K^22]"},
-  {"id": "X2", "page": "8", "expect": "limit", "find": "particular, large-panel", "replace": "particular, largepanel", "note": "A real compound joined at a line end: \"large-panel\" as \"largepanel\""}
+  {"id": "X2", "page": "8", "expect": "flag", "find": "particular, large-panel", "replace": "particular, largepanel", "note": "A real compound joined at a line end: \"large-panel\" as \"largepanel\""}
  ]
 }

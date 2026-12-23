@@ -100,6 +100,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "58f52d0f1b5f48da": {
+   "lines": [
+    "large-",
+    "panel"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "6048b940317c38ec": {
    "lines": [
     "2,6.1"
