@@ -24,10 +24,12 @@ import os
 import struct
 import sys
 import tarfile
+import tempfile
 import urllib.error
 import urllib.request
 from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("validate_tables", ROOT / "tools" / "validate_tables.py")
@@ -210,6 +212,7 @@ def self_test():
     must(span("0.17") == (F("0.165"), F("0.175")), "span, rounded")
     must(span("-2.3", "cut") == (F("-2.4"), F("-2.3")), "span, cut below zero")
     must(span("2.3", "cut") == (F("2.3"), F("2.4")), "span, cut above zero")
+    must(span("0", "cut") == (0, 1) and span("-0.5", "cut") == (F("-0.6"), F("-0.5")), "span, cut near zero")
     must(span("2.3", "any") == (F("2.25"), F("2.4")), "span, either way above zero")
     must(span("-2.3", "any") == (F("-2.4"), F("-2.25")), "span, either way below zero")
     must(span("5350", unit=10) == (5345, 5355), "span, to the ten")
@@ -228,6 +231,10 @@ def self_test():
          and not can(("4.1", "100.0", "110.0", "-1"), tens=True)
          and not can(("4.1", "101", "111", "-1"), tens=True), "to the ten")
 
+    # To the ten, 100 and 110 meet at 105 and no further.
+    must(can(("4.1", "100", "110", "0.0"), tens=True) and not can(("4.1", "100", "110", "0.1"), tens=True),
+         "to the ten, its width")
+
     text = CHAPTER.read_text(encoding="utf-8")
     rows = read_rows(text)
     result = verdicts(rows)
@@ -240,10 +247,15 @@ def self_test():
     stops("a repaired row", "can't add up", verdicts, read_rows(text.replace(line, line.replace("-2.3", "0.0"))))
     stops("a missing row", "TABLE 4.1 has 3 rows", read_rows, text.replace(line + "\n", ""))
     stops("a word", "not three numbers", read_rows, text.replace(line, line.replace("-2.3", "none")))
+    stops("a short row", "not three numbers", read_rows, text.replace(line, "| 3 | 5350 | 5350 |"))
     stops("no table", "no TABLE 4.5", read_rows, text.replace("TABLE 4.5", "TABLE 9.5"))
     stops("too few rows", "31 rows", verdicts, rows[:-1])
     stops("no opening row", "opening row", verdicts,
           [("4.9", "", "1", "1", "0") if (r[0], *r[2:]) == OPENING else r for r in rows])
+    with mock.patch.dict(globals(), can=mock.Mock(side_effect=can)):
+        verdicts(rows)
+        asked = {c.args[1:] for c in can.call_args_list}
+    must(asked == {("round", False), ("round", True), ("cut", False), ("any", False), ()}, f"modes {asked}")
     stops("no slot", "once", build, text, "")
     stops("two slots", "once", build, text, SLOT * 2)
     made = build(text, f"<{SLOT}>")
@@ -272,8 +284,36 @@ def self_test():
              f"site file {files}")
     stops("no pages folder", "nothing was checked", published,
           {**clean, SITE_FILES: tar({"site/index.html": b""})}.get)
-    with contextlib.redirect_stdout(io.StringIO()):
-        must(finish([]) == 0 and finish(["https://x"]) == 1, "the exit code")
+
+    asked = []
+
+    def reply(request, timeout):
+        asked.append((request.full_url, request.get_header("User-agent"), request.get_header("Authorization")))
+        return io.BytesIO(b"body")
+
+    with mock.patch("urllib.request.urlopen", reply), mock.patch.dict(os.environ, GITHUB_TOKEN="t0"):
+        must(fetch(REPO) == b"body" and fetch(SITES[0]) == b"body", "what fetch returns")
+    must(asked == [(REPO, "adds-up-check", "Bearer t0"), (SITES[0], "adds-up-check", None)],
+         "the token goes to GitHub alone")
+
+    def run(*args, **changes):
+        with mock.patch.dict(globals(), changes), contextlib.redirect_stdout(io.StringIO()) as said:
+            return main(list(args)), said.getvalue().split()[0]
+
+    with tempfile.TemporaryDirectory() as folder:
+        here = Path(folder)
+        out = here / "page.html"
+        must(run("--check", OUT=out) == (1, "FAIL"), "--check, no page")
+        with mock.patch.dict(TABLES["4.9"], size=(1, 1)):
+            stops("a crop that changed size", "changed size", page)
+        with mock.patch.dict(globals(), OUT=out, page=lambda: "\u2019\n", ROOT=here):
+            must(run() == (0, "wrote") and out.read_bytes() == b"\xe2\x80\x99\n", "writing the page")
+            must(run("--check") == (0, "clean"), "--check, the same page")
+        must(run("--check", OUT=out, page=lambda: "new") == (1, "FAIL"), "--check, an old page")
+    must(run("--live", published=lambda: []) == (0, "not"), "--live, clean")
+    must(run("--live", published=lambda: ["https://x"]) == (1, "FAIL"), "--live, published")
+    must(run("--live", published=mock.Mock(side_effect=urllib.error.URLError("down"))) == (1, "FAIL"),
+         "--live, a site that is down")
     print("self-test passed")
     return 0
 
