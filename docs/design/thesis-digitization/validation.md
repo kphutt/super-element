@@ -126,7 +126,7 @@ settled, so if that text changes the entry no longer matches and the disagreemen
 A known typo that the master keeps on purpose, such as the "2,6.1" heading or the last term of
 Eq. (2.17), gets a ledger entry too, and the check then guards it: a later "fix" fails.
 
-Each settled prose entry says who settled it, in its `by` field, one of three values:
+Each settled entry, in every ledger, says who settled it, in its `by` field, one of three values:
 `blind judge` (the judge read the crop exactly as the master has it, written by `settle`),
 `person` (a person looked at the crop), or `agent` (an agent read the crops after the judge
 split, which is not a person). Any other value fails the ledger. An `agent` entry still needs a
@@ -971,6 +971,11 @@ values, or with the side check disabled, the self-test fails: 4 of 4.
 The phase 2 self-test cases and the fixtures of all three tools still pass, with no other output
 changed.
 
+The equation, table and program listing ledgers now have the same rule (SE-38), from the one list
+in `tools/validate_prose.py`, with a `ledger-by` case in each self-test. With the guard disabled,
+or with its string test removed, that tool's self-test fails: 6 of 6. No entry in
+`thesis/ledger/` had another value.
+
 ## Proof for SE-31: pages with no printed number
 
 The cover and the 16 dividers (`kind` `cover` or `divider` in `source/page-map.json`: the title
@@ -1368,9 +1373,6 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   beside its place on the scan, and `--all --sample 30` draws 30 in all, from all the ledgers
   together, to estimate how often the agent was wrong. The answers go to a file; the tool
   never edits a ledger.
-- **Settlers in the other ledgers.** Only the prose ledger restricts `by` to `blind judge`,
-  `person` or `agent`. The equation and table ledgers still accept any value, though the same
-  reason applies to them; they should get the same rule.
 
 - **Resolution.** `measure.py` cannot see a change smaller than its tolerance: half a step plus
   2 px is 0.044 unit on the (100,101/2) sketch and 0.063 on the (3,100,110,110/1,2,2) sketch,
