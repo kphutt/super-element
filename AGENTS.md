@@ -36,6 +36,8 @@ examples/    future demo artifacts (e.g. Panel-Super-Element-1978.html)
   `source/page-map.json`) starts with `<!-- page idx N -->`, N its PDF index there, and holds
   just what it prints, such as `CHAPTER I` and `INTRODUCTION`. Every page of a chapter's
   section is marked, in page map order.
+- **Underlined words:** in running text they are bold (`**Vol.4**`); an underlined heading is a
+  Markdown heading. The prose check ignores bold, so compare the bold words with the scan by eye.
 - **Equations and tables, for the checks:** a displayed equation is `$$...$$` with its printed
   number as `\tag{2.16}` (an equation restated later keeps its first number and must print the
   same), and a matrix row that starts with a bracket is braced, `\\ {[K_{21}]}`;
