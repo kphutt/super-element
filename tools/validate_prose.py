@@ -1310,7 +1310,8 @@ def row_order(line, h):
     (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and sorting by x then mixes the rows.
     A segment at the line's left margin, a full half height below another there and under it,
     starts a new row. A subscript (`F` `a` `=`) sits beside its letter and does not, nor do a
-    letter's two scripts, which have the letter to their left, higher than the lower one. A
+    letter's two scripts, which have the letter to their left, higher than the lower one, nor
+    a piece no taller than 0.6 of h, such as the `a` read under a joined `F_= 2`. A
     speck counts for none of these; a mark as tall as a short letter still can. Each
     segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
     a segment goes after one it sits a full half height below, where the two overlap across.
@@ -1338,7 +1339,9 @@ def row_order(line, h):
     left = min(s["box"][0] for s in real)
     starts = []
     for s in sorted((s for s in real if s["box"][0] - left < h), key=mid):  # guard: row-margin
-        if not starts or below(s, starts[-1]) and not scripts(starts[-1], s):  # guard: row-start
+        tall = s["box"][3] - s["box"][1] > 0.6 * h  # guard: row-under
+        if not starts or tall and below(s, starts[-1]) \
+                and not scripts(starts[-1], s):  # guard: row-start
             starts.append(s)
     # The sort is stable: within a row, the order by x that read_page() gave stays.
     line.sort(key=lambda s: min(range(len(starts)), key=lambda i: abs(mid(s) - mid(starts[i]))))
@@ -2097,6 +2100,15 @@ def self_check():
                               ("row-stack", [[0, 100, 30, 140], [60, 140, 90, 180],
                                              [61, 100, 91, 140], [62, 60, 92, 100],
                                              [120, 100, 150, 140]], "adcbe"),
+                              # A subscript read under a piece that joins its letter to
+                              # the rest of the formula, `F_= 2` over `a`, then `(3.1)`.
+                              ("row-under", [[0, 100, 200, 140], [30, 133, 55, 155],
+                                             [300, 102, 400, 142]], "abc"),
+                              ("row-under", [[0, 100, 200, 140], [30, 133, 55, 157],
+                                             [300, 102, 400, 142]], "abc"),
+                              # The same just past the margin, as on p. 54, and taller.
+                              ("row-margin", [[0, 100, 200, 140], [50, 130, 75, 155],
+                                              [300, 102, 400, 142]], "abc"),
                               # The known limit, `N/D = x`: `= x` lands after `N`.
                               ("row-stack", [[0, 80, 60, 112], [1, 116, 60, 148],
                                              [80, 100, 200, 128]], "acb")]:
