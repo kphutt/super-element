@@ -1,0 +1,59 @@
+{
+ "page": "idx 250",
+ "pdf_index": 250,
+ "dpi": 300,
+ "size": [
+  2550,
+  3300
+ ],
+ "engine": "rapidocr 3.10.0, onnxruntime 1.32.0, use_cls off, min_score 0.5",
+ "lines": [
+  [
+   {
+    "text": "ap",
+    "score": 0.6167,
+    "box": [
+     340,
+     634,
+     390,
+     674
+    ],
+    "words": [
+     [
+      "ap",
+      [
+       342,
+       634,
+       374,
+       666
+      ]
+     ]
+    ]
+   }
+  ],
+  [
+   {
+    "text": "REFERENCES",
+    "score": 0.9994,
+    "box": [
+     1121,
+     1605,
+     1419,
+     1662
+    ],
+    "words": [
+     [
+      "REFERENCES",
+      [
+       1135,
+       1605,
+       1413,
+       1662
+      ]
+     ]
+    ]
+   }
+  ]
+ ],
+ "dropped": []
+}

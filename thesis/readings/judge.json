@@ -9192,6 +9192,549 @@
    ],
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0425fa3151fe7d03": {
+   "lines": [
+    "McGraw-Hill,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "04389d94cc6e9d65": {
+   "lines": [
+    "Panel"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "061d9adfcc2c1eec": {
+   "lines": [
+    "Vol.40,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0d52e6000f0867b3": {
+   "lines": [
+    "April"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1a521e9f3e17c664": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1c574b206060b229": {
+   "lines": [
+    "l'exécution"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1ff392b0404fb540": {
+   "lines": [
+    "Vol.3,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "20bdac8b49617628": {
+   "lines": [
+    "No.ST1,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2682a9a530e69433": {
+   "lines": [
+    "Ph.D.Thesis."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2874f0292119539d": {
+   "lines": [
+    "Suspended-Floor"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "29792ae720501dfb": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2e1f704aee6a8863": {
+   "lines": [
+    "Engineering,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "33a19760fb20756f": {
+   "lines": [
+    "Civil"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "349fb0ee8644f1b3": {
+   "lines": [
+    "No.EM1,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "34b4b7c8a987e782": {
+   "lines": [
+    "73-11,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3795226a89b7425b": {
+   "lines": [
+    "and"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "379b9a5eb95db7a2": {
+   "lines": [
+    "ST12,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "384e39877b1b15cd": {
+   "lines": [
+    "M., \"Bolted"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "38c005a2cfce4cfc": {
+   "lines": [
+    "ASCE, Vol.86,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3abb4e415946fbd1": {
+   "lines": [
+    "Vol.4,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "450eaa1bfc006ece": {
+   "lines": [
+    "A.P.,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4beb92851ba0b4a2": {
+   "lines": [
+    "Prentice-Hall,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4fc6a081e8b8317b": {
+   "lines": [
+    "format.\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "50a56b72de9dfae3": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5bfc1a300a33ddc0": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "61658a384071e447": {
+   "lines": [
+    "Holze,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "67882829e306e81f": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6eb90be77e7388b5": {
+   "lines": [
+    "Structural"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "713f83e4638ec5b3": {
+   "lines": [
+    "Vol.9,No.7,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "720976a0d95ef22e": {
+   "lines": [
+    "Vol.8,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "769c8238e9b8cb05": {
+   "lines": [
+    "Modeling"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "76a2a5381763a0b1": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "79748284cbcb2668": {
+   "lines": [
+    "\"Design"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "7b0b32e4a3484867": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "80a5184d6442267e": {
+   "lines": [
+    "Substitution\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "825d266a2ffa077b": {
+   "lines": [
+    "UCB/EERC-77/09,",
+    "College"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "84f8d0914024c6de": {
+   "lines": [
+    "Yamamoto, Y.,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "860bc9a512746232": {
+   "lines": [
+    "Company,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "86f05d0ca97bdb50": {
+   "lines": [
+    "\"Analysis of"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8c63c53cc2b0b872": {
+   "lines": [
+    "Structures,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8dd280997d1373d6": {
+   "lines": [
+    "for Distributed"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8f1117863d8903b7": {
+   "lines": [
+    "Popov"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8fb5836688b0db78": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9409deeaaa2e36c2": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "94e18f10927bbc6c": {
+   "lines": [
+    "Walls,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "95bd05566ec5aafc": {
+   "lines": [
+    "Large"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "95fe5ba8d00730aa": {
+   "lines": [
+    "April"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a61849ae7d8ba284": {
+   "lines": [
+    "Press,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a8890877308ca7cd": {
+   "lines": [
+    "April"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a960a811799f87e9": {
+   "lines": [
+    "[39]?"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ad9fc9e41f2372b9": {
+   "lines": [
+    "W.E.",
+    "\"Numerical"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "afe2927824cd80e4": {
+   "lines": [
+    "American"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b0f73cae953c50f0": {
+   "lines": [
+    "",
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b27ccc9cf3ddf30e": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b75f739dfc0e7090": {
+   "lines": [
+    "Systems,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bc1b21b5708b39f2": {
+   "lines": [
+    "Panels,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bffa6933d38ccac6": {
+   "lines": [
+    "Vol.55,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c011e494c639a5d1": {
+   "lines": [
+    "Solid"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c2995d68ba7e2694": {
+   "lines": [
+    "Vol.103,No.ST1,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c53657a11ccce0c7": {
+   "lines": [
+    "Algorithm,",
+    "International"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cba9a49647c88517": {
+   "lines": [
+    "pp.171-189."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "ccb073cd97b67ed3": {
+   "lines": [
+    "1966."
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d2d896ba9ba7dd8f": {
+   "lines": [
+    "Walls\". International"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d48222080488e539": {
+   "lines": [
+    "Panel Buildings,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d5557ff670ea60ee": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d8f663edb9a813f7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d8f906fe914011cf": {
+   "lines": [
+    "McGraw-Hill"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e20fe659d932755f": {
+   "lines": [
+    "Buildings,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e4e66231e069a8c5": {
+   "lines": [
+    "Systems,\""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e811bc5be9c795d6": {
+   "lines": [
+    "Sept.1??5,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f0dcf202c9b6b33a": {
+   "lines": [
+    "Journal"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f102ae0dd8fd7214": {
+   "lines": [
+    "McGraw-Hill,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f15d15860d553b60": {
+   "lines": [
+    "of Aeronautics"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f41f0ed68cf7157f": {
+   "lines": [
+    "C??adian"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fa34eaf43093b3c8": {
+   "lines": [
+    "\"Vibration"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fbd8f6d8b87ce2f3": {
+   "lines": [
+    "Concrete"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "feb914da892b4dbd": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   }
  }
 }
