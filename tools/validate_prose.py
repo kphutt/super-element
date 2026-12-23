@@ -2206,6 +2206,10 @@ def self_check():
          ["idx 9", "1", "2"], None),
     ]
     readings["idx 9"] = synthetic_reading(["CHAPTER I"])
+    # page-order names the page before it.
+    found = parse_pages("".join(f"<!-- page {n} -->\n" for n in (1, 3, 2)))[1]
+    if [(x["page"], x["detail"]) for x in found] != [("2", "marker out of order, after p. 3")]:
+        sys.exit(f"self-check: a page out of order gave {found}")
     # Two numbered pages swapped are one finding (SE-36), and it does not hide an unnumbered
     # page that is out of the page map's order as well.
     swapped = f"<!-- page 2 -->\n\n{master2}\n\n<!-- page 1 -->\n\n{master1}\n"
