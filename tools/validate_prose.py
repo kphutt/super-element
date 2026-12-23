@@ -1309,7 +1309,8 @@ def row_order(line, h):
     The line rule chains two printed rows into one line through a small mark between them
     (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and sorting by x then mixes the rows.
     A segment at the line's left margin, a full half height below another there and under it,
-    starts a new row; a subscript (`F` `a` `=`) sits beside its letter and does not. Each
+    starts a new row. A subscript (`F` `a` `=`) sits beside its letter and does not, nor do a
+    letter's two scripts, which have the letter to their left, higher than the lower one. Each
     segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
     a segment goes after one it sits a full half height below, where the two overlap across.
     In place; h is the median height.
@@ -1317,15 +1318,24 @@ def row_order(line, h):
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
 
+    def over(a, b):
+        """The two overlap across by more than half the narrower one."""
+        overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
+        return overlap > 0.5 * min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
+
     def below(a, b):
         """b is a full half height above a, and the two overlap across."""
-        overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
-        narrow = min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
-        return overlap > 0.5 * narrow and mid(b) < mid(a) - 0.5 * h  # guard: row-order
+        return over(a, b) and mid(b) < mid(a) - 0.5 * h  # guard: row-order
+
+    def scripts(a, b):
+        """a and b are a letter's superscript and subscript; the letter is no mere speck."""
+        return any(mid(s) < mid(b) and s["box"][0] < b["box"][0] and not over(s, a)
+                   and not over(s, b) and s["box"][3] - s["box"][1] > 0.5 * h
+                   for s in line)  # guard: row-scripts
     left = min(s["box"][0] for s in line)
     starts = []
     for s in sorted((s for s in line if s["box"][0] - left < h), key=mid):  # guard: row-margin
-        if not starts or below(s, starts[-1]):  # guard: row-start
+        if not starts or below(s, starts[-1]) and not scripts(starts[-1], s):  # guard: row-start
             starts.append(s)
     # The sort is stable: within a row, the order by x that read_page() gave stays.
     line.sort(key=lambda s: min(range(len(starts)), key=lambda i: abs(mid(s) - mid(starts[i]))))
@@ -2047,6 +2057,24 @@ def self_check():
                               # A subscript beside the line's first letter: `F_a = 2`.
                               ("row-subscript", [[0, 100, 30, 140], [28, 130, 50, 160],
                                                  [60, 100, 90, 140]], "abc"),
+                              # A first letter with two scripts: `K_e^T = `.
+                              ("row-scripts", [[0, 100, 30, 140], [31, 80, 50, 105],
+                                               [31, 130, 50, 155], [60, 100, 90, 140]], "abcd"),
+                              # Two rows, with a speck left of both and level with the lower.
+                              ("row-speck", [[0, 145, 10, 155], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "bdac"),
+                              # The same, with the speck level with the upper row.
+                              ("row-speck", [[0, 118, 10, 128], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "abdc"),
+                              # A lower row of two pieces, its first under the upper row.
+                              ("row-letter", [[0, 118, 30, 158], [5, 100, 300, 140],
+                                              [35, 125, 300, 165]], "bac"),
+                              # An indented row, then a row that starts `K^2`.
+                              ("row-indent", [[0, 130, 30, 170], [35, 60, 300, 100],
+                                              [31, 115, 50, 140]], "bac"),
+                              # `K^2 =`, then a row under it whose start is a pixel further in.
+                              ("row-power", [[0, 100, 30, 140], [2, 135, 45, 175],
+                                             [31, 80, 50, 105], [60, 100, 90, 140]], "acdb"),
                               # A stack away from the margin, lowest first: `k = N/D x`.
                               ("row-stack", [[0, 100, 30, 140], [60, 140, 90, 180],
                                              [61, 100, 91, 140], [62, 60, 92, 100],
