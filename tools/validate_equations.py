@@ -27,12 +27,12 @@ must be equal. Unlike the prose glyph rule, $K_{22}$ and $K^{22}$ differ here.
 Checks that read nothing, on the master alone:
   brace     every formula's braces balance, and no `$` is left unpaired
   tag       a new \\tag number is the next one: (2.16) after (2.15), (2.30a) after (2.29),
-            (2.30b) after (2.30a). A gap counts only where the file holds every page between
-            the two equations. A tag in another chapter's numbering, or a tag seen before, is
-            a restatement: it must print the same tokens as its first appearance, in this
-            file or in the chapter file that defines it (`restated`), except a piece that a
-            `kept` entry for that page and tag pins, one pin per occurrence; one no file
-            defines fails
+            (2.30b) after (2.30a); an appendix numbers its own by its letter, (A.1). A gap
+            counts only where the file holds every page between the two equations. A tag in
+            another chapter's numbering, or a tag seen before, is a restatement: it must print
+            the same tokens as its first appearance, in this file or in the chapter file that
+            defines it (`restated`), except a piece that a `kept` entry for that page and tag
+            pins, one pin per occurrence; one no file defines fails
   reference every "Eq. (n)" or "Eqs. (a) and (b)" in the prose names a tag the master has,
             or a group of lettered tags (na), (nb) when no unlettered (n) exists
 And one that reads the scan without a vision model:
@@ -275,10 +275,11 @@ def braces_balance(tex):
 # Formulas in the master, and where each is on the page
 # ----------------------------------------------------------------------------
 FORMULA = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$", re.S)
-REF = re.compile(r"\bEqs?\.\s*((?:\(\s*[0-9]+[.,][0-9]+[a-z]?\s*\)(?:\s*(?:,|and|to|-|–|or)\s*)*)+)")
-REF_TAG = re.compile(r"\(\s*([0-9]+[.,][0-9]+[a-z]?)\s*\)")
+NUMBER = r"(?:[0-9]+|[A-Z])[.,][0-9]+[a-z]?"  # 2.16, 2.30a, or A.1 in Appendix A
+REF = re.compile(r"\bEqs?\.\s*((?:\(\s*" + NUMBER + r"\s*\)(?:\s*(?:,|and|to|-|–|or)\s*)*)+)")
+REF_TAG = re.compile(r"\(\s*(" + NUMBER + r")\s*\)")
 REF_WORD = re.compile(r"(?i)eqs?\.?|and|or|to|through|-|,")
-TAG_WORD = re.compile(r"\(?([0-9]+[.,][0-9]+[a-z]?)\)?[.,;:]*")
+TAG_WORD = re.compile(r"\(?(" + NUMBER + r")\)?[.,;:]*")
 
 
 def formulas(page_text):
@@ -399,15 +400,18 @@ def roman(s):
 
 
 def chapter_of(label, sections):
-    """The chapter number a page's equation numbers use, or None outside a chapter."""
-    sec = sections.get(label, "")
-    m = re.fullmatch(r"Chapter ([IVX]+)", sec)
-    return roman(m.group(1)) if m else None
+    """What a page's equation numbers start with: the chapter's number, an appendix's letter
+    ((A.1) in Appendix A), or None elsewhere."""
+    m = re.fullmatch(r"Chapter ([IVX]+)|Appendix ([A-Z])", sections.get(label, ""))
+    return (m.group(2) or roman(m.group(1))) if m else None
 
 
 def parse_tag(tag):
-    m = re.fullmatch(r"\(([0-9]+)[.]([0-9]+)([a-z]?)\)", tag)
-    return (int(m.group(1)), int(m.group(2)), m.group(3)) if m else None
+    m = re.fullmatch(r"\(([0-9]+|[A-Z])[.]([0-9]+)([a-z]?)\)", tag)
+    if not m:
+        return None
+    ch = m.group(1)
+    return (int(ch) if ch.isdigit() else ch, int(m.group(2)), m.group(3))
 
 
 def successors(t):
@@ -1251,6 +1255,38 @@ def self_check():
                        sections)["fails"]
     must(any(f["type"] == "reference" for f in found),
          "case 'reference-group': Eq. (2.1) was taken for the group of (2.12) and (2.13)")
+    # appendix-tag: Appendix A numbers its equations (A.1), (A.2), and every tag rule, the
+    # references and the margin numbers hold for them as they do for a chapter's.
+    def lettered(text):
+        return re.sub(r"\b2\.(\d)", r"A.\1", text)
+
+    aocr = {"1": reading_for([(lettered(x), box) for x, box in rows_a]),
+            "2": reading_for([(lettered(x), box) for x, box in rows_b], 1)}
+    asecond = {"readings": {k: {"latex": lettered(v["latex"])}
+                            for k, v in second["readings"].items()}}
+    abase = lettered(base)
+    must([parse_tag(x) for x in ("(2.30b)", "(A.1)", "(A)", "(AB.1)")]
+         == [(2, 30, "b"), ("A", 1, ""), None, None],
+         "case 'appendix-tag': parse_tag reads an equation number wrongly")
+
+    def appendix(text, readings=aocr, first="Appendix A"):
+        return check_text(text, ["1", "2"], readings, asecond, {"readings": {}}, EMPTY_LEDGER,
+                          {"1": first, "2": "Appendix B"})["fails"]
+    found = appendix(abase)
+    must(not found, f"case 'appendix-tag': a clean appendix failed: {found}")
+    must(set(tags_in_text(abase, "a.md", {"1": "Appendix A", "2": "Appendix B"}))
+         == {"(A.1)", "(A.2)"}, "case 'appendix-tag': the index lacks the appendix's equations")
+    margin = {**aocr, "1": reading_for([(lettered(x), box) for x, box in rows_a[:4]]
+                                       + [("(A.3)", [1900, 900, 2050, 960])])}
+    for what, tag, found in (
+            ("a gap", "tag", appendix(sub("\\tag{A.2}", "\\tag{A.4}", abase))),
+            ("a first number other than 1", "tag", appendix(sub(
+                "\\tag{A.1}$$\n\n$$[K_{22}]", "\\tag{A.5}$$\n\n$$[K_{22}]", abase))),
+            ("another appendix's letter", "tag", appendix(abase, first="Appendix B")),
+            ("a reference to no equation", "reference",
+             appendix(sub("From Eq. (A.1)", "From Eq. (A.7)", abase))),
+            ("a margin number the master lacks", "ocr-tag", appendix(abase, margin))):
+        must(any(f["type"] == tag for f in found), f"case 'appendix-tag': {what} was accepted")
     # ledger-page: an entry on a page no checked file holds fails, settled or kept; the same
     # entry passes when another file sharing the ledger holds that page.
     stray_settled = {**entry_template(), "page": "83"}
