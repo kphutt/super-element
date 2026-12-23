@@ -112,7 +112,9 @@ def panel(mode, nodes):
     for n in NODES:
         rest = place(mode, n, 0)
         out.append(line([rest, place(mode, n, float(nodes[n][0]))], SOFT, 0.8))
-    out.append(line([(ox, oy)] + [place(mode, n, float(nodes[n][0])) for n in NODES], INK, 2.5))
+    tip = ", ".join(f"node {n}: {nodes[n][0]}" for n in NODES)
+    out.append(f"<g><title>Mode {mode}, reference [41], {tip}</title>"
+               + line([(ox, oy)] + [place(mode, n, float(nodes[n][0])) for n in NODES], INK, 2.5) + "</g>")
     out.append(line([(ox - 12, oy), (ox + INCH / 2 + 12, oy)], INK, 4))
     for col, (name, color, kind) in enumerate(SERIES, 1):
         for n in NODES:
@@ -170,7 +172,7 @@ def self_check():
             raise RedrawError("the self-test's row is not in the chapter once")
         return text.replace(row, new)
 
-    for col, new in enumerate(("0.858 | 0.803 | 1.0", "0.758 | 0.813 | 1.0", "0.758 | 0.803 | 0.9")):
+    for col, new in enumerate(("0.757 | 0.803 | 1.0", "0.758 | 0.804 | 1.0", "0.758 | 0.803 | 0.999")):
         if render(shapes(swap(f"|  | 2 | {new} |"))) == good:
             bad.append(f"a changed digit in number column {col + 1} left the drawing the same")
     for name, new, says in (

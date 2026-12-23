@@ -10,7 +10,7 @@
 <polyline points="120.0,105.0 175.8,49.2" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="160.0,105.0 215.9,49.1" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="200.0,105.0 256.0,49.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="120.0,425.0 125.0,340.0 138.4,246.6 156.5,148.5 175.8,49.2 215.9,49.1 256.0,49.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>Mode 1, reference [41], node 1: 0.089, node 2: 0.328, node 3: 0.651, node 4: 0.997, node 5: 0.998, node 6: 1.0</title><polyline points="120.0,425.0 125.0,340.0 138.4,246.6 156.5,148.5 175.8,49.2 215.9,49.1 256.0,49.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
 <polyline points="108.0,425.0 212.0,425.0" fill="none" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="124.9" cy="340.1" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 1, node 1, Consistent mass: 0.087</title></circle>
 <circle cx="138.3" cy="246.7" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 1, node 2, Consistent mass: 0.327</title></circle>
@@ -32,7 +32,7 @@
 <polyline points="530.0,105.0 586.0,49.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="570.0,105.0 598.2,76.8" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="610.0,105.0 610.0,105.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="530.0,425.0 543.1,331.9 564.1,230.9 577.3,137.7 586.0,49.0 598.2,76.8 610.0,105.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>Mode 2, reference [41], node 1: 0.234, node 2: 0.609, node 3: 0.845, node 4: 1.0, node 5: 0.504, node 6: 0.0</title><polyline points="530.0,425.0 543.1,331.9 564.1,230.9 577.3,137.7 586.0,49.0 598.2,76.8 610.0,105.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
 <polyline points="518.0,425.0 622.0,425.0" fill="none" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="543.7" cy="331.3" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 2, node 1, Consistent mass: 0.245</title></circle>
 <circle cx="563.6" cy="231.4" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 2, node 2, Consistent mass: 0.600</title></circle>
@@ -54,7 +54,7 @@
 <polyline points="120.0,585.0 66.7,638.3" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="160.0,585.0 105.6,639.4" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="200.0,585.0 144.0,641.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="120.0,905.0 144.2,800.8 162.4,702.6 130.8,654.2 66.7,638.3 105.6,639.4 144.0,641.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>Mode 3, reference [41], node 1: 0.432, node 2: 0.758, node 3: 0.192, node 4: -0.952, node 5: -0.972, node 6: -1.0</title><polyline points="120.0,905.0 144.2,800.8 162.4,702.6 130.8,654.2 66.7,638.3 105.6,639.4 144.0,641.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
 <polyline points="108.0,905.0 212.0,905.0" fill="none" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="144.6" cy="800.4" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 3, node 1, Consistent mass: 0.439</title></circle>
 <circle cx="165.0" cy="700.0" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 3, node 2, Consistent mass: 0.803</title></circle>
@@ -76,7 +76,7 @@
 <polyline points="530.0,585.0 474.0,641.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="570.0,585.0 540.3,614.7" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="610.0,585.0 610.0,585.0" fill="none" stroke="#666666" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="530.0,905.0 563.2,791.8 568.1,706.9 522.6,672.4 474.0,641.0 540.3,614.7 610.0,585.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g><title>Mode 4, reference [41], node 1: 0.592, node 2: 0.681, node 3: -0.133, node 4: -1.0, node 5: -0.530, node 6: 0.0</title><polyline points="530.0,905.0 563.2,791.8 568.1,706.9 522.6,672.4 474.0,641.0 540.3,614.7 610.0,585.0" fill="none" stroke="#191919" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
 <polyline points="518.0,905.0 622.0,905.0" fill="none" stroke="#191919" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="562.5" cy="792.5" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 4, node 1, Consistent mass: 0.580</title></circle>
 <circle cx="570.0" cy="705.0" r="6.5" fill="none" pointer-events="all" stroke="#257de0" stroke-width="2.5"><title>Mode 4, node 2, Consistent mass: 0.715</title></circle>
