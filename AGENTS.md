@@ -124,7 +124,7 @@ quote. `ref` takes a branch or a full commit hash:
 gh workflow run full-check.yml -f ref=<branch or commit>
 ```
 
-### The mutation check: every PR that changes a tool runs it
+### The mutation check: every PR that changes a tool with a self-test runs it
 
 It breaks each line a branch changed in one tool, in small ways, and reports every break the
 tool's self-test does not notice. It is the shared command in
@@ -139,7 +139,12 @@ The PR quotes the run and its last line. The run fails while any break is missed
 miss need no new test, and the PR lists them as such: a change only to the wording of a message,
 and a change inside the self-test's own code, which nothing else tests. Any other miss is fixed
 with a test, or shown in the PR to change nothing the tool does. Each `tests/self/test_<tool>.py`
-only runs that tool's self-test, so new cases go in the tool's self-test.
+only runs that tool's self-test (and, for `redraw`, its `--check`), so new cases go in the
+tool's self-test.
+
+The tools with no self-test (`digitize.py`, `fetch_scan.py` and the others the workflow does not
+list) are not covered. When a change only deletes lines or edits comments, the run fails because
+there is nothing to mutate; the PR quotes that line instead.
 A PR whose only change to a tool is new `CROPS` entries skips this check: `python
 tools/validate.py` compares each entry with the scan.
 

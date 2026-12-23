@@ -2,7 +2,7 @@
 # every break the tool's self-test does not notice. The command is the shared one in
 # kphutt/skills, never a copy. Started by hand on a pushed branch that contains this file:
 #
-#     gh workflow run mutation.yml --ref <branch> -f tool=<name> [-f base=<branch or commit>]
+#     gh workflow run mutation.yml --ref <branch> -f tool=<name> [-f base=<commit or origin/branch>]
 #
 # It is not a required check. The run fails when a mutant survives, times out or breaks the run,
 # when the tests fail with no mutant, and when nothing was mutated. Needs no scan.
@@ -25,7 +25,7 @@ on:
           - validate_prose
           - validate_tables
       base:
-        description: Mutate the lines changed since the branch left this branch or commit
+        description: Mutate the lines changed since the branch left this commit or origin/<branch>
         default: origin/main
 
 permissions:
