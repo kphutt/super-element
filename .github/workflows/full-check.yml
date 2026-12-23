@@ -44,7 +44,8 @@ jobs:
         run: git log -1 --format='%H %s'
 
       - name: Install the pinned packages
-        run: python -m pip install --require-hashes --only-binary :all: -r tools/requirements.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
 
       # Checks the download against the SHA-256 pinned in the script.
       - name: Fetch the scan from the university
