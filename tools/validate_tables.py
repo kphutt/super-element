@@ -443,11 +443,11 @@ def ledger_fails(ledger):
     return fails
 
 
-def check_table(text, number, reading, ledger):
+def check_table(text, number, reading, ledger, judge=None):
     """Check TABLE <number> in a master text against a reading. Returns {fails, items, notes}.
 
     Each item is one comparison: part, where, master and reading values, the crop pieces the
-    judge reads, and whether it agrees.
+    judge reads, and whether it agrees. judge: the judge file's data, for vp.unread().
     """
     fails = ledger_fails(ledger)
     notes, items = [], []
@@ -485,7 +485,7 @@ def check_table(text, number, reading, ledger):
         add("caption", "-", mg, rg, [_box(cap)] if cap else [])
     if parts.get("words"):
         word_items(master, reading, parts, add)
-        return settle(number, reading, ledger, items, fails, notes)
+        return settle(number, reading, ledger, items, fails, notes, judge)
     h = parts["line_h"]
     ncols = numeric_columns(master["rows"])
     names = master["header"]
@@ -541,10 +541,10 @@ def check_table(text, number, reading, ledger):
         r, pieces = got[k] if k < len(got) else ("", [])
         m, r = label_glyphs(m), label_glyphs(r)  # guard: label-mark
         add("label", f"group {k + 1}", m, r, pieces)  # guard: label
-    return settle(number, reading, ledger, items, fails, notes)
+    return settle(number, reading, ledger, items, fails, notes, judge)
 
 
-def settle(number, reading, ledger, items, fails, notes):
+def settle(number, reading, ledger, items, fails, notes, judge):
     """Settle the items against the ledger: {fails, items, notes}."""
     pins = {(e["table"], e["part"], e["where"], e["master"], e["reading"]): e
             for e in ledger.get("settled", []) if set(e) == LEDGER_KEYS}
@@ -557,6 +557,10 @@ def settle(number, reading, ledger, items, fails, notes):
         if pin in pins:  # guard: settled
             used.add(pin)
             it["settled"] = pins[pin]
+            why = vp.unread(pins[pin], it["crop"], judge)
+            if why:
+                fails.append(Fail(part="ledger", where=it["where"],
+                                  detail=f"{it['part']} {it['where']}: {why}"))
             continue
         fails.append(Fail(part=it["part"], where=it["where"], master=it["master"],
                           reading=it["reading"], item=it))
@@ -815,13 +819,20 @@ def apply_plants(text, number):
     return out
 
 
+def cmd_check(args):
+    label, text, number, _, reading, lpath, jpath = resolve(args)
+    res = check_table(text, number, reading, load_json(lpath, {"settled": []}),
+                      load_json(jpath, {"readings": {}}))
+    return report(label, number, res, args.verbose)
+
+
 def cmd_fixtures(args):
     label, text, number, crop, reading, lpath, jpath = resolve(args)
     ledger = load_json(lpath, {"settled": []})
     judge = load_json(jpath, {"readings": {}})
     status = 0
     print(f"## The verified fixture: TABLE {number}")
-    clean = check_table(text, number, reading, ledger)
+    clean = check_table(text, number, reading, ledger, judge)
     if report(label, number, clean) or clean["notes"]:
         status = 1
     raw = check_table(text, number, reading, {"settled": []})
@@ -849,7 +860,7 @@ def cmd_fixtures(args):
     print("| Plant | What was planted | Flagged | FAIL line | Judge read | Verdict |")
     print("|---|---|---|---|---|---|")
     for plant, planted in apply_plants(text, number):
-        res = check_table(planted, number, reading, ledger)
+        res = check_table(planted, number, reading, ledger, judge)
         base = {format_fail(label, number, f) for f in clean["fails"]}
         new = [f for f in res["fails"] if format_fail(label, number, f) not in base]
         line, read, vs = "-", "-", "-"
@@ -1020,6 +1031,14 @@ def self_check():
          "case 'settled' did not settle its entry")
     must(check_table(sub("0.229", "0.219", broken), "1.1", reading, {"settled": [entry]})["fails"],
          "case 'settled': a changed cell stayed settled")
+    # judge-first: an agent's entry whose crop the judge never read fails (SE-65).
+    for judge, want in (({"readings": {it["crop"]: {"lines": ["x"]}}}, []),
+                        ({"readings": {}}, [{
+                            "part": "ledger", "where": it["where"],
+                            "detail": f"{it['part']} {it['where']}: "
+                                      f"{vp.unread(entry, it['crop'], {'readings': {}})}"}])):
+        got = check_table(broken, "1.1", reading, {"settled": [entry]}, judge)["fails"]
+        must([dict(f) for f in got] == want, f"case 'judge-first' gave {got}")
     # judge-master: the judge settles only on an exact match with the master.
     for lines, want in ((["0.229"], "master"), (["0.239"], "reading"), (["0.2?9"], "split")):
         got, _ = verdict(it, {"readings": {it["crop"]: {"lines": lines}}})
@@ -1361,6 +1380,21 @@ def files_check(must, master, reading, empty, sub):
              f"case 'settle-file' wrote {ledger} ({code}, {out!r})")
         must(not check_table(broken, "1.1", reading, {"settled": ledger})["fails"],
              "case 'settle-file': the entry does not settle the cell")
+        # check: the command reads the ledger and the judge file it is given; a missing one is
+        # empty (SE-65).
+        why = "settled by an agent, but the judge has not read its crop"
+        entry = {**ledger[0], "by": "agent"}
+        for name, led, judged, want, text in (
+                ("read", [entry], {it["crop"]: {"lines": ["x"]}}, 0, "0 FAIL"),
+                ("unread", [entry], {}, 1, why), ("no-judge", [entry], None, 1, why),
+                ("no-ledger", None, None, 1, "0 settled in the ledger, 1 FAIL")):
+            for path, key, data in ((tmp / "ledger.json", "settled", led),
+                                    (tmp / "judge.json", "readings", judged)):
+                path.unlink(missing_ok=True)
+                if data is not None:
+                    path.write_text(json.dumps({key: data}), encoding="utf-8")
+            code, out = run(cmd_check, "check", str(chapter), *opts)
+            must(code == want and text in out, f"case 'check-{name}' gave {code}, {out!r}")
 
 
 def words_check(must, seg, empty):
@@ -1491,9 +1525,7 @@ def main(argv):
         print("self-test passed")
         return 0
     if args.cmd == "check":
-        label, text, number, crop, reading, lpath, _ = resolve(args)
-        return report(label, number, check_table(text, number, reading,
-                                                 load_json(lpath, {"settled": []})), args.verbose)
+        return cmd_check(args)
     return {"crops": cmd_crops, "settle": cmd_settle, "judge-merge": cmd_judge_merge,
             "read": cmd_read, "fixtures": cmd_fixtures, "sideways": cmd_sideways}[args.cmd](args)
 
