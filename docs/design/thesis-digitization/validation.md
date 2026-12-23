@@ -897,7 +897,7 @@ without this a page of one table failed the 10% band on 0 characters against 6.
 **On the real pages.** [`tests/prose/regions/`](../../../tests/prose/regions/) holds printed
 p. 68 (FIG. 3.4) and p. 97 (TABLE 4.4) as transcribed pages, their RapidOCR readings (made by
 `validate_prose.py read --pages 68,97`, the same settings as phase 2's), the blind judge's
-readings, a ledger and five plants. Checked by the prose check on `main` before this change,
+readings, a ledger and six plants. Checked by the prose check on `main` before this change,
 with the same ledger, the two pages gave 8 FAIL lines: 6 windows pairing the image links and
 table rows with the figure labels and cell numbers, and both pages' counts. Now:
 
@@ -1297,7 +1297,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-11-29 — a missing ledger fails, where the three tools read it as empty — judgment call (every `settle` command writes the ledger, so a chapter file without one has never been settled; an empty ledger file is the record that it was)
 
-2026-11-29 — the prose check leaves tables and figures out of both sides: the caption line, pipe rows and image links from the master, and every reading word wholly inside the crop's `CROPS` region from the reading; a figure's caption stays prose — data: `python tools/validate_prose.py fixtures` → on pp. 68 and 97 the check went from 8 FAIL lines to 2 real disagreements, both settled, and all 5 plants (a dropped caption line, a removed image link, a table row repeated as prose, invented prose beside a table, a caption with no crop) still fail
+2026-11-29 — the prose check leaves tables and figures out of both sides: the caption line, pipe rows and image links from the master, and every reading word wholly inside the crop's `CROPS` region from the reading; a figure's caption stays prose — data: `python tools/validate_prose.py fixtures` → on pp. 68 and 97 the check went from 8 FAIL lines to 2 real disagreements, both settled, and all 6 plants (a dropped caption line, a removed image link, a table row repeated as prose, invented prose beside a table, a caption with no crop, a table shown only as its crop) still fail
 
 2026-11-29 — the prose count band counts each ledger-settled window as the master has it — data: `python tools/validate_prose.py fixtures` → p. 97, a page of one table, failed the band on 0 master characters against 6 reading characters, all of them the page number and blots that the ledger settles
 
