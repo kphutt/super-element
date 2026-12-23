@@ -4,6 +4,7 @@ validate_listing.py - checks a converted program listing against the scan, cell 
     python tools/validate_listing.py --self-test
     python tools/validate_listing.py fixtures        # the real half page and its planted errors
     python tools/validate_listing.py picture 273R --out DIR   # straightened, for a blind reader
+    python tools/validate_listing.py picture 258 --out DIR    # the same, with its rows numbered
     python tools/validate_listing.py place 273R READING.txt   # a reading, put in its columns
 
 Appendix D prints its program on 18 pages scanned sideways (kind `rotated_listing` in
@@ -18,6 +19,12 @@ straightens the sheet onto it, and compares the text with it:
   because a reader cannot count them; the ink rule holds the columns;
 - shape: a character looks more like the others of its own kind than like any other kind.
   I and 1 count as one kind: this printer's two look the same.
+
+Appendix C prints four more pages of the same printer's output upright: input decks and a list of
+file records, the pages of UPRIGHT. Each is one sheet, named by its page number, and a cell of it
+is a row and a column of the paper. They hold no FORTRAN cards, so the sequence and form rules do
+not apply, and neither does the check for a printed line above or below the text: a dropped first
+or last row is the reading rule's to catch.
 
 A real difference is settled by an entry in the ledger. An entry that settles nothing fails.
 A shape just under the limit may have an entry and needs none, because two computers can put the
@@ -40,6 +47,19 @@ FIXTURES = ROOT / "tests" / "listing"
 CW, CH = 20, 32          # one straightened cell, in pixels
 NUMBER_BOX = (2045, 230, 2180, 325)    # the page number, printed across the listing: left out
 GLYPH_W, GLYPH_H = (3, 20), (12, 26)   # a printed character's size at 300 DPI
+ACROSS, DOWN = (17.5, 20), (28, 33)    # the printed spacing of columns and of rows, likewise
+# The upright pages: each one's crop in tools/measure.py CROPS, and the boxes (x0, y0, x1, y1) in
+# that crop's pixels that hold a drawing or handwriting between the lines, left out.
+UPRIGHT = {
+    "258": ("appendix-c-input-1-2", ((1565, 1215, 1920, 2270), (1130, 1612, 1920, 2270))),
+    "259": ("appendix-c-input-3", ((1000, 1481, 1970, 2510),)),
+    "261": ("appendix-c-files-1", ((280, 112, 540, 560), (853, 856, 1420, 1035))),
+    "262": ("appendix-c-files-2", ((307, 600, 622, 865),)),
+}
+# They are reproduced at sizes of their own, so the limits are wider.
+UPRIGHT_GLYPH = (4, 26), (12, 34)
+UPRIGHT_ACROSS, UPRIGHT_DOWN = (17.5, 25), (28, 40)
+PEN_LINE = 45            # a level run of ink this long is a drawn line: a character is under 27
 BLANK = 18               # less core ink than this is a blank cell
 CHARACTER = 40           # this much core ink or more is a character; between, either is allowed
 MARGIN = 0.05            # how much better another kind must fit before the shape rule speaks
@@ -70,23 +90,28 @@ class ListingError(Exception):
 # ----------------------------------------------------------------------------
 # The picture: a sheet's grid, and the sheet straightened onto it
 # ----------------------------------------------------------------------------
-def render(index):
-    """A listing page at 300 DPI, turned upright, as a grey array."""
+def scanned(index):
+    """A page of the scan at 300 DPI, as a grey array."""
     import pymupdf
     pix = pymupdf.open(SCAN)[index].get_pixmap(dpi=300, colorspace=pymupdf.csGRAY)
-    page = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width).copy()
+    return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width).copy()
+
+
+def render(index):
+    """A sideways listing page, turned upright, without its page number."""
+    page = scanned(index)
     x0, y0, x1, y1 = NUMBER_BOX
     page[y0:y1, x0:x1] = 255
     return np.ascontiguousarray(np.rot90(page, 3))
 
 
-def glyph_centres(grey):
+def glyph_centres(grey, width=GLYPH_W, height=GLYPH_H):
     """The (x, y) centre of every ink component the size of a character."""
     out = []
     for comp in _load("measure").components(grey < 128):
         (y0, x0), (y1, x1) = comp.min(0), comp.max(0)
         w, h = x1 - x0 + 1, y1 - y0 + 1
-        if GLYPH_W[0] <= w <= GLYPH_W[1] and GLYPH_H[0] <= h <= GLYPH_H[1]:
+        if width[0] <= w <= width[1] and height[0] <= h <= height[1]:
             out.append((x0 + w / 2, y0 + h / 2))
     return np.array(out, float).reshape(-1, 2)
 
@@ -115,15 +140,15 @@ def basis(c, r):
                      c * c * r / 2500, c * r * r / 2500, c ** 3 / 2500, r ** 3 / 2500], 1)
 
 
-def fit_grid(centres):
+def fit_grid(centres, across=ACROSS, down=DOWN):
     """(x map, y map, columns, rows) of the grid the character centres lie on."""
     x, y = centres.T
     slopes = np.arange(-0.02, 0.0201, 0.0005)
     tilt = max(slopes, key=lambda t: (np.histogram(
         y - t * x, np.arange(y.min() - 80, y.max() + 80, 3))[0].astype(float) ** 2).sum())
-    lean = max(slopes[::4], key=lambda q: pitch(x - q * y, 17, 21)[1])
-    ph, _, oy = pitch(y - tilt * x, 28, 33)
-    pw, _, ox = pitch(x - lean * y, 17.5, 20)
+    lean = max(slopes[::4], key=lambda q: pitch(x - q * y, across[0] - 0.5, across[1] + 1)[1])
+    ph, _, oy = pitch(y - tilt * x, *down)
+    pw, _, ox = pitch(x - lean * y, *across)
     r, c = np.round((y - tilt * x - oy) / ph), np.round((x - lean * y - ox) / pw)
     r, c = r - r.min(), c - c.min()
     for _ in range(8):
@@ -138,9 +163,9 @@ def fit_grid(centres):
     return sx, sy, int(c.max()) + 1, int(r.max()) + 1
 
 
-def straighten(grey, centres):
+def straighten(grey, centres, across=ACROSS, down=DOWN):
     """The sheet's ink (0 to 255) with every cell CW by CH pixels."""
-    sx, sy, cols, rows = fit_grid(centres)
+    sx, sy, cols, rows = fit_grid(centres, across, down)
     cols += SPARE
     gx, gy = np.meshgrid((np.arange(cols * CW) + 0.5) / CW - 0.5,
                          (np.arange(rows * CH) + 0.5) / CH - 0.5)
@@ -176,6 +201,30 @@ def sheets(grey):
     left, on_left = centres[:, 0] < middle, np.arange(grey.shape[1]) < middle
     return {"L": trim(straighten(np.where(on_left, grey, 255), centres[left])),
             "R": trim(straighten(np.where(on_left, 255, grey), centres[~left]))}
+
+
+def without_lines(grey):
+    """The page with every level run of ink PEN_LINE long or longer taken out."""
+    grey = grey.copy()
+    for row in grey:
+        edges = np.flatnonzero(np.diff(np.concatenate([[False], row < 128, [False]])))
+        for start, end in zip(edges[::2], edges[1::2]):
+            if end - start >= PEN_LINE:  # guard: pen-line
+                row[start:end] = 255
+    return grey
+
+
+def upright_sheet(name, lines=False):
+    """An upright page's one sheet, straightened: its crop, without the drawings. Long level lines
+    drawn through the text are taken out for the rules; lines=True keeps them, for a reader."""
+    crop, boxes = UPRIGHT[name]
+    index, x, y, w, h = _load("measure").CROPS[crop]
+    grey = scanned(index)[y:y + h, x:x + w].copy()
+    for x0, y0, x1, y1 in boxes:
+        grey[y0:y1, x0:x1] = 255
+    plain = without_lines(grey)
+    return straighten(grey if lines else plain, glyph_centres(plain, *UPRIGHT_GLYPH),
+                      UPRIGHT_ACROSS, UPRIGHT_DOWN)
 
 
 def trim(sheet):
@@ -369,10 +418,12 @@ def check(halves, ledger):
             items.append((half, "-", 0, "reading", "", "there is no second reading"))
         ink = core_ink(h["sheet"])
         h["top"] = place(h["lines"], ink)
-        found = list(ink_items(h["lines"], ink, h["top"])) + list(form_items(h["lines"]))
+        found = list(ink_items(h["lines"], ink, h["top"]))
+        if half not in UPRIGHT:  # guard: upright
+            seq, last = sequence_items(h["lines"], last)
+            found += [*form_items(h["lines"]), *seq]
         found += reading_items(h["lines"], h["reading"] or [])
-        seq, last = sequence_items(h["lines"], last)
-        items += [(half, *i) for i in found + seq]
+        items += [(half, *i) for i in found]
     shapes = list(shape_items(halves))
     items += [item for by, item in shapes if by > MARGIN]  # guard: shape
     # An entry may settle one of these, and none has to.
@@ -435,8 +486,11 @@ def spread(reading, ink):
 
 
 def half_page(name, drawn=None):
-    """The straightened sheet for a half page such as 273R. drawn: a dict that keeps each page's
-    two sheets between calls, for a caller that wants both: drawing a page takes seconds."""
+    """The straightened sheet for a half page such as 273R, or for an upright page such as 258.
+    drawn: a dict that keeps each sideways page's two sheets between calls, for a caller that
+    wants both: drawing a page takes seconds."""
+    if name in UPRIGHT:
+        return upright_sheet(name)
     drawn = {} if drawn is None else drawn
     m = HALF.fullmatch(name)
     pages = json.loads((ROOT / "source" / "page-map.json").read_text(encoding="utf-8"))["pages"]
@@ -452,21 +506,32 @@ def read_lines(path):
     return Path(path).read_text(encoding="utf-8").rstrip("\n").split("\n")
 
 
-def save(sheet, path):
-    """The sheet as a picture, black on white and twice its size."""
-    from PIL import Image
+def save(sheet, path, first=None):
+    """The sheet as a picture, black on white and twice its size. first: the number of its first
+    row, to print each row's number in a margin on the left."""
+    from PIL import Image, ImageDraw
     img = Image.fromarray((255 - sheet).astype(np.uint8))
-    img.resize((img.width * 2, img.height * 2), Image.LANCZOS).save(path)
+    img = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
+    if first is not None:
+        page = Image.new("L", (img.width + 100, img.height), 200)
+        page.paste(img, (100, 0))
+        pen = ImageDraw.Draw(page)
+        for r in range(img.height // (2 * CH)):
+            pen.text((10, r * 2 * CH + 16), str(first + r), fill=0, font_size=32)
+        img = page
+    img.save(path)
 
 
 def cmd_picture(name, out):
-    """The sheet in four overlapping bands, whole width, for a blind reader."""
-    sheet = half_page(name)
+    """The sheet in four overlapping bands, whole width, for a blind reader. An upright page's
+    rows are numbered, since a line there can be blank or hold one digit."""
+    sheet = upright_sheet(name, lines=True) if name in UPRIGHT else half_page(name)
     rows = sheet.shape[0] // CH
     step = -(-rows // 4)
     for k in range(4):
-        band = sheet[max(0, k * step - 1) * CH:((k + 1) * step + 1) * CH]
-        save(band, Path(out) / f"{name}-{k + 1}.png")
+        first = max(0, k * step - 1)
+        band = sheet[first * CH:((k + 1) * step + 1) * CH]
+        save(band, Path(out) / f"{name}-{k + 1}.png", first + 1 if name in UPRIGHT else None)
 
 
 def fixture():
@@ -624,6 +689,79 @@ def self_test_geometry(must):
     must((got == np.rot90(want, 3)).all(), "case 'render': the page is not turned upright")
 
 
+def self_test_upright(must):
+    """The upright pages: which of the scan is read, what is left out, and the wider print."""
+    # A level run of 45 dark pixels is a drawn line, at a row's end too; one of 44 is not.
+    page = np.full((4, 60), 255, np.uint8)
+    page[0, 3:48] = page[1, 15:] = page[2, 3:47] = 127
+    page[2, 47:] = 128
+    want, before = np.full((4, 60), 255, np.uint8), page.copy()
+    want[2] = page[2]
+    must((without_lines(page) == want).all(), "case 'pen': the wrong ink is taken out")
+    must((page == before).all(), "case 'pen': the page itself is changed")
+    # Characters as large as the upright pages print them, and one pixel past each limit.
+    page = np.full((60, 200), 255, np.uint8)
+    for x, (w, h) in zip((5, 25, 60, 100, 140), ((4, 12), (26, 34), (3, 20), (27, 20), (10, 35))):
+        page[10:10 + h, x:x + w] = 0
+    page[2:13, 180:190] = 0
+    must(np.allclose(sorted(map(tuple, glyph_centres(page, *UPRIGHT_GLYPH))), [(7, 16), (38, 27)]),
+         f"case 'upright-glyphs': {glyph_centres(page, *UPRIGHT_GLYPH)}")
+    # The widest and the narrowest print the limits allow for, straightened onto its grid.
+    for dx, dy in ((17.6, 28.2), (24.8, 39.6)):
+        c, r = (v.ravel().astype(float) for v in np.meshgrid(np.arange(60), np.arange(40)))
+        found = fit_grid(np.stack([90 + dx * c, 70 + dy * r], 1), UPRIGHT_ACROSS, UPRIGHT_DOWN)
+        must(found[2:] == (60, 40)
+             and np.allclose(basis(c, r) @ found[0], 90 + dx * c, rtol=0, atol=1e-6)
+             and np.allclose(basis(c, r) @ found[1], 70 + dy * r, rtol=0, atol=1e-6),
+             f"case 'upright-grid': print {dx} by {dy} is not followed")
+    # The crop, without its boxes; the pen's line stays for a reader and goes for the rules.
+    scan = np.full((900, 1300), 255, np.uint8)
+    for r in range(12):
+        for c in range(30):
+            y, x = 100 + 36 * r, 200 + 23 * c
+            scan[y:y + 24, x:x + 16] = 0
+    scan[150, 190:860] = 0
+    scan[200:300, 1000:1100] = scan[60:70, 300:310] = 0
+    kept, asked = dict(globals()), []
+
+    class Measure:
+        CROPS = {"a-crop": (9, 150, 80, 1000, 500)}
+        components = staticmethod(_load("measure").components)
+    globals().update(_load=lambda name: {"measure": Measure}[name],
+                     scanned=lambda index: asked.append(index) or scan,
+                     UPRIGHT={"9": ("a-crop", ((840, 110, 960, 230),))})
+    before = scan.copy()
+    try:
+        plain, pen = upright_sheet("9"), upright_sheet("9", lines=True)
+    finally:
+        globals().update(kept)
+    must(asked == [9, 9] and (scan == before).all(), "case 'upright-page': the wrong page")
+    must(plain.shape == pen.shape and plain.shape[0] == 12 * CH, "case 'upright-size': "
+         f"{plain.shape}, {pen.shape}")
+    ink = core_ink(plain)
+    must((ink[:, :30] > CHARACTER).all() and not ink[:, 30:].any(),
+         "case 'upright-sheet': a character is lost, or a box's drawing is kept")
+    gap = [sheet[CH:2 * CH, CW - 1].max() for sheet in (plain, pen)]
+    must(gap[0] < 30 and gap[1] > 60, f"case 'upright-pen': the line between letters: {gap}")
+    # The card rules leave an upright page alone; the others do not.
+    lines = ["12  34", "", "", "5"]
+    sheet = np.zeros((4 * CH, 8 * CW))
+    for r, c in ((0, 0), (0, 1), (0, 4), (0, 5), (3, 0)):
+        sheet[r * CH + 6:r * CH + 26, c * CW + 3:c * CW + 17] = 255
+
+    def found(half="258", lines=lines, reading=("12 34", "", "", "5")):
+        return check({half: {"lines": lines, "sheet": sheet, "reading": list(reading)}}, {})
+    must(found() == [], f"case 'upright-check': {found()}")
+    must([f for f in found("1L") if "[sequence]" in f], "case 'upright-check': a half page passes")
+    must(found(lines=["12  34", "", "", "57"]) == [
+        "FAIL 258 row 4 column 2 [ink] text '7', scan 'blank'",
+        "FAIL 258 row 4 column 2 [reading] text '7', reading ''"],
+        f"case 'upright-check': {found(lines=['12  34', '', '', '57'])}")
+    must(found(reading=("12 34", "", "5")) == [
+        "FAIL 258 row 4 column 1 [reading] text 'row 4', reading 'row 3'"],
+        f"case 'upright-check': {found(reading=('12 34', '', '5'))}")
+
+
 def self_test_rules(must):
     """The rules' limits, to the pixel, and their reports, to the letter."""
     def same(got, want, name):
@@ -745,6 +883,8 @@ def self_test_commands(must, drawn, lines):
         same([half_page(n, kept) for n in ("273L", "273R", "265L")],
              [("L", 303), ("R", 303), ("L", 295)], "half page kept")
         same(asked, [303, 295], "half page drawn once")
+        put(upright_sheet=lambda name: "upright " + name)
+        same(half_page("261"), "upright 261", "half page: an upright page")
         for name in ("262L", "273", "x273R"):
             try:
                 half_page(name)
@@ -770,7 +910,9 @@ def self_test_commands(must, drawn, lines):
             put(half_page=lambda name: asked.append(name) or drawn)
             # The pictures: every row in one of the four, with a row of overlap at each cut.
             saved = {}
-            put(save=lambda sheet, path: saved.update({path: sheet}))
+            firsts = []
+            put(save=lambda sheet, path, first=None:
+                firsts.append(first) or saved.update({path: sheet}))
             tall = np.arange(10 * CH * CW).reshape(10 * CH, CW)
             put(half_page=lambda name: asked.append(name) or tall)
             same(run("picture", "9L", "--out", str(tmp)), (0, ""), "picture")
@@ -778,11 +920,25 @@ def self_test_commands(must, drawn, lines):
                  and all(np.array_equal(got, tall[a * 32:b * 32]) for got, (a, b) in
                          zip(saved.values(), ((0, 4), (2, 7), (5, 10), (8, 10)))),
                  "case 'picture': the four pictures do not cover the sheet")
+            same(firsts, [None] * 4, "picture: a half page's rows are not numbered")
+            firsts.clear()
+            put(upright_sheet=lambda name, lines=False: asked.append((name, lines)) or tall)
+            same(run("picture", "258", "--out", str(tmp)), (0, ""), "picture: an upright page")
+            same(firsts, [1, 3, 6, 9], "picture: the number of each picture's first row")
+            put(upright_sheet=held["upright_sheet"])
             put(save=held["save"])
             made = []
 
             class Image:
                 LANCZOS = "smooth"
+
+                @classmethod
+                def new(cls, mode, size, fill):
+                    made.append(("new", mode, size, fill))
+                    return cls(np.zeros(size[::-1]))
+
+                def paste(self, other, at):
+                    made.append(("paste", other.a.shape, at))
 
                 def __init__(self, a, size=None):
                     self.a, (self.height, self.width) = a, a.shape
@@ -797,16 +953,32 @@ def self_test_commands(must, drawn, lines):
 
                 def save(self, path):
                     made.append(path)
+
+            class ImageDraw:
+                @staticmethod
+                def Draw(page):
+                    must(page.a.shape == (128, 120), "case 'save': the margin is drawn elsewhere")
+                    return ImageDraw
+
+                @staticmethod
+                def text(at, words, fill, font_size):
+                    made.append((at, words, fill, font_size))
             pil = sys.modules.get("PIL")
-            sys.modules["PIL"] = type("PIL", (), {"Image": Image})
+            sys.modules["PIL"] = type("PIL", (), {"Image": Image, "ImageDraw": ImageDraw})
             try:
                 save(np.array([[0.0, 255, 55]]), "x.png")
+                plain = list(made)
+                made.clear()
+                save(np.zeros((128, 20)), "y.png", 7)
             finally:
                 if pil is None:
                     del sys.modules["PIL"]
                 else:
                     sys.modules["PIL"] = pil
-            same(made, [([[255, 0, 200]], "uint8", (6, 2), "smooth"), "x.png"], "save")
+            same(plain, [([[255, 0, 200]], "uint8", (6, 2), "smooth"), "x.png"], "save")
+            same(made[1:], [("new", "L", (120, 128), 200), ("paste", (128, 20), (100, 0)),
+                            ((10, 16), "7", 0, 32), ((10, 80), "8", 0, 32), "y.png"],
+                 "save: the rows' numbers")
             (tmp / "end.txt").write_text("A\nBX\n\n", encoding="utf-8")
             same(read_lines(tmp / "end.txt"), ["A", "BX"], "read lines")
             # A reading in, the same words in their columns out.
@@ -814,7 +986,7 @@ def self_test_commands(must, drawn, lines):
             words = "\n".join(" ".join(x.split()) for x in lines if x)
             (tmp / "words.txt").write_text(words + "\n\n", encoding="utf-8")
             same(run("place", "8R", str(tmp / "words.txt")), (0, "\n".join(lines) + "\n"), "place")
-            same(asked, ["9L", "8R"], "the half page asked for")
+            same(asked, ["9L", ("258", True), "8R"], "the half page asked for")
             # The fixtures: the real files' names, with a line of a name outside ASCII.
             half = "\n".join(lines) + "\n"
             (tmp / "273R.txt").write_text(half, encoding="utf-8")
@@ -1071,6 +1243,7 @@ def self_test():
          and spread(["AAAA TOO LAST", "AAAA 2"], ink) == ["AAAA   TOO     LAST", "", "AAAA  2"],
          "case 'spread': words do not go to their own runs of ink")
     self_test_geometry(must)
+    self_test_upright(must)
     self_test_rules(must)
     self_test_commands(must, draw(left), left)
     print("self-test passed")

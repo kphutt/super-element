@@ -20,8 +20,8 @@ The page needs source/Peter-Thesis.pdf (python tools/fetch_scan.py) and tools/re
 Nothing is written unless every entry chosen has its card and every card its picture: an entry
 that matches no disagreement, or whose picture cannot be cut, stops the run (exit 1).
 
-The program listing's ledgers (`*.listing.json`) are not shown: their entries sit on single
-characters of a sideways sheet, which this page cannot cut out yet. --all leaves them out and
+The ledgers of printer output (`*.listing.json`) are not shown: their entries sit on single
+characters of a straightened sheet, which this page cannot cut out yet. --all leaves them out and
 says how many agent-settled entries that is.
 """
 import argparse
@@ -129,7 +129,7 @@ def located(tree, name):
     text = path.read_text(encoding="utf-8")
     ledger = json.loads((tree.thesis / "ledger" / name).read_text(encoding="utf-8"))
     listing = val.listing_pages(tree)
-    text = val.split_listing(name, text, [p for p in listing if p in expected])[0]
+    text = val.split_listing(name, text, {p: names for p, names in listing.items() if p in expected})[0]
     ocr = val.page_readings(tree, expected, listing)
     spots, notes = {}, []
 

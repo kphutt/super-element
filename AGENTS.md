@@ -31,8 +31,10 @@ examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by to
   models); code → fenced code blocks (the original FORTRAN kept **verbatim**).
 - **The program listing:** each sideways page of Appendix D holds two code blocks and nothing
   else, opened ```` ```fortran 265L ```` and ```` ```fortran 265R ```` after its two half pages,
-  with every character in its printed column. Its slips stay as printed. Any other code block
-  fails `tools/validate.py`.
+  with every character in its printed column. Its slips stay as printed. Pages 258, 259, 261 and
+  262 of Appendix C, marked `printout` in `source/page-map.json`, hold one block each, opened
+  ```` ```text 258 ````, beside the image link, which also shows what was drawn by hand. Any
+  other code block fails `tools/validate.py`.
 - **Page markers:** each printed page of a chapter file starts with `<!-- page N -->` (the
   printed number, or a lower-case roman numeral in the front matter), which
   `tools/validate_prose.py` uses to compare the file with the scan page by page. A page with
