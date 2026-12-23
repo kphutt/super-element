@@ -20,6 +20,8 @@ straightens the sheet onto it, and compares the text with it:
   I and 1 count as one kind: this printer's two look the same.
 
 A real difference is settled by an entry in the ledger. An entry that settles nothing fails.
+A shape just under the limit may have an entry and needs none, because two computers can put the
+same character on either side of the limit.
 """
 import argparse
 import importlib.util
@@ -41,6 +43,7 @@ GLYPH_W, GLYPH_H = (3, 20), (12, 26)   # a printed character's size at 300 DPI
 BLANK = 18               # less core ink than this is a blank cell
 CHARACTER = 40           # this much core ink or more is a character; between, either is allowed
 MARGIN = 0.05            # how much better another kind must fit before the shape rule speaks
+NEAR = 0.001             # a score this little under MARGIN can be over it on another computer
 KIND_MIN = 3             # a kind seen fewer times than this has no average picture
 SPARE = 2                # columns past the last letter: a comma or a period is too small to be one
 NAME_COLS = 4            # a card opens with its deck's four-character name
@@ -326,7 +329,8 @@ def distances(cells, averages):
 
 
 def shape_items(halves):
-    """(half, card, column, "shape", character, the kind it looks like) over every sheet."""
+    """(how much better the other kind fits, (half, card, column, "shape", character, the kind it
+    looks like)) for each character over every sheet that is over MARGIN or within NEAR of it."""
     keys, cells = pictures(halves)
     if not keys:
         return
@@ -344,10 +348,11 @@ def shape_items(halves):
         score[mine, j] = distances(cells[mine], rest[:, None]).ravel()
         for n in mine:
             other = min((i for i in range(len(known)) if i != j), key=lambda i: score[n, i])
-            if score[n, j] - score[n, other] > MARGIN:  # guard: shape
+            by = score[n, j] - score[n, other]
+            if by > MARGIN - NEAR:  # guard: near
                 half, r, c, ch = keys[n]
                 line = halves[half]["lines"][r]
-                yield half, card_of(line, r), c + 1, "shape", ch, str(known[other])
+                yield by, (half, card_of(line, r), c + 1, "shape", ch, str(known[other]))
 
 
 # ----------------------------------------------------------------------------
@@ -365,21 +370,25 @@ def check(halves, ledger):
         found += reading_items(h["lines"], h["reading"] or [])
         seq, last = sequence_items(h["lines"], last)
         items += [(half, *i) for i in found + seq]
-    items += shape_items(halves)
+    shapes = list(shape_items(halves))
+    items += [item for by, item in shapes if by > MARGIN]  # guard: shape
+    # An entry may settle one of these, and none has to.
+    near = [item for by, item in shapes if by <= MARGIN]
     fails, used = [], set()
     entries = ledger.get("settled", [])
     for n, e in enumerate(entries):
         if set(e) != LEDGER_KEYS or not e["evidence"]:  # guard: ledger
             fails.append(f"FAIL ledger entry {n} is malformed")
             used.add(n)
-    for half, card, column, rule, master, other in items:
+    for item in items + near:
+        half, card, column, rule, master, other = item
         key = {"half": half, "card": card, "column": column, "rule": rule, "master": master,
                "other": other}
         hit = [n for n, e in enumerate(entries)
                if n not in used and all(e[k] == v for k, v in key.items())]
         if hit:  # guard: settled
             used.add(hit[0])
-        else:
+        elif item not in near:
             fails.append(f"FAIL {half} {card} column {column} [{rule}] text {master!r}, "
                          f"{'reading' if rule == 'reading' else 'scan'} {other!r}")
     for n, e in enumerate(entries):
@@ -418,14 +427,18 @@ def spread(reading, ink):
     return out
 
 
-def half_page(name):
-    """The straightened sheet for a half page such as 273R."""
+def half_page(name, drawn=None):
+    """The straightened sheet for a half page such as 273R. drawn: a dict that keeps each page's
+    two sheets between calls, for a caller that wants both: drawing a page takes seconds."""
+    drawn = {} if drawn is None else drawn
     m = HALF.fullmatch(name)
     pages = json.loads((ROOT / "source" / "page-map.json").read_text(encoding="utf-8"))["pages"]
     index = {p["printed"]: p["index"] for p in pages if p["kind"] == "rotated_listing"}
     if not m or m.group(1) not in index:
         raise ListingError(f"{name} is not half of a listing page")
-    return sheets(render(index[m.group(1)]))[m.group(2)]
+    if m.group(1) not in drawn:
+        drawn[m.group(1)] = sheets(render(index[m.group(1)]))
+    return drawn[m.group(1)][m.group(2)]
 
 
 def read_lines(path):
@@ -667,14 +680,15 @@ def self_test_rules(must):
 
     noise = np.random.default_rng(2).random((CH, 12 * CW)) * 60
 
-    def shapes(line, *drawn):
+    def shapes(line, *drawn, least=MARGIN):
         """What the shape rule says of a line whose cells are drawn as mixes of A, B and C."""
         ink = {k: np.zeros((CH, CW)) for k in "ABC"}
         ink["A"][6:26, 3:7] = ink["B"][6:26, 13:17] = ink["C"][14:18, 3:17] = 255
         sheet = noise[:, :len(line) * CW].copy()
         for c, mix in enumerate(drawn):
             sheet[:, c * CW:(c + 1) * CW] += sum(ink[k] * part for k, part in mix.items())
-        return list(shape_items({"1L": {"lines": [line], "sheet": sheet, "top": 0}}))
+        found = list(shape_items({"1L": {"lines": [line], "sheet": sheet, "top": 0}}))
+        return [item for by, item in found if by > least]
     a, b, c = {"A": 1}, {"B": 1}, {"C": 1}
     same(shapes("AAA", a, a, a), [], "shape: one kind alone")
     same(shapes("AAAABBB", a, a, a, a, b, b, b), [], "shape: each as its own kind")
@@ -684,6 +698,10 @@ def self_test_rules(must):
     for part, want in ((0.51, []), (0.53, [("1L", "row 1", 4, "shape", "A", "B")])):
         smudged = {"A": 1 - part, "B": part}
         same(shapes("AAAABBB", a, a, a, smudged, b, b, b), want, "shape: the margin")
+    # And nearer by 0.0495, which is within NEAR of the margin, then by 0.0487, which is not.
+    for part, want in ((0.5183, [("1L", "row 1", 4, "shape", "A", "B")]), (0.518, [])):
+        smudged = {"A": 1 - part, "B": part}
+        same(shapes("AAAABBB", a, a, a, smudged, b, b, b, least=0), want, "shape: near")
     same([kind(ch) for ch in "I1L"], ["1", "1", "L"], "shape: I and 1 are one kind")
     same(shapes("AAAACC", a, a, a, c, c, c), [], "shape: a kind seen only twice")
     return shapes
@@ -715,6 +733,11 @@ def self_test_commands(must, drawn, lines):
     put(render=lambda index: index, sheets=lambda page: {"L": ("L", page), "R": ("R", page)})
     try:
         same([half_page(n) for n in ("273R", "265L")], [("R", 303), ("L", 295)], "half page")
+        kept, asked = {}, []
+        put(render=lambda index: asked.append(index) or index)
+        same([half_page(n, kept) for n in ("273L", "273R", "265L")],
+             [("L", 303), ("R", 303), ("L", 295)], "half page kept")
+        same(asked, [303, 295], "half page drawn once")
         for name in ("262L", "273", "x273R"):
             try:
                 half_page(name)
@@ -963,6 +986,21 @@ def self_test():
              "case 'ledger': a malformed entry passes")
     must(len(run(grown, ledger={"settled": [entry, entry]})) == 1,
          "case 'twice': one finding uses up two entries")
+    # A character just under the margin needs no entry and may have one; just over, it needs one.
+    def shaped(by, entries):
+        kept = globals()["shape_items"]
+        globals()["shape_items"] = lambda halves: [(by, ("1L", "BBBB 1", 7, "shape", "O", "U"))]
+        try:
+            return run(ledger={"settled": entries})
+        finally:
+            globals()["shape_items"] = kept
+    worn = dict(entry, card="BBBB 1", column=7, rule="shape", master="O", other="U")
+    for by, entries, want in (
+            (0.05, [], []), (0.05, [worn], []), (0.0501, [worn], []),
+            (0.0501, [], ["FAIL 1L BBBB 1 column 7 [shape] text 'O', scan 'U'"]),
+            (0.05, [worn, worn], ["FAIL ledger entry 1 (1L BBBB 1) settles nothing"])):
+        got = shaped(by, entries)
+        must(got == want, f"case 'near': {by} with {len(entries)} entries gives {got}")
     # The reports, word for word, and which entry is used.
     other = dict(entry, card="AAAA 12", column=19)
     must(run(grown, ledger={"settled": [other, entry, entry]}) == [

@@ -19,6 +19,10 @@ page and in the answers file. --score gives the share marked wrong, with a 95% r
 The page needs source/Peter-Thesis.pdf (python tools/fetch_scan.py) and tools/requirements.txt.
 Nothing is written unless every entry chosen has its card and every card its picture: an entry
 that matches no disagreement, or whose picture cannot be cut, stops the run (exit 1).
+
+The program listing's ledgers (`*.listing.json`) are not shown: their entries sit on single
+characters of a sideways sheet, which this page cannot cut out yet. --all leaves them out and
+says how many agent-settled entries that is.
 """
 import argparse
 import base64
@@ -44,6 +48,7 @@ OUT = ROOT / "review"   # gitignored
 ANSWERS = ("right", "wrong", "unsure")
 MARGIN = 170            # scan pixels at 300 DPI shown above and below the spot, about three lines
 AROUND = 120            # characters of the transcription shown either side of a prose spot
+LISTING = ".listing.json"
 KINDS = {"equations": "equation", "tables": "table"}
 
 
@@ -123,7 +128,9 @@ def located(tree, name):
         raise SheetError(f"{name}: no chapter file thesis/{stem}.md in ROADMAP.md")
     text = path.read_text(encoding="utf-8")
     ledger = json.loads((tree.thesis / "ledger" / name).read_text(encoding="utf-8"))
-    ocr = vp.load_readings(tree.thesis.joinpath(*val.READING_DIR), expected)
+    listing = val.listing_pages(tree)
+    text = val.split_listing(name, text, [p for p in listing if p in expected])[0]
+    ocr = val.page_readings(tree, expected, listing)
     spots, notes = {}, []
 
     def put(entry, **spot):
@@ -641,6 +648,24 @@ def self_check():
             vp.check_text, vp.crop_id, vp.crop_pieces = real
         must([got[json.dumps(x, sort_keys=True)]["boxes"] for x in pair] == [["aa"], ["bb"]],
              f"words settled twice on a page are shown at both places: {got}")
+        # In a chapter with listing pages, the listing's code is not read as prose.
+        whole, plain = md.read_text(encoding="utf-8"), tree.page_map.read_text(encoding="utf-8")
+        pmap = json.loads(plain)
+        next(p for p in pmap["pages"] if p["printed"] == "2")["kind"] = "rotated_listing"
+        val.write(tree.page_map, json.dumps(pmap))
+        val.write(md, whole.split("<!-- page 2 -->")[0] + "<!-- page 2 -->\n\n"
+                  "```fortran 2L\nPANE   1 CODE\n```\n\n```fortran 2R\nPANE   2 CODE\n```\n")
+        val.write(lpath, json.dumps({"settled": [e], "kept": []}))
+        real, seen = vp.check_text, []
+        vp.check_text = lambda *a: seen.append(real(*a)) or seen[-1]
+        try:
+            got = located(tree, "01-one.json")
+        finally:
+            vp.check_text = real
+        must(list(got) == [json.dumps(e, sort_keys=True)] and not seen[0]["fails"],
+             f"a chapter's listing is not read as prose: {seen[0]['fails']}")
+        val.write(tree.page_map, plain)
+        val.write(md, whole)
         must(refuses(lambda: located(tree, "09-none.json"), "no chapter file"),
              "a ledger with no chapter stops the run")
         moved = md.rename(tree.thesis / "away.md")
@@ -764,6 +789,18 @@ def self_check():
             args.seed = args.seed or 1
             must(out_file(args, ["01-one.json", "02-none.json"]) == OUT / f"{stem}.html",
                  f"{argv} names its page {stem}.html")
+        # A listing ledger is left out of --all, and said to be; named itself, it is refused.
+        listing = folder / "01-one.listing.json"
+        val.write(listing, json.dumps({"settled": [
+            {"half": "3L", "column": n, "by": by} for n, by in enumerate(
+                ("agent", "agent", "blind judge"))]}))
+        code, said = command("--all", "--out", page_file)
+        must(code == 0 and "NOTE left out 01-one.listing.json: 2 agent-settled entries" in said
+             and "wrote 2 readings" in said and said.count("NOTE") == 1,
+             f"--all leaves a listing ledger out and says so: {code}, {said}")
+        must(refuses(lambda: located(tree, listing.name), "not a prose"),
+             "a listing ledger named itself stops the run")
+        listing.unlink()
         many = [f"{k:02}-a-long-chapter-name.equations.json" for k in range(20)]
         short = [out_file(parser().parse_args(m), m).name for m in (many, many[1:], many[:-1])]
         must(all(len(x) < 60 for x in short) and short[0].startswith("20-ledgers-")
@@ -868,7 +905,12 @@ def run(args, tree, locate=located, cutter=pictures):
             data = saved(args.score)
             names = data["ledgers"]
         elif args.all:
-            names = [p.name for p in sorted(folder.glob("*.json"))]
+            every = [p.name for p in sorted(folder.glob("*.json"))]
+            names = [n for n in every if not n.endswith(LISTING)]
+            for n in every:
+                if n.endswith(LISTING):  # guard: listing-said
+                    held = chosen({n: json.loads((folder / n).read_text(encoding="utf-8"))})
+                    print(f"NOTE left out {n}: {len(held)} agent-settled entries")
         else:
             names = named(folder, args.ledger)
         if not names:  # guard: no-ledger
