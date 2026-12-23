@@ -8801,182 +8801,6 @@
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
-   "page": "126",
-   "master": "rigid,",
-   "reading": ",rigid,",
-   "before": "dasfully",
-   "after": "i.e.,ka=",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 6af244925672d2a3: 'rigid,' starts the line; the mark before it is a speck in the margin, level with the blots to its left",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "136",
-   "master": "107",
-   "reading": "10'",
-   "before": "ft(14.6x",
-   "after": "kN/m),re",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop e47315b96693ca2c: 10 with a raised 7, then 'kN/m)'",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "138",
-   "master": "(2)Baseshear,",
-   "reading": "e(2).Base.shear,",
-   "before": "",
-   "after": "baseover",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop e32057440ed4217d: '(2)' then 'Base shear,'; the marks beside '(2)' and before 'shear' are specks, and the other box is a blot in the page corner",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "140",
-   "master": "VM,are",
-   "reading": "Vare",
-   "before": "espectto",
-   "after": "showninF",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 94c72f6ea940fda7: V with subscript M and a comma, then 'are'; the reading lost the subscript and the comma",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "140",
-   "master": "5.9(a).",
-   "reading": "5.9(a):",
-   "before": "wninFig.",
-   "after": "Differen",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 381d702b4a83722e: '.9(a)' then a full stop; the ring above it is a speck like those on the lines round it",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "143",
-   "master": "9,",
-   "reading": "9,,",
-   "before": "ls3,6and",
-   "after": "forvario",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 2e000d93727fd981: '9,' with one comma; the second mark is a speck to its right",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "143",
-   "master": "kv.",
-   "reading": "ky.",
-   "before": "tiffness",
-   "after": "Themagni",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop a78089de27ea63f1: k with subscript v, then a full stop",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "143",
-   "master": "",
-   "reading": "217",
-   "before": "m107to10",
-   "after": "2kips/ft",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop cf0c37111202740b: the raised 2 of the '10^2' above and the raised 7 of the '10^7' below, both in the master in their own places; the '1' is a blot in the left margin",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "143",
-   "master": "level,two",
-   "reading": "leveltwo",
-   "before": "achfloor",
-   "after": "situatio",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 3ac432459690744a: 'level,' with a comma, then 'two'; a pen loop touches the comma's right side",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "148",
-   "master": "kv,",
-   "reading": "ky'",
-   "before": "tiffness",
-   "after": "overtheh",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 35ee33ae8605428e: k with subscript v, then a comma",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "148",
-   "master": "",
-   "reading": "8",
-   "before": "uctureis",
-   "after": "decrease",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 9584b57f37d1804d: a blot in the left margin, no character",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "150",
-   "master": "x",
-   "reading": "x,",
-   "before": "/ft(14.6",
-   "after": "103kN/m)",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop c31a66db1621e814: an x with a speck at its lower right; no comma is printed in '(14.6 x 10^3 kN/m)'",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "150",
-   "master": "(i.e.,kvleq",
-   "reading": "(i.e.;kv≤",
-   "before": "nnectors",
-   "after": "103kips/",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 4a5e2282b241ad56: '(i.e.,' then k with subscript v and the less-or-equal sign; a faint speck above the comma makes it look like a semicolon",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "150",
-   "master": "",
-   "reading": "7",
-   "before": "rmalized",
-   "after": "distribu",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 7799b583f6f82897: a speck in the right margin beside the page's edge line, no character",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "151",
-   "master": "",
-   "reading": ".",
-   "before": "ceratios",
-   "after": "of1.7and",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop dac1f09b1f81476e: a speck in the left margin, before 'of 1.7 and'",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "151",
-   "master": "connector",
-   "reading": "connegtor",
-   "before": "d13.5for",
-   "after": "shearsti",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 1f044ee98c3555d6: 'connector' with a pen stroke through its second c and t",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
    "page": "156",
    "master": "forcesFv",
    "reading": "forçesF.",
@@ -8985,17 +8809,6 @@
    "scan": "master",
    "by": "agent",
    "evidence": "crop 0b2b800cb65b21c5: 'forces' and F with subscript v, whose lower half the box cuts off; a pen mark hangs from the c",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "157",
-   "master": "Fv",
-   "reading": "V",
-   "before": "earforce",
-   "after": "increase",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop b68b85896459665a: the subscript v of the F to its left; the master has F_v",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
@@ -9032,25 +8845,25 @@
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
-   "page": "172",
-   "master": "kvalong",
-   "reading": "kalong",
-   "before": "tiffness",
-   "after": "theheigh",
+   "page": "208",
+   "master": "CONNECTOR",
+   "reading": ".CONNECTOR",
+   "before": "RMALIZED",
+   "after": "FORCES(k",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop 7730a95c4cec9153: k with subscript v, then 'along'",
+   "evidence": "crop a3b91b0d5240e41a: a dust speck stands low before CONNECTOR in the caption, off the line of the typed full stops, and the word is printed whole",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
-   "page": "173",
-   "master": "kvin",
-   "reading": "kin",
-   "before": "tiffness",
-   "after": "thenon-r",
+   "page": "208",
+   "master": "(kv",
+   "reading": "10kN/m))",
+   "before": "ORFORCES",
+   "after": "=105kips",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop f8248edc281b638c: k with subscript v, then 'in'",
+   "evidence": "crop 2539261faccb6fb2: the caption's last line, '10' with a raised 5 and 'kN/m))'; the master has it at the caption's end, and the '(k_v' stands on the line above",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
@@ -9060,9 +8873,42 @@
    "before": "avalueof",
    "after": "=107kips",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop b8550d9cf962e73d: the crop prints a lower-case k with subscript v; the reading has a capital K",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop b8550d9cf962e73d read '$k_v$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "126",
+   "master": "rigid,",
+   "reading": ",rigid,",
+   "before": "dasfully",
+   "after": "i.e.,ka=",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 6af244925672d2a3 read 'rigid,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "136",
+   "master": "107",
+   "reading": "10'",
+   "before": "ft(14.6x",
+   "after": "kN/m),re",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e47315b96693ca2c read '$10^7$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "138",
+   "master": "(2)Baseshear,",
+   "reading": "e(2).Base.shear,",
+   "before": "",
+   "after": "baseover",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e32057440ed4217d read ' / (2) Base shear,'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "138",
@@ -9071,9 +8917,9 @@
    "before": "ctionsof",
    "after": "stiffnes",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 6acf4f5ab1c2103c: 'connector'; a speck hangs under the c, which the reading takes for a cedilla",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 6acf4f5ab1c2103c read 'connector'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "138",
@@ -9082,9 +8928,9 @@
    "before": "tiffness",
    "after": "respecti",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 04865f9a235ebf6d: a lower-case k with subscript v and a comma, then 'normalized,'; the reading has a capital K and drops the comma",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 04865f9a235ebf6d read '$k_v$, normalized,'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "138",
@@ -9093,9 +8939,9 @@
    "before": "ively,to",
    "after": "andgamma",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 9da7c46fb5666051: T with subscript M; the comma in the reading is not printed",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 9da7c46fb5666051 read '$T_M$'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "138",
@@ -9104,64 +8950,9 @@
    "before": ",toTMand",
    "after": "fromTabl",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 8433eab1365fdc45: a gamma with subscript M, its tail closed with ink so it looks like a Y; the reading has a capital Y",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "203",
-   "master": "(kv=",
-   "reading": "1k=",
-   "before": "HTSTOREY",
-   "after": "104kips/",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 39fd178b4683e9c6: an opening bracket, then k with subscript v and '='; the reading takes the bracket for a 1 and drops the subscript",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "203",
-   "master": "104kN/m))",
-   "reading": "10*kN/mL)",
-   "before": "ft(14.6x",
-   "after": "",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop f7254dbd969efdcd: 10 with a raised 4, then 'kN/m))' with two closing brackets",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "210",
-   "master": "(kv=105",
-   "reading": "(k,10°",
-   "before": "ORFORCES",
-   "after": "kips/ft(",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop c14585b74cdad2d6: '(k' with subscript v, '=', then 10 with a raised 5; the reading takes the subscript for a comma, drops the '=' and blurs the exponent",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "212",
-   "master": "(kv",
-   "reading": "(k,",
-   "before": "ORFORCES",
-   "after": "=105kips",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop 0827088deec0a4ea: '(k' with subscript v, which the reading takes for a comma",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "212",
-   "master": "105kips/ft",
-   "reading": "10skips/Et",
-   "before": "RCES(kv=",
-   "after": "(14.6x10",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop f483ef3009c1e6e7: 10 with a raised 5, then 'kips/ft'; the reading takes the exponent for an s and the f for a capital E",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 8433eab1365fdc45 read '$\\\\gamma_M$'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "139",
@@ -9170,9 +8961,20 @@
    "before": "ansition",
    "after": "=106to10",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop c69427611e07f320: the line starts with k and a v half a line below it, then '= 10' with a raised 6; the box read as 'ム' holds that k and v",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop c69427611e07f320 read '$k_v$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "140",
+   "master": "VM,are",
+   "reading": "Vare",
+   "before": "espectto",
+   "after": "showninF",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 94c72f6ea940fda7 read '$V_M$, are'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "140",
@@ -9181,9 +8983,9 @@
    "before": "lectionD",
    "after": "",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 0a21bd2b71bd7cf8: the marks lie in the blank bottom of the page, under the last typed line: dust specks, pen strokes and the edge of the scan frame, with no typed character among them",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 0a21bd2b71bd7cf8 read ' /  /  /  / '",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "141",
@@ -9192,9 +8994,119 @@
    "before": "tiffness",
    "after": "factisat",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 192aa9205a200899: the line prints 'stiffness k' with a v half a line below it and a full stop, then 'This fact is'; the reading drops the v and the stop",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 192aa9205a200899 read '$k_v$. This'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "143",
+   "master": "9,",
+   "reading": "9,,",
+   "before": "ls3,6and",
+   "after": "forvario",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2e000d93727fd981 read '9,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "143",
+   "master": "kv.",
+   "reading": "ky.",
+   "before": "tiffness",
+   "after": "Themagni",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop a78089de27ea63f1 read '$k_v$.'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "143",
+   "master": "level,two",
+   "reading": "leveltwo",
+   "before": "achfloor",
+   "after": "situatio",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 3ac432459690744a read 'level, two'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "148",
+   "master": "kv,",
+   "reading": "ky'",
+   "before": "tiffness",
+   "after": "overtheh",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 35ee33ae8605428e read '$k_v$,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "148",
+   "master": "",
+   "reading": "8",
+   "before": "uctureis",
+   "after": "decrease",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9584b57f37d1804d read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "150",
+   "master": "x",
+   "reading": "x,",
+   "before": "/ft(14.6",
+   "after": "103kN/m)",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop c31a66db1621e814 read 'x'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "150",
+   "master": "(i.e.,kvleq",
+   "reading": "(i.e.;kv≤",
+   "before": "nnectors",
+   "after": "103kips/",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 4a5e2282b241ad56 read '(i.e., $k_v \\\\leq$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "150",
+   "master": "",
+   "reading": "7",
+   "before": "rmalized",
+   "after": "distribu",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 7799b583f6f82897 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "151",
+   "master": "",
+   "reading": ".",
+   "before": "ceratios",
+   "after": "of1.7and",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop dac1f09b1f81476e read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "151",
+   "master": "connector",
+   "reading": "connegtor",
+   "before": "d13.5for",
+   "after": "shearsti",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 1f044ee98c3555d6 read 'connector'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "151",
@@ -9203,9 +9115,9 @@
    "before": "tiffness",
    "after": "=104and1",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 4f6dc5feca97de3c: the line prints 'stiffness  k' with a v half a line below it, then '= 10' with a raised 4; the box read as 'K' holds that k and v",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 4f6dc5feca97de3c read '$k_v$'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "151",
@@ -9214,9 +9126,9 @@
    "before": "fnesskv=",
    "after": "103kips/",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop 848489ba459ca89b: the line prints '10' with a raised 4, then 'and'; the reading drops the 4",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop 848489ba459ca89b read '$10^4$ and'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "155",
@@ -9225,9 +9137,53 @@
    "before": "senusing",
    "after": "=105kips",
    "scan": "master",
-   "by": "agent",
-   "evidence": "crop deab23b383b6b80f: the line starts with k and a v half a line below it, then '= 10' with a raised 5; the box read as 'K' holds that k and v",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+   "by": "blind judge",
+   "evidence": "crop deab23b383b6b80f read '$k_v$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "172",
+   "master": "kvalong",
+   "reading": "kalong",
+   "before": "tiffness",
+   "after": "theheigh",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 7730a95c4cec9153 read '$k_v$ along'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "173",
+   "master": "kvin",
+   "reading": "kin",
+   "before": "tiffness",
+   "after": "thenon-r",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f8248edc281b638c read '$k_v$ in'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "203",
+   "master": "(kv=",
+   "reading": "1k=",
+   "before": "HTSTOREY",
+   "after": "104kips/",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 39fd178b4683e9c6 read '($k_v$ ='",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "203",
+   "master": "104kN/m))",
+   "reading": "10*kN/mL)",
+   "before": "ft(14.6x",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f7254dbd969efdcd read '$10^4$ kN/m))'",
+   "reason": "the judge read the crop exactly as the master has it"
   },
   {
    "page": "206",
@@ -9236,8 +9192,74 @@
    "before": "EYSHEARS",
    "after": "105kips/",
    "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 76aad4b8a04c5415 read '($k_v$ ='",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "210",
+   "master": "(kv=105",
+   "reading": "(k,10°",
+   "before": "ORFORCES",
+   "after": "kips/ft(",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop c14585b74cdad2d6 read '($k_v = 10^5$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "212",
+   "master": "(kv",
+   "reading": "(k,",
+   "before": "ORFORCES",
+   "after": "=105kips",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 0827088deec0a4ea read '($k_v$'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "212",
+   "master": "105kips/ft",
+   "reading": "10skips/Et",
+   "before": "RCES(kv=",
+   "after": "(14.6x10",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop f483ef3009c1e6e7 read '$10^5$ kips/ft'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "140",
+   "master": "5.9(a).",
+   "reading": "5.9(a):",
+   "before": "wninFig.",
+   "after": "Differen",
+   "scan": "master",
    "by": "agent",
-   "evidence": "crop 76aad4b8a04c5415: the caption's second line starts '(k' with a v half a line below it, then '= 10' with a raised 5; the reading drops the v",
+   "evidence": "crop 381d702b4a83722e: '.9(a)' then a full stop; the ring above it is a speck like those on the lines round it; the blind judge read '.9(a).'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "143",
+   "master": "",
+   "reading": "217",
+   "before": "m107to10",
+   "after": "2kips/ft",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop cf0c37111202740b: the raised 2 of the '10^2' above and the raised 7 of the '10^7' below, both in the master in their own places; the '1' is a blot in the left margin; the blind judge read '2 / 7'",
+   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
+  },
+  {
+   "page": "157",
+   "master": "Fv",
+   "reading": "V",
+   "before": "earforce",
+   "after": "increase",
+   "scan": "master",
+   "by": "agent",
+   "evidence": "crop b68b85896459665a: the subscript v of the F to its left; the master has F_v; the blind judge read '$_v$'",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   },
   {
@@ -9248,18 +9270,7 @@
    "after": "kip/ft=1",
    "scan": "master",
    "by": "agent",
-   "evidence": "crop e8417a1ece01db54: the caption's second line ends with k and a v half a line below it, and the next line starts '(1 kip/ft'; the reading drops the v and takes a mark for a slash",
-   "reason": "checked by eye on the 300 DPI page: the scan prints the master"
-  },
-  {
-   "page": "208",
-   "master": "CONNECTOR",
-   "reading": ".CONNECTOR",
-   "before": "RMALIZED",
-   "after": "FORCES(k",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "crop a3b91b0d5240e41a: a dust speck stands low before CONNECTOR in the caption, off the line of the typed full stops, and the word is printed whole",
+   "evidence": "crop e8417a1ece01db54: the caption's second line ends with k and a v half a line below it, and the next line starts '(1 kip/ft'; the reading drops the v and takes a mark for a slash; the blind judge read 'k / (1'",
    "reason": "checked by eye on the 300 DPI page: the scan prints the master"
   }
  ],
