@@ -590,7 +590,7 @@ def compounds(readings):
     for reading in readings.values():
         for line in reading["lines"]:
             for word in (w for seg in line for w, _box in seg["words"]):
-                parts = re.findall(r"[^\W\d_]+(?:-[^\W\d_]+)+", word.lower())
+                parts = re.findall(r"[^\W_]+(?:-[^\W_]+)+", word.lower())
                 for part in parts:
                     halves = part.split("-")
                     out |= set(zip(halves, halves[1:]))
@@ -625,8 +625,8 @@ def _next_starts_lower(lines, li):
 def _halves(text, lines, li):
     """The last word of text, which ends line li with a hyphen, and the first of the next line."""
     first = next(w for seg in lines[li + 1] for w, _box in seg["words"])
-    return (re.search(r"[^\W\d_]*(?=\W*$)", text.lower())[0],
-            re.match(r"[^\W\d_]*", first.lower())[0])
+    return (re.search(r"[^\W_]*(?=\W*$)", text.lower())[0],
+            re.match(r"[^\W_]*", first.lower())[0])
 
 
 # ----------------------------------------------------------------------------
@@ -2317,6 +2317,17 @@ def self_check():
                          {"4": synthetic_reading(lines4)}, empty)["fails"]
         if len(got) != want or (want and got[0]["master"] != "largepanel"):
             sys.exit(f"self-check: case 'compound' ({new or 'unchanged'}) gave {got}")
+    # A compound may hold a number in either word: "4-node", "type-a2".
+    for word in ("4-node", "type-a2"):
+        first, last = word.split("-")
+        page = synthetic_reading([f"The {word} element is used here, and the {first}-",
+                                  f"{last} element is used there."])
+        for joined, want in ((word, []), (first + last, [first + last])):
+            text = (f"<!-- page 4 -->\n\nThe {word} element is used here, and the {joined} "
+                    "element is used there.\n")
+            got = [f["master"] for f in check_text(text, ["4"], {"4": page}, empty)["fails"]]
+            if got != want:
+                sys.exit(f"self-check: case 'compound' ({joined}) gave {got}, not {want}")
     if compounds({"1": synthetic_reading(["a large-panel wall", "and x-y-z here"]),
                   "2": synthetic_reading(["one-way slabs"])}) != {
             ("large", "panel"), ("x", "y"), ("y", "z"), ("one", "way")}:
