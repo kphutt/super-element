@@ -453,7 +453,8 @@ at (n.1) (`tag`); a number seen before, or one in another chapter's numbering, i
 restatement and must print the same tokens as its first appearance (`restated`), found
 earlier in the same file or, through a thesis-wide index of the equations each other chapter
 file defines in its own numbering, in another file. A `kept` entry for that page and tag may pin
-one differing piece as printed, and each pin excuses one occurrence on that page and tag. A
+one differing piece as printed, and each pin excuses one occurrence on that page and tag. The
+pin may hold the piece as the FAIL line shows it, even one cut inside a fraction (`}n^{2}`). A
 restatement no file defines fails (`tag`). Every "Eq. (n)" in the prose names an equation the
 thesis has, or a group of lettered equations (na), (nb) when no unlettered (n) exists
 (`reference`). One check reads the scan
