@@ -127,10 +127,8 @@ def fit_grid(centres):
                       for v in (x, y))
             off = np.hypot((x - terms @ sx) / pw, (y - terms @ sy) / ph)
             weight = 1 / (1 + (off / 0.15) ** 2)
-        dc, dr = np.round((x - terms @ sx) / pw), np.round((y - terms @ sy) / ph)
-        if not dc.any() and not dr.any():
-            break
-        c, r = c + dc, r + dr
+        c = c + np.round((x - terms @ sx) / pw)
+        r = r + np.round((y - terms @ sy) / ph)
     return sx, sy, int(c.max()) + 1, int(r.max()) + 1
 
 
@@ -141,14 +139,18 @@ def straighten(grey, centres):
     gx, gy = np.meshgrid((np.arange(cols * CW) + 0.5) / CW - 0.5,
                          (np.arange(rows * CH) + 0.5) / CH - 0.5)
     terms = basis(gx.ravel(), gy.ravel())
-    x = np.clip(terms @ sx, 0, grey.shape[1] - 1.001)
-    y = np.clip(terms @ sy, 0, grey.shape[0] - 1.001)
+    return sample(np.where(grey < 128, 255.0, 0.0), terms @ sx, terms @ sy).reshape(gx.shape)
+
+
+def sample(ink, x, y):
+    """The ink at points between pixels, by their distance to the four pixels around them. A
+    point off the page takes the nearest pixels on it."""
+    x = np.clip(x, 0, ink.shape[1] - 1.001)
+    y = np.clip(y, 0, ink.shape[0] - 1.001)
     x0, y0 = x.astype(int), y.astype(int)
     fx, fy = x - x0, y - y0
-    ink = np.where(grey < 128, 255.0, 0.0)
-    flat = ((ink[y0, x0] * (1 - fx) + ink[y0, x0 + 1] * fx) * (1 - fy)
+    return ((ink[y0, x0] * (1 - fx) + ink[y0, x0 + 1] * fx) * (1 - fy)
             + (ink[y0 + 1, x0] * (1 - fx) + ink[y0 + 1, x0 + 1] * fx) * fy)
-    return flat.reshape(gx.shape)
 
 
 def without_border(grey):
@@ -259,7 +261,7 @@ def reading_items(lines, reading):
     def cards(rows):
         return [(card_of(x, r), x) for r, x in enumerate(rows) if x.strip()]
     mine, theirs = cards(lines), cards(reading)
-    ops = SequenceMatcher(None, [k for k, _ in mine], [k for k, _ in theirs], autojunk=False)
+    ops = SequenceMatcher(None, [k for k, _ in mine], [k for k, _ in theirs])
     for op, a1, a2, b1, b2 in ops.get_opcodes():
         if op != "equal":  # guard: cards
             yield (mine[a1][0] if a1 < a2 else theirs[b1][0], 1, "reading",
@@ -268,7 +270,7 @@ def reading_items(lines, reading):
         for (card, a), (_, b) in zip(mine[a1:a2], theirs[b1:b2]):
             at = [c for c, ch in enumerate(a) if ch != " "]
             a, b = a.replace(" ", ""), b.replace(" ", "")
-            for o, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            for o, i1, i2, j1, j2 in SequenceMatcher(None, a, b).get_opcodes():
                 if o != "equal":  # guard: reading
                     yield card, at[min(i1, len(at) - 1)] + 1, "reading", a[i1:i2], b[j1:j2]
 
@@ -310,8 +312,8 @@ def pictures(halves):
 
 def distances(cells, averages):
     """How unlike each cell (n, H, W) is to each average (n or 1, k, h, w) at its best shift."""
-    h, w = averages.shape[-2:]
-    t2 = (averages ** 2).sum((-2, -1))
+    h, w = averages.shape[2:]
+    t2 = (averages ** 2).sum((2, 3))
     best = None
     for dy in range(2 * SLACK + 1):
         for dx in range(2 * SLACK + 1):
@@ -336,10 +338,10 @@ def shape_items(halves):
     means = np.stack([inner[kinds == k].mean(0) for k in known])
     score = distances(cells, means[None])
     for j, k in enumerate(known):
-        mine = np.nonzero(kinds == k)[0]
+        mine = np.flatnonzero(kinds == k)
         # Its own picture is left out of the average it is held against.
         rest = (means[j] * len(mine) - inner[mine]) / (len(mine) - 1)
-        score[mine, j] = distances(cells[mine], rest[:, None])[:, 0]
+        score[mine, j] = distances(cells[mine], rest[:, None]).ravel()
         for n in mine:
             other = min((i for i in range(len(known)) if i != j), key=lambda i: score[n, i])
             if score[n, j] - score[n, other] > MARGIN:  # guard: shape
@@ -398,7 +400,7 @@ def spread(reading, ink):
         raise ListingError(f"{len(words)} lines in the reading, {len(named)} on the sheet")
     out = [""] * (named[-1] - named[0] + 1)
     for r, line in zip(named, words):
-        cells, runs = np.nonzero(ink[r] >= BLANK)[0], []
+        cells, runs = np.flatnonzero(ink[r] >= BLANK), []
         for c in cells:
             if runs and c == runs[-1][-1] + 1:
                 runs[-1].append(c)
@@ -420,21 +422,21 @@ def half_page(name):
     """The straightened sheet for a half page such as 273R."""
     m = HALF.fullmatch(name)
     pages = json.loads((ROOT / "source" / "page-map.json").read_text(encoding="utf-8"))["pages"]
-    index = [p["index"] for p in pages
-             if m and p["printed"] == m.group(1) and p["kind"] == "rotated_listing"]
-    if not index:
+    index = {p["printed"]: p["index"] for p in pages if p["kind"] == "rotated_listing"}
+    if not m or m.group(1) not in index:
         raise ListingError(f"{name} is not half of a listing page")
-    return sheets(render(index[0]))[m.group(2)]
+    return sheets(render(index[m.group(1)]))[m.group(2)]
 
 
 def read_lines(path):
     return Path(path).read_text(encoding="utf-8").rstrip("\n").split("\n")
 
 
-def save(sheet, path, zoom=2):
+def save(sheet, path):
+    """The sheet as a picture, black on white and twice its size."""
     from PIL import Image
     img = Image.fromarray((255 - sheet).astype(np.uint8))
-    img.resize((img.width * zoom, img.height * zoom), Image.LANCZOS).save(path)
+    img.resize((img.width * 2, img.height * 2), Image.LANCZOS).save(path)
 
 
 def cmd_picture(name, out):
@@ -472,6 +474,338 @@ def cmd_fixtures():
         bad += not new
     print("fixtures passed" if not bad else f"{bad} FAIL")
     return 1 if bad else 0
+
+
+def self_test_geometry(must):
+    """Each step from the scan to the straight sheet, on inputs whose answer is known exactly."""
+    def blocks(shape, *parts):
+        """A white page with a block of one grey level at each (y, x, height, width, level)."""
+        page = np.full(shape, 255, np.uint8)
+        for y, x, h, w, level in parts:
+            page[y:y + h, x:x + w] = level
+        return page
+
+    # Kept: the smallest and the largest character, one as light as ink can be. Dropped: one
+    # pixel smaller or larger each way, and a block one level too light.
+    page = blocks((120, 200), (5, 10, 12, 3, 0), (5, 30, 26, 20, 127), (5, 70, 12, 2, 0),
+                  (5, 90, 12, 21, 0), (50, 10, 11, 3, 0), (50, 30, 27, 3, 0), (50, 60, 12, 5, 128))
+    must(sorted(map(tuple, glyph_centres(page))) == [(11.5, 11.0), (40.0, 18.0)],
+         "case 'centres': the characters or their centres are wrong")
+    must(glyph_centres(blocks((40, 40))).shape == (0, 2), "case 'centres': a blank page")
+    # The columns at 20, 36, 61 and 90 lie outside the middle, and would give a wider gap.
+    dots = np.array([[x, 0] for x in (90, 61, 20, 45, 36, 50, 55)], float)
+    must(gutter(dots, 100) == 47.5, "case 'gutter': the gap is not the widest in the middle")
+    must(gutter(np.array([[40.0, 0], [50, 0]]), 100) == 45, "case 'gutter': two characters fail")
+    try:
+        gutter(np.array([[50.0, 0]]), 100)
+        must(False, "case 'gutter': a page with nothing to split passes")
+    except ListingError as e:
+        must(str(e) == "no characters around the middle of the page", "case 'gutter': the words")
+    must(np.allclose(pitch(3 + 19.03 * np.arange(40), 17, 21), (19.03, 1, 3), atol=1e-6, rtol=0),
+         "case 'pitch': a regular spacing is not found")
+    must(np.allclose(basis(np.array([10.0]), np.array([20.0])),
+                     [[1, 10, 20, 4, 2, 8, 0.8, 1.6, 0.4, 3.2]], atol=1e-12, rtol=0),
+         "case 'basis': a term of the map is wrong")
+    # A grid tilted, leaning and bent by half a cell, every 37th character off it.
+    c, r = (v.ravel().astype(float) for v in np.meshgrid(np.arange(60), np.arange(40)))
+    x = 300 + 18.7 * c + 0.37 * r + 8 * ((c - 30) / 30) ** 2 + 6 * (r / 40) ** 3
+    y = 200 + 30.4 * r + 0.22 * c + 16 * ((r - 20) / 20) ** 2 - 5 * (c / 60) ** 3
+    x[::37] += 5
+    y[::37] -= 7
+    sx, sy, cols, rows = fit_grid(np.stack([x, y], 1))
+    must((cols, rows) == (60, 40), "case 'grid': the grid's size is wrong")
+    at = basis(np.array([0.0, 59, 0, 59, 30]), np.array([0.0, 0, 39, 39, 20]))
+    must(np.allclose(at @ sx, [308.00578, 1410.77817, 327.99481, 1430.76807, 869.15324],
+                     rtol=0, atol=1e-4)
+         and np.allclose(at @ sy, [215.99191, 224.2222, 1400.03489, 1408.26396, 813.97046],
+                         rtol=0, atol=1e-4),
+         f"case 'grid': the map is not the one on record: {at @ sx}, {at @ sy}")
+    # Between pixels, by hand; then off the page on each side.
+    ink = np.array([[0.0, 10, 20], [40, 80, 160], [5, 6, 7]])
+    got = sample(ink, np.array([0.25, 1.5, -9, 99, 1, 1]), np.array([0.5, 1.25, 1, 1, -9, 99]))
+    must(np.allclose(got, [26.25, 91.625, 40, 159.92, 10, 6.074], atol=1e-9, rtol=0),
+         f"case 'sample': the ink between pixels is wrong: {got}")
+    # A straight grid: every character lands in its cell at full strength, half a pixel up and
+    # left of the middle, because a centre is measured from the character's outer edges.
+    page = blocks((600, 700), *((40 + 32 * r, 30 + 19 * c, 21, 13, 127)
+                                for r in range(12) for c in range(30)))
+    page[page == 255] = 128
+    sheet = straighten(page, glyph_centres(page))
+    must(sheet.shape == (12 * CH, (30 + SPARE) * CW), "case 'straighten': the sheet's size")
+    must(sheet.max() == 255 and sheet.min() == 0, "case 'straighten': the ink's strength")
+    cells = sheet[:, :30 * CW].reshape(12, CH, 30, CW)
+    for k, axis in ((CH, (0, 2, 3)), (CW, (0, 1, 2))):
+        middle = (cells.sum(axis) * np.arange(k)).sum() / cells.sum()
+        must(abs(middle - k / 2 + 1) < 0.05, "case 'straighten': characters are off centre by "
+             f"{middle - (k - 1) / 2}")
+    # Only what touches an edge goes, and only if it is dark enough to be ink.
+    inside = [(1, 20, 5, 5, 0), (20, 1, 5, 5, 0), (34, 20, 5, 5, 0), (20, 54, 5, 5, 0),
+              (0, 45, 5, 5, 128)]
+    edge = [(0, 10, 5, 5, 0), (10, 0, 5, 5, 127), (35, 10, 5, 5, 0), (10, 55, 5, 5, 0)]
+    page = blocks((40, 60), *inside, *edge)
+    before = page.copy()
+    must((without_border(page) == blocks((40, 60), *inside)).all(),
+         "case 'border': the wrong ink is taken off")
+    must((page == before).all(), "case 'border': the page itself is changed")
+    # A cell counts its middle, 24 by 16 pixels, and only what is darker than half.
+    sheet = np.zeros((CH, 2 * CW))
+    sheet[:, :CW] = 129
+    sheet[:, CW:] = 128
+    must(core_ink(sheet).tolist() == [[24 * 16, 0]], "case 'core': a cell's ink is miscounted")
+    corners = np.zeros((CH, CW))
+    corners[[3, 28], :] = corners[:, [1, 18]] = 255
+    must(core_ink(corners).tolist() == [[0]], "case 'core': ink outside the middle counts")
+    corners[4, 2] = corners[27, 17] = 255
+    must(core_ink(corners).tolist() == [[2]], "case 'core': the middle's corners do not count")
+    # The names start at column 5 here, with the least ink a character can have.
+    sheet = np.zeros((2 * CH, 12 * CW))
+    for c in range(5, 5 + NAME_COLS):
+        for r in range(2):
+            sheet[r * CH + 10, c * CW + 2:c * CW + 18] = 255
+            sheet[r * CH + 11, c * CW + 2:c * CW + 2 + BLANK - 16] = 255
+    must((trim(sheet) == sheet[:, 5 * CW:]).all(), "case 'trim': the sheet starts elsewhere")
+    # The page as the scan gives it, with a stand-in for the PDF reader.
+    raw = np.arange(2200 * 1700, dtype=np.uint32).astype(np.uint8).reshape(2200, 1700)
+    raw = np.pad(raw, ((0, 0), (0, 850)))
+    asked = []
+
+    class Reader:
+        csGRAY = "grey"
+
+        @staticmethod
+        def open(path):
+            must(path == SCAN, "case 'render': another file is opened")
+            return {7: Reader}
+
+        @staticmethod
+        def get_pixmap(**how):
+            asked.append(how)
+            return type("Pix", (), {"samples": raw.tobytes(), "height": 2200, "width": 2550})
+    held = sys.modules.get("pymupdf")
+    sys.modules["pymupdf"] = Reader
+    try:
+        got = render(7)
+    finally:
+        if held is None:
+            del sys.modules["pymupdf"]
+        else:
+            sys.modules["pymupdf"] = held
+    must(asked == [{"dpi": 300, "colorspace": "grey"}], "case 'render': the wrong DPI or colours")
+    want = raw.copy()
+    want[230:325, 2045:2180] = 255  # NUMBER_BOX
+    must((got == np.rot90(want, 3)).all(), "case 'render': the page is not turned upright")
+
+
+def self_test_rules(must):
+    """The rules' limits, to the pixel, and their reports, to the letter."""
+    def same(got, want, name):
+        must(got == want, f"case '{name}': {got} is not {want}")
+
+    # Which row the text starts on. 18 is the least ink a character has, 40 the most a blank has.
+    def top(line, *rows):
+        return place([line], np.array(rows))
+    same(top("AB", [17, 17, 0], [18, 18, 0]), 1, "place: a faint character")
+    same(top("A", [50, 40], [50, 39]), 1, "place: a dark blank")
+    same(top("A B", [50, 50, 50], [50, 0, 50]), 1, "place: a blank inside the line")
+    same(top("ABCDEFGH", [50] * 4 + [0] * 4 + [50, 0, 0, 0], [50] * 12), 1, "place: the score")
+    try:
+        place([""] * 3, np.zeros((2, 4)))
+    except ListingError as e:
+        same(str(e), "the text has more lines than the sheet has rows", "place: too long")
+
+    def inked(line, *rows, at=0):
+        return list(ink_items([line], np.array(rows), at))
+    same(inked("A C", [50, 40, 50]), [("row 1", 2, "ink", " ", "ink")], "ink: a dark blank")
+    same(inked("A C", [18, 39, 17]), [("row 1", 3, "ink", "C", "blank")], "ink: a faint character")
+    same(inked("A", [50, 0, 0, 50]), [], "ink: a speck in the last column")
+    same(inked("", [0, 0, 50]), [], "ink: a speck by an empty line")
+    same(inked("AAAA", [40] * 4, [50] * 4, [50, 50, 50, 39], at=1),
+         [("row 0", 1, "ink", "", "a printed line above or below the text")], "ink: a line above")
+
+    same(sequence_items(["AAAA   1 X", "", "      12       END", "AAAA   3"], None),
+         ([("row 3", 1, "sequence", "      12", "no card name and number"),
+           ("AAAA 3", 1, "sequence", "3", "AAAA 2")], ("AAAA", 3)), "sequence")
+    # Columns 1 to 5 of the card are the text's columns 10 to 14; column 6 marks a continuation.
+    same(list(form_items(["AAAA   1 C", "AAAA   2 X234YZ"])),
+         [("AAAA 2", 10, "form", "X", "a digit"), ("AAAA 2", 14, "form", "Y", "a digit")], "form")
+    one, two, three, four = (f"AAAA   {n} X{n}" for n in (1, 2, 3, 4))
+    same(list(reading_items([one, four], [one, two, three, "AAAA   4 X5"])),
+         [("AAAA 2", 1, "reading", "", "AAAA 2, AAAA 3"), ("AAAA 4", 11, "reading", "4", "5")],
+         "reading: lines only the reading has")
+    same(list(reading_items([one, two, three, four], [one, four])),
+         [("AAAA 2", 1, "reading", "AAAA 2, AAAA 3", "")], "reading: lines only the text has")
+
+    # The shapes. A dot spreads by a bell curve 9 pixels wide, and no ink is lost.
+    dot = np.zeros((15, 15))
+    dot[7, 7] = 1
+    curve = np.array([0, 0, 0, 0.0012854, 0.0146086, 0.0829072, 0.2349537, 0.3324903])
+    curve = np.concatenate([curve, curve[-2::-1]])
+    must(np.allclose(soften(dot), np.outer(curve, curve), rtol=0, atol=1e-6),
+         "case 'soften': a dot does not spread as on record")
+    sheet = np.arange(2 * CH * 3 * CW, dtype=float).reshape(2 * CH, 3 * CW) % 251
+    keys, cells = pictures({"1L": {"sheet": sheet, "lines": [" B"], "top": 1}})
+    want = np.pad(soften(sheet), 4)[32:32 + 40, 20:20 + 28].astype(np.float32)
+    must(keys == [("1L", 0, 1, "B")] and (cells == want).all(), "case 'pictures': the wrong cell")
+    # Unlikeness: the least squared difference at any shift, over the larger of the two inks.
+    spots = np.random.default_rng(1).random((3, 8, 9))
+    of = np.stack([spots[0][6:8, 6:9], spots[1][:2, :3], spots[2][:2, 6:9], spots[0][:2, :3] / 2])
+    want = [[min(((c[y:y + 2, x:x + 3] - a) ** 2).sum() for y in range(7) for x in range(7))
+             / max((a ** 2).sum(), (c ** 2).sum()) for a in of] for c in spots]
+    must(np.allclose(distances(spots, of[None]), want, rtol=0, atol=1e-12)
+         and np.allclose(distances(spots, of[:3, None])[:, 0], np.diag(want), rtol=0, atol=1e-12),
+         "case 'distances': two pictures' unlikeness is wrong")
+
+    noise = np.random.default_rng(2).random((CH, 12 * CW)) * 60
+
+    def shapes(line, *drawn):
+        """What the shape rule says of a line whose cells are drawn as mixes of A, B and C."""
+        ink = {k: np.zeros((CH, CW)) for k in "ABC"}
+        ink["A"][6:26, 3:7] = ink["B"][6:26, 13:17] = ink["C"][14:18, 3:17] = 255
+        sheet = noise[:, :len(line) * CW].copy()
+        for c, mix in enumerate(drawn):
+            sheet[:, c * CW:(c + 1) * CW] += sum(ink[k] * part for k, part in mix.items())
+        return list(shape_items({"1L": {"lines": [line], "sheet": sheet, "top": 0}}))
+    a, b, c = {"A": 1}, {"B": 1}, {"C": 1}
+    same(shapes("AAA", a, a, a), [], "shape: one kind alone")
+    same(shapes("AAAABBB", a, a, a, a, b, b, b), [], "shape: each as its own kind")
+    same(shapes("AAAABBB", a, a, a, b, b, b, b), [("1L", "row 1", 4, "shape", "A", "B")],
+         "shape: a B under an A")
+    same(shapes("AAAACC", a, a, a, c, c, c), [], "shape: a kind seen only twice")
+    return shapes
+
+
+def self_test_commands(must, drawn, lines):
+    """The commands, with a drawn sheet for the scan and the files in a folder of their own."""
+    import contextlib
+    import io
+    import tempfile
+    held = dict(globals())
+    put = globals().update
+
+    def run(*argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                code = main(list(argv))
+            except (ListingError, SystemExit) as e:
+                code = str(e)
+        return code, out.getvalue()
+
+    def same(got, want, name):
+        must(got == want, f"case '{name}': {got} is not {want}")
+
+    # Which page a half page's name stands for; 273 is a listing page, 262 is not.
+    put(render=lambda index: index, sheets=lambda page: {"L": ("L", page), "R": ("R", page)})
+    try:
+        same([half_page(n) for n in ("273R", "265L")], [("R", 303), ("L", 295)], "half page")
+        for name in ("262L", "273", "x273R"):
+            try:
+                half_page(name)
+                must(False, f"case 'half page': {name} passes")
+            except ListingError as e:
+                same(str(e), f"{name} is not half of a listing page", "half page")
+    finally:
+        put(held)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        scan = tmp / "source" / "scan.pdf"
+        put(ROOT=tmp, SCAN=scan, FIXTURES=tmp)
+        try:
+            same(run("fixtures"),
+                 (2, "no scan at source/scan.pdf: run python tools/fetch_scan.py\n"), "no scan")
+            code, text = run()
+            must(code == "2" and "error: say what to do: fixtures, picture, place or --self-test"
+                 in text, "case 'no command': it does not say what to do")
+            must(run("picture", "273R")[0] == "2", "case 'picture': no folder is asked for")
+            scan.parent.mkdir()
+            scan.write_text("")
+            asked = []
+            put(half_page=lambda name: asked.append(name) or drawn)
+            # The pictures: every row in one of the four, with a row of overlap at each cut.
+            saved = {}
+            put(save=lambda sheet, path: saved.update({path: sheet}))
+            tall = np.arange(10 * CH * CW).reshape(10 * CH, CW)
+            put(half_page=lambda name: asked.append(name) or tall)
+            same(run("picture", "9L", "--out", str(tmp)), (0, ""), "picture")
+            must(list(saved) == [tmp / f"9L-{k}.png" for k in (1, 2, 3, 4)]
+                 and all(np.array_equal(got, tall[a * 32:b * 32]) for got, (a, b) in
+                         zip(saved.values(), ((0, 4), (2, 7), (5, 10), (8, 10)))),
+                 "case 'picture': the four pictures do not cover the sheet")
+            put(save=held["save"])
+            made = []
+
+            class Image:
+                LANCZOS = "smooth"
+
+                def __init__(self, a, size=None):
+                    self.a, (self.height, self.width) = a, a.shape
+
+                @classmethod
+                def fromarray(cls, a):
+                    return cls(a)
+
+                def resize(self, size, how):
+                    made.append((self.a.tolist(), str(self.a.dtype), size, how))
+                    return self
+
+                def save(self, path):
+                    made.append(path)
+            pil = sys.modules.get("PIL")
+            sys.modules["PIL"] = type("PIL", (), {"Image": Image})
+            try:
+                save(np.array([[0.0, 255, 55]]), "x.png")
+            finally:
+                if pil is None:
+                    del sys.modules["PIL"]
+                else:
+                    sys.modules["PIL"] = pil
+            same(made, [([[255, 0, 200]], "uint8", (6, 2), "smooth"), "x.png"], "save")
+            # A reading in, the same words in their columns out.
+            put(half_page=lambda name: asked.append(name) or drawn)
+            words = "\n".join(" ".join(x.split()) for x in lines if x)
+            (tmp / "words.txt").write_text(words + "\n\n", encoding="utf-8")
+            same(run("place", "8R", str(tmp / "words.txt")), (0, "\n".join(lines) + "\n"), "place")
+            same(asked, ["9L", "8R"], "the half page asked for")
+            # The fixtures: the real files' names, with a line of a name outside ASCII.
+            half = "\n".join(lines) + "\n"
+            (tmp / "273R.txt").write_text(half, encoding="utf-8")
+            (tmp / "273R.reading.txt").write_text(half.replace("ANY", "AMY"), encoding="utf-8")
+            entry = {"half": "273R", "card": "AAAA 11", "column": 17, "rule": "reading",
+                     "master": "N", "other": "M", "by": "agent", "evidence": "é"}
+            plants = [
+                {"id": "P1", "note": "é", "rule": "ink", "find": "+1", "put": "+1XX",
+                 "card": "BBBB 2"},
+                {"id": "P2", "note": "b", "rule": "reading", "find": "ANY WORDS",
+                 "put": "ANY WORLD", "card": "AAAA 11"},
+                {"id": "P3", "note": "c", "rule": "sequence", "find": "AAAA  11", "put": "AAAA  17",
+                 "card": "AAAA 17"}]
+            good = ("P1 é: FAIL 273R BBBB 2 column 23 [ink] text 'X', scan 'blank'\n"
+                    "P2 b: FAIL 273R AAAA 11 column 23 [reading] text 'L', reading ''\n"
+                    "P3 c: FAIL 273R AAAA 17 column 1 [sequence] text '17', scan 'AAAA 11'\n")
+
+            def fixtures(plants, settled=(entry,)):
+                for name, what in (("plants", plants), ("ledger", {"settled": list(settled)})):
+                    (tmp / f"{name}.json").write_text(json.dumps(what, ensure_ascii=False),
+                                                      encoding="utf-8")
+                return run("fixtures")
+            clean = "273R as printed: clean\n"
+            same(fixtures(plants), (0, clean + good + "fixtures passed\n"), "fixtures")
+            asked.clear()
+            fixtures(plants)
+            same(asked, ["273R"], "fixtures: the half page")
+            missed = [dict(plants[0], card="BBBB 1"), dict(plants[0], rule="form")]
+            same(fixtures(missed), (1, clean + "P1 é: NOT FLAGGED\n" * 2 + "2 FAIL\n"),
+                 "fixtures: a plant that is not caught")
+            stray = [dict(entry, half=h) for h in ("1L", "2L")]
+            same(fixtures([], (entry, *stray)),
+                 (1, "FAIL ledger entry 1 (1L AAAA 11) settles nothing\n"
+                     "FAIL ledger entry 2 (2L AAAA 11) settles nothing\n2 FAIL\n"),
+                 "fixtures: a listing that is not clean")
+            for find in ("no such words", "AAAA"):
+                same(fixtures([dict(plants[0], find=find)])[0],
+                     "plant P1 does not match one place", "fixtures: a plant with no one place")
+        finally:
+            put(held)
 
 
 def self_test():
@@ -610,6 +944,17 @@ def self_test():
              "case 'ledger': a malformed entry passes")
     must(len(run(grown, ledger={"settled": [entry, entry]})) == 1,
          "case 'twice': one finding uses up two entries")
+    # The reports, word for word, and which entry is used.
+    other = dict(entry, card="AAAA 12", column=19)
+    must(run(grown, ledger={"settled": [other, entry, entry]}) == [
+        "FAIL ledger entry 0 (1L AAAA 12) settles nothing",
+        "FAIL ledger entry 2 (1L BBBB 2) settles nothing"],
+         "case 'entries': the wrong entry is used")
+    must(run(grown, ledger={"settled": [dict(entry, evidence="")]}) == [
+        "FAIL ledger entry 0 is malformed",
+        "FAIL 1L BBBB 2 column 23 [ink] text 'X', scan 'blank'"], "case 'words': the reports")
+    must(run(reading=[])[0] == "FAIL 1L - column 0 [reading] text '', reading "
+         "'there is no second reading'", "case 'words': the report of no reading")
     # A page from the scanner: tilted, bent, with specks in the margin.
     page = np.full((900, 1900), 255, np.uint8)
     for x0, lines in ((200, left * 3), (1010, right * 6)):
@@ -637,18 +982,25 @@ def self_test():
         must(items == [], f"case 'page': sheet {name} is not straightened onto its grid")
         must(spread([" ".join(x.split()) for x in lines], core_ink(sheet)) == lines,
              f"case 'spread': the words of sheet {name} do not go back to their columns")
-    for words, why in ((["AAAA 9"], "too few lines"), (["AAAA 9 TOOLONGAWORDFORTHIS"]
-                       + ["AAAA 1"] * 5, "a word with no place")):
+    for words, why in ((["AAAA 9"], "1 lines in the reading, 6 on the sheet"),
+                       (["AAAA 9 TOOLONGAWORDFORTHIS"] + ["AAAA 1"] * 5,
+                        "no place on the sheet for 'TOOLONGAWORDFORTHIS' of "
+                        "'AAAA 9 TOOLONGAWORDFORTHIS'")):
         try:
             spread(words, core_ink(draw(left)))
-            must(False, f"case 'spread': {why} passes")
-        except ListingError:
-            pass
-    try:
-        gutter(np.zeros((0, 2)), 100)
-        must(False, "case 'gutter': an empty page passes")
-    except ListingError:
-        pass
+            must(False, f"case 'spread': passes, not {why}")
+        except ListingError as e:
+            must(str(e) == why, f"case 'spread': {e}")
+    # Faint letters, a speck between two words, a last word as long as the first, empty rows.
+    ink = np.zeros((5, 20), int)
+    ink[1, [0, 1, 2, 3, 5, 7, 8, 9, 15, 16, 17, 18]] = ink[3, [0, 1, 2, 3, 6]] = 18
+    ink[1, 12] = 17
+    must(spread(["AAAA 1", "", "AAAA 2"], np.delete(ink, [7, 8, 9], 1)) == ["AAAA 1", "", "AAAA  2"]
+         and spread(["AAAA TOO LAST", "AAAA 2"], ink) == ["AAAA   TOO     LAST", "", "AAAA  2"],
+         "case 'spread': words do not go to their own runs of ink")
+    self_test_geometry(must)
+    self_test_rules(must)
+    self_test_commands(must, draw(left), left)
     print("self-test passed")
     return 0
 
