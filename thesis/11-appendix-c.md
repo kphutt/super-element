@@ -6,7 +6,7 @@ APPENDIX C
 
 # APPENDIX C
 
-INSTRUCTIONS FOR INPUT AND DESCRIPTION OF PROGRAM ARRANGEMENT TO CONFORM WITH SAP4
+## INSTRUCTIONS FOR INPUT AND DESCRIPTION OF PROGRAM ARRANGEMENT TO CONFORM WITH SAP4
 
 This Appendix contains a description as well as input instructions of additions to the structural analysis program SAP4 [24]. Some sections of this Appendix are to be inserted into the SAP4 manual at corresponding locations:
 
@@ -26,7 +26,7 @@ Input examples as well as the overall program arrangement are presented in Secti
 
 <!-- page 246 -->
 
-## C1.1 PANEL ELEMENT DESCRIPTION
+### C1.1 PANEL ELEMENT DESCRIPTION
 
 A panel element is considered as a rectangular substructure with all interior nodes eliminated, leaving only boundary nodes.
 
@@ -46,13 +46,13 @@ sible by specifying stress point locations in the zero level element (see Fig. 3
 
 <!-- page 248 -->
 
-## C1.2 CONNECTOR ELEMENT DESCRIPTION
+### C1.2 CONNECTOR ELEMENT DESCRIPTION
 
 The connector element model can be described as an idealized two-node spring element with 4 degrees of freedom and zero dimensions in space, as shown in Fig. 5.2. The connector element stiffness matrix is then formulated by specifying connector axial and shear stiffnesses.
 
 <!-- page 249 -->
 
-## C1.3 EXTENSION OF RESPONSE SPECTRUM ANALYSIS
+### C1.3 EXTENSION OF RESPONSE SPECTRUM ANALYSIS
 
 For an analysis of multistorey buildings, horizontal storey forces as well as base shears and base overturning moments, can be determined in an additional computation. Storey forces for the rth mode are herein expressed as
 
@@ -72,7 +72,7 @@ It is noted that the present program version is limited to two-dimensional cases
 
 <!-- page 250 -->
 
-## C2.1 INPUT INSTRUCTIONS FOR PANEL ELEMENT
+### C2.1 INPUT INSTRUCTIONS FOR PANEL ELEMENT
 
 TYPE 10 - PANEL ELEMENT
 
@@ -242,7 +242,7 @@ notes columns variables entry
 
 <!-- page 255 -->
 
-## C2.2 INPUT INSTRUCTIONS FOR CONNECTOR ELEMENT
+### C2.2 INPUT INSTRUCTIONS FOR CONNECTOR ELEMENT
 
 TYPE 11 - CONNECTOR ELEMENT
 
@@ -320,7 +320,7 @@ For each new series to be created a new pair of cards 3 and 4 is necessary.
 
 <!-- page 257 -->
 
-## C2.3 ADDITIONAL INPUT INSTRUCTIONS FOR RESPONSE SPECTRUM ANALYSIS
+### C2.3 ADDITIONAL INPUT INSTRUCTIONS FOR RESPONSE SPECTRUM ANALYSIS
 
 These data which allow the computation of storey shears, base shear and overturning moment for multistorey structures are to be inserted after item c. "spectrum data" on page VII.24.
 
@@ -348,7 +348,7 @@ NOTES/
 
 <!-- page 258 -->
 
-## C3.1 INPUT EXAMPLES
+### C3.1 INPUT EXAMPLES
 
 ![Input examples 1 and 2: the card listings, and the node numbering of each model](../figures/appendix-c-input-1-2.png)
 
@@ -358,7 +358,7 @@ NOTES/
 
 <!-- page 260 -->
 
-## C4.1 OVERALL SCHEME OF CHANGES ON SAP4
+### C4.1 OVERALL SCHEME OF CHANGES ON SAP4
 
 Alterations to SAP4 which are described in this Appendix consist of (i) exchange of Subroutines, (ii) insertion of new Subroutines and (iii) modification on existing Subroutines. The following files were created for this purpose:
 
