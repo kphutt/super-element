@@ -520,18 +520,26 @@ def self_test_geometry(must):
          and np.allclose(at @ sy, [215.99191, 224.2222, 1400.03489, 1408.26396, 813.97046],
                          rtol=0, atol=1e-4),
          f"case 'grid': the map is not the one on record: {at @ sx}, {at @ sy}")
-    # Between pixels, by hand; then off the page on each side.
+    # Lines that sag by most of a line on the right: the first guess at their rows is wrong.
+    x, y = 300 + 18.7 * c + 0.37 * r, 200 + 30.4 * r + 0.22 * c + 28 * (c / 60) ** 2
+    sx, sy, cols, rows = fit_grid(np.stack([x, y], 1))
+    must((cols, rows) == (60, 40) and np.allclose(basis(c, r) @ sy, y, rtol=0, atol=1e-6),
+         "case 'sag': sagging lines are not followed")
+    # Between pixels, by hand; then off the page on each side, and off one that is not square.
     ink = np.array([[0.0, 10, 20], [40, 80, 160], [5, 6, 7]])
     got = sample(ink, np.array([0.25, 1.5, -9, 99, 1, 1]), np.array([0.5, 1.25, 1, 1, -9, 99]))
     must(np.allclose(got, [26.25, 91.625, 40, 159.92, 10, 6.074], atol=1e-9, rtol=0),
          f"case 'sample': the ink between pixels is wrong: {got}")
+    got = [sample(a, np.array([0.0]), np.array([99.0]))[0] for a in (ink[:2], ink[:, :2])]
+    must(np.allclose(got, [39.96, 5.035], atol=1e-9, rtol=0),
+         f"case 'sample': a page's height is not its own: {got}")
     # A straight grid: every character lands in its cell at full strength, half a pixel up and
     # left of the middle, because a centre is measured from the character's outer edges.
     page = blocks((600, 700), *((40 + 32 * r, 30 + 19 * c, 21, 13, 127)
                                 for r in range(12) for c in range(30)))
     page[page == 255] = 128
     sheet = straighten(page, glyph_centres(page))
-    must(sheet.shape == (12 * CH, (30 + SPARE) * CW), "case 'straighten': the sheet's size")
+    must(sheet.shape == (12 * 32, 32 * 20), "case 'straighten': the sheet's size")
     must(sheet.max() == 255 and sheet.min() == 0, "case 'straighten': the ink's strength")
     cells = sheet[:, :30 * CW].reshape(12, CH, 30, CW)
     for k, axis in ((CH, (0, 2, 3)), (CW, (0, 1, 2))):
@@ -652,7 +660,9 @@ def self_test_rules(must):
     want = [[min(((c[y:y + 2, x:x + 3] - a) ** 2).sum() for y in range(7) for x in range(7))
              / max((a ** 2).sum(), (c ** 2).sum()) for a in of] for c in spots]
     must(np.allclose(distances(spots, of[None]), want, rtol=0, atol=1e-12)
-         and np.allclose(distances(spots, of[:3, None])[:, 0], np.diag(want), rtol=0, atol=1e-12),
+         and np.allclose(distances(spots, of[:3, None])[:, 0], np.diag(want), rtol=0, atol=1e-12)
+         and np.allclose(distances(spots[:2], of[[[0, 1], [1, 2]]]),
+                         [want[0][:2], want[1][1:3]], rtol=0, atol=1e-12),
          "case 'distances': two pictures' unlikeness is wrong")
 
     noise = np.random.default_rng(2).random((CH, 12 * CW)) * 60
@@ -670,6 +680,11 @@ def self_test_rules(must):
     same(shapes("AAAABBB", a, a, a, a, b, b, b), [], "shape: each as its own kind")
     same(shapes("AAAABBB", a, a, a, b, b, b, b), [("1L", "row 1", 4, "shape", "A", "B")],
          "shape: a B under an A")
+    # A smudged A: nearer a B by less than the margin, then by a little more.
+    for part, want in ((0.51, []), (0.53, [("1L", "row 1", 4, "shape", "A", "B")])):
+        smudged = {"A": 1 - part, "B": part}
+        same(shapes("AAAABBB", a, a, a, smudged, b, b, b), want, "shape: the margin")
+    same([kind(ch) for ch in "I1L"], ["1", "1", "L"], "shape: I and 1 are one kind")
     same(shapes("AAAACC", a, a, a, c, c, c), [], "shape: a kind seen only twice")
     return shapes
 
@@ -694,6 +709,8 @@ def self_test_commands(must, drawn, lines):
     def same(got, want, name):
         must(got == want, f"case '{name}': {got} is not {want}")
 
+    same([p.relative_to(ROOT).as_posix() for p in (SCAN, FIXTURES)],
+         ["source/Peter-Thesis.pdf", "tests/listing"], "the files' places")
     # Which page a half page's name stands for; 273 is a listing page, 262 is not.
     put(render=lambda index: index, sheets=lambda page: {"L": ("L", page), "R": ("R", page)})
     try:
@@ -760,6 +777,8 @@ def self_test_commands(must, drawn, lines):
                 else:
                     sys.modules["PIL"] = pil
             same(made, [([[255, 0, 200]], "uint8", (6, 2), "smooth"), "x.png"], "save")
+            (tmp / "end.txt").write_text("A\nBX\n\n", encoding="utf-8")
+            same(read_lines(tmp / "end.txt"), ["A", "BX"], "read lines")
             # A reading in, the same words in their columns out.
             put(half_page=lambda name: asked.append(name) or drawn)
             words = "\n".join(" ".join(x.split()) for x in lines if x)
