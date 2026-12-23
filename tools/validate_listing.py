@@ -265,9 +265,10 @@ def place(lines, ink):
     return int(np.argmax(scores))
 
 
-def ink_items(lines, ink, top):
+def ink_items(lines, ink, top, upright=False):
     """A lone inked cell past the end of a line is a speck, and is not reported; two together,
-    or one beside the text, are."""
+    or one beside the text, are. Above and below the text, a row that starts with a deck name is.
+    An upright page has no deck names, so there each inked cell is."""
     for r, line in enumerate(lines):
         row = ink[r + top]
         dark = [bool(n >= CHARACTER) for n in row] + [False] * (len(line) + 1)
@@ -278,8 +279,12 @@ def ink_items(lines, ink, top):
             if not ch and dark[c] and (c <= len(line) or dark[c - 1] or dark[c + 1]):  # guard: extra-ink
                 yield card_of(line, r), c + 1, "ink", " ", "ink"
     for r in range(len(ink)):
-        named = (ink[r, :NAME_COLS] >= BLANK).all()
-        if named and not top <= r < top + len(lines):  # guard: outside
+        if top <= r < top + len(lines):
+            continue
+        if upright:  # guard: outside-upright
+            for c in np.flatnonzero(ink[r] >= CHARACTER):
+                yield f"row {r - top + 1}", int(c) + 1, "ink", " ", "ink"
+        elif (ink[r, :NAME_COLS] >= BLANK).all():  # guard: outside
             yield f"row {r - top + 1}", 1, "ink", "", "a printed line above or below the text"
 
 
@@ -418,7 +423,7 @@ def check(halves, ledger):
             items.append((half, "-", 0, "reading", "", "there is no second reading"))
         ink = core_ink(h["sheet"])
         h["top"] = place(h["lines"], ink)
-        found = list(ink_items(h["lines"], ink, h["top"]))
+        found = list(ink_items(h["lines"], ink, h["top"], half in UPRIGHT))
         if half not in UPRIGHT:  # guard: upright
             seq, last = sequence_items(h["lines"], last)
             found += [*form_items(h["lines"]), *seq]
@@ -757,6 +762,11 @@ def self_test_upright(must):
         "FAIL 258 row 4 column 2 [ink] text '7', scan 'blank'",
         "FAIL 258 row 4 column 2 [reading] text '7', reading ''"],
         f"case 'upright-check': {found(lines=['12  34', '', '', '57'])}")
+    # A last or first row left out of both the text and the reading, one character or two.
+    for left, want in ((["12  34"], [(4, 1)]), (["5"], [(-2, 1), (-2, 2), (-2, 5), (-2, 6)])):
+        got = found(lines=left, reading=left)
+        must(got == [f"FAIL 258 row {r} column {c} [ink] text ' ', scan 'ink'" for r, c in want],
+             f"case 'upright-outside': {got}")
     must(found(reading=("12 34", "", "5")) == [
         "FAIL 258 row 4 column 1 [reading] text 'row 4', reading 'row 3'"],
         f"case 'upright-check': {found(reading=('12 34', '', '5'))}")

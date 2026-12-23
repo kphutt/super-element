@@ -1252,12 +1252,17 @@ their own sizes, so the grid's limits are wider, and a cell is named by its row 
 drawings and notes between the lines are left out by a box each, and drawn level lines by their
 length. An agent typed the pages from the scan; two others each read two of them blind, from pictures with
 numbered rows. They differed in 3 places. The ledger
-`thesis/ledger/11-appendix-c.listing.json` settles 59 items, all by an agent: 44 marks on blank
+`thesis/ledger/11-appendix-c.listing.json` settles 67 items, all by an agent: 52 marks on blank
 cells, 3 differences and 12 worn shapes. Many worn digits are held by the drawing beside the deck,
 such as the 8 of spring 18 on p. 259. Three deserve a person's look: a 0 filled with ink in
 the mass density on p. 258, row 8, which the blind reader took for an 8; a thin ring left of row
 29 on p. 259, taken for a mark and not a 0; and the 8 of `ST8R21` on p. 261. Row 46 of p. 259
 prints node 44 where the drawing has 41. The text keeps the 44.
+
+These pages have no deck names, so any mark the size of a character above or below the text fails
+until the ledger settles it. To test the pages, each of their 222 lines was dropped, then moved one
+column right, in the text and in the blind reading alike. The check caught every one. A first run
+missed four dropped lines, each at the foot of a page, which is why that rule was added.
 
 **Settling the prose pages.** `validate_prose.py` run by itself does not know the listing. To cut
 crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 265, with
@@ -1385,7 +1390,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   and it stops on that word. On one, 281L, it puts a card number on a speck. The columns are then
   set by hand, and the five rules check them either way.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
-  person has no page for the 611 agent-settled entries of Appendix D or the 59 of Appendix C.
+  person has no page for the 611 agent-settled entries of Appendix D or the 67 of Appendix C.
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
