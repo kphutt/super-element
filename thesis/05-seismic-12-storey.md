@@ -390,7 +390,7 @@ Thus, the assumption of elementary cantilevers is valid for the present 12-store
 
 The preceding results show the transition from rigidly coupled shear walls to independent cantilevers - for all response parameters involved - when vertical shear stiffness is varied from rigid to fully flexible. Figures 5.6 through 5.8 show that
 
-* Peak spectral accelerations 0.12 g and 0.24 g, correspond to the ground accelerations of 0.04 g and 0.08 g, respectively.
+\* Peak spectral accelerations 0.12 g and 0.24 g, correspond to the ground accelerations of 0.04 g and 0.08 g, respectively.
 
 <!-- page 145 -->
 
@@ -766,7 +766,7 @@ $\delta_s$ = 0.077 ft at mid-height
 
 All response values are for 1 g peak acceleration (El Centro spectrum.
 
-* Numbering in brackets corresponds to the actual modal order.
+\* Numbering in brackets corresponds to the actual modal order.
 
 Note: 1 kip = 4.45 kN; 1kip-ft = 1.36 kN m; 1 ft = 0.305 m
 

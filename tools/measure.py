@@ -165,6 +165,7 @@ CROPS = {
     "blot-vi-5-4-2": (8, 640, 2075, 1610, 85),  # printed p. vi: the word a blot hides
     "fig-2-1": (54, 500, 600, 1650, 2360),      # printed p. 33
     "glyph-30-x-t": (51, 1190, 2480, 330, 130),  # printed p. 30: the T over-typed in {X}^T{m}
+    "values-5-2": (201, 425, 1530, 1850, 1320),  # printed p. 177: the rest of TABLE 5.2
 }
 
 # Where each model's sketch sits inside its crop, in crop pixels: (left, top, right, bottom).
