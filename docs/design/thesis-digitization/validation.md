@@ -792,7 +792,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 | Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
 | Equations | the reference pages and p. 20, as two chapter files | 0 | 16: phase 3's 14, SE-57's and I3 (`tests/equations/plants.json`) | 1 |
-| Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |
+| Prose | the five reference pages | 0 | 16: phase 2's 15 and X2 (`tests/prose/plants.json`) | 1 |
 | Prose, with a table or figure | pp. 68 and 97 (`prose-regions`, added by SE-30) | 0 | 6 (`tests/prose/regions/plants.json`) | 1 |
 | Prose, unnumbered dividers | PDF indexes 3 and 20 (`prose-dividers`, added by SE-31) | 0 | 4 (`tests/prose/dividers/plants.json`) | 1 |
 | Prose and lists, the list of tables | pp. viii and ix (`prose-lists`, added by SE-32) | 0 | 9 (`tests/prose/lists/plants.json`) | 1 |
