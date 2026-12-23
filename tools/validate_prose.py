@@ -925,10 +925,10 @@ def check_text(text, expected, readings, ledger, regions=None):
     # The marked pages must come in the section's order, the page map's, which is the only
     # order an unnumbered page has. A printed page parse_pages() already found out of order is
     # not reported again (SE-36).
-    known = {x["page"] for x in fails if x["detail"].startswith(OUT_OF_ORDER)}
+    reported = {x["page"] for x in fails if x["detail"].startswith(OUT_OF_ORDER)}
     seen = [label for label in pages if label in expected]
     for prev, label in zip(seen, seen[1:]):
-        if label in known:  # guard: swap-once
+        if label in reported:  # guard: swap-once
             continue
         if expected.index(label) < expected.index(prev):  # guard: page-map-order
             fails.append(Fail(page=label, type="page", line=_line(text, pages[label][0]),
