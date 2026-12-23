@@ -94,6 +94,8 @@ the method, not part of the thesis.) Each kind of content is handled by its own 
 | Tables (numeric) | live Markdown table | kept *alongside* the PNG, never replacing it |
 | Finite-element diagrams | structured **JSON** + generated **SVG** | geometry as numbers, measured against the scan |
 
+The tools need Python 3.12 or newer.
+
 The scanned thesis is not kept in the working tree. Run `python tools/fetch_scan.py` first: it downloads
 the PDF from Concordia University's repository to `source/Peter-Thesis.pdf` and checks its SHA-256.
 The other tools read it from there.
