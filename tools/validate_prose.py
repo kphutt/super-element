@@ -1311,12 +1311,14 @@ def row_order(line, h):
     A segment at the line's left margin, a full half height below another there and under it,
     starts a new row. A subscript (`F` `a` `=`) sits beside its letter and does not, nor do a
     letter's two scripts, which have the letter to their left, higher than the lower one, nor
-    a piece no taller than 0.6 of h, such as the `a` read under a joined `F_= 2`. A
-    speck counts for none of these; a mark as tall as a short letter still can. Each
-    segment goes to the row start nearest to it in height, the upper one on a tie. Elsewhere,
-    a segment goes after one it sits a full half height below, where the two overlap across.
-    One limit: a stack that opens the line (`N/D = x`) looks like two rows, so text centred
-    beside it lands after the upper piece. In place; h is the median height.
+    a piece no taller than 0.6 of h, such as the `a` read under a joined `F_= 2`, or a mark
+    over one. A speck counts for none of these; a mark as tall as a short letter still can.
+    Each segment goes to the row start nearest to it in height, the upper one on a tie.
+    Elsewhere, a segment goes after one it sits a full half height below, where the two
+    overlap across.
+    Two limits, since both look like two rows: beside a stack that opens the line (`N/D = x`),
+    or a taller subscript read under a joined first piece, text lands after the upper piece.
+    In place; h is the median height.
     """
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
@@ -1338,11 +1340,12 @@ def row_order(line, h):
     real = [s for s in line if s["box"][3] - s["box"][1] > 0.4 * h] or line  # guard: row-speck
     left = min(s["box"][0] for s in real)
     starts = []
-    for s in sorted((s for s in real if s["box"][0] - left < h), key=mid):  # guard: row-margin
+    for s in sorted((s for s in line if s["box"][0] - left < h), key=mid):  # guard: row-margin
         tall = s["box"][3] - s["box"][1] > 0.6 * h  # guard: row-under
-        if not starts or tall and below(s, starts[-1]) \
-                and not scripts(starts[-1], s):  # guard: row-start
+        if tall and (not starts or below(s, starts[-1])
+                     and not scripts(starts[-1], s)):  # guard: row-start
             starts.append(s)
+    starts = starts or line[:1]  # guard: row-none (no tall piece at the margin: one row)
     # The sort is stable: within a row, the order by x that read_page() gave stays.
     line.sort(key=lambda s: min(range(len(starts)), key=lambda i: abs(mid(s) - mid(starts[i]))))
     for _ in range(len(line)):  # a bubble pass per segment: enough for any order
@@ -2082,7 +2085,7 @@ def self_check():
                               ("row-speck", [[0, 114, 30, 140], [12, 80, 26, 94],
                                              [30, 84, 54, 104], [28, 128, 68, 154]], "bacd"),
                               # A speck further left than the margin of the two rows.
-                              ("row-speck", [[0, 115, 10, 125], [45, 100, 300, 140],
+                              ("row-speck", [[0, 113, 10, 127], [45, 100, 300, 140],
                                              [46, 130, 90, 170], [310, 100, 400, 140]], "abdc"),
                               # A lower row of two pieces, its first under the upper row.
                               ("row-letter", [[0, 118, 30, 158], [5, 100, 300, 140],
@@ -2109,6 +2112,16 @@ def self_check():
                               # The same just past the margin, as on p. 54, and taller.
                               ("row-margin", [[0, 100, 200, 140], [50, 130, 75, 155],
                                               [300, 102, 400, 142]], "abc"),
+                              # Superscripts over and after a joined piece.
+                              ("row-over", [[0, 100, 200, 140], [30, 80, 55, 104],
+                                            [205, 80, 225, 104], [240, 90, 260, 126],
+                                            [300, 100, 400, 140]], "bacde"),
+                              # No piece at the margin is tall: one row.
+                              ("row-none", [[0, 90, 20, 110], [0, 116, 20, 136],
+                                            [45, 100, 100, 140]], "abc"),
+                              # A known limit: a taller subscript under a joined piece.
+                              ("row-under", [[0, 100, 200, 140], [30, 126, 55, 156],
+                                             [300, 104, 400, 144]], "acb"),
                               # The known limit, `N/D = x`: `= x` lands after `N`.
                               ("row-stack", [[0, 80, 60, 112], [1, 116, 60, 148],
                                              [80, 100, 200, 128]], "acb")]:
