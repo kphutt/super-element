@@ -17,6 +17,7 @@ on:
         required: true
         type: choice
         options:
+          - adds_up
           - measure
           - redraw
           - review_sheet

@@ -18,7 +18,7 @@ elements/    structured finite-element models — JSON + SVG + preview, all gene
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
 docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
 tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/, tests/listing/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops; tests/self/: runs each tool's self-test under pytest, for the mutation check)
-examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by tools/redraw.py, and Panel-Super-Element-1978.html
+examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by tools/redraw.py; does-it-add-up.html, written by tools/adds_up.py and kept unpublished; and Panel-Super-Element-1978.html
 ```
 
 ## Conventions
@@ -98,6 +98,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
 | **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py`, `validate_listing.py`, `validate.py` and `review_sheet.py` | Each tool's fail-closed guards, on synthetic inputs, with no scan; about a second each, and about ten for `validate_listing.py`. |
 | **commit** and **push** | `tools/redraw.py --self-test`, then `--check` | The drawing in `examples/` is what Table 4.2's numbers in the master give, so a changed number without a new drawing fails. |
+| **commit** and **push** | `tools/adds_up.py --self-test`, then `--check` | The page `examples/does-it-add-up.html` is what Tables 4.1, 4.5 and 4.9 in the master give, so a changed number without a new page fails. |
 | **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 
 ### The validation command: every chapter PR runs it
@@ -143,7 +144,7 @@ The PR quotes the run and its last line. The run fails while any break is missed
 miss need no new test, and the PR lists them as such: a change only to the wording of a message,
 and a change inside the self-test's own code, which nothing else tests. Any other miss is fixed
 with a test, or shown in the PR to change nothing the tool does. Each `tests/self/test_<tool>.py`
-only runs that tool's self-test (and, for `redraw`, its `--check`; for `validate_prose`,
+only runs that tool's self-test (and, for `redraw` and `adds_up`, its `--check`; for `validate_prose`,
 `validate_tables` and `validate`, the fixtures that need no scan), so new cases go in the tool's
 self-test.
 
@@ -152,6 +153,16 @@ list) are not covered. When a change only deletes lines or edits comments, the r
 there is nothing to mutate; the PR quotes that line instead.
 A PR whose only change to a tool is new `CROPS` entries skips this check: `python
 tools/validate.py` compares each entry with the scan.
+
+### The page that stays unpublished
+
+`examples/does-it-add-up.html` is written by `python tools/adds_up.py` from
+`tools/adds_up.template.html` and the master's tables. It is on no website, and publishing it is
+the maintainer's decision. `.github/workflows/adds-up.yml` runs `python tools/adds_up.py --live`,
+which fails if the page, or a link to it, shows on the published sites or in the files they are
+built from, and `python tests/adds_up/page_test.py`, which works every row in a browser. Its
+words are "as printed": a row that doesn't add up may be a typo, or come from more exact numbers
+than were printed, and says nothing against the research.
 
 ### Installing the hooks
 

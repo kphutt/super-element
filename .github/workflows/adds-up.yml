@@ -1,0 +1,49 @@
+# Two checks on examples/does-it-add-up.html that need more than the hooks have. `page` works every
+# row in a browser. `unpublished` fails if the page has reached a published site: putting it live is
+# a separate decision, and that change removes this job. Neither is a required check, because a
+# site or a browser that is down must not hold up other work.
+name: adds-up
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adds-up-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  page:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python tests/adds_up/page_test.py google-chrome
+
+  unpublished:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python tools/adds_up.py --live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

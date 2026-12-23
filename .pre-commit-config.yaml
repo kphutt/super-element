@@ -10,7 +10,7 @@
 # These hooks are the gate. They run on the machine making the change, and
 # `.github/workflows/verify.yml` runs the same hooks again in CI through pre-commit, so the two
 # cannot drift. There is no test or lint suite beyond the secret scan, the backlog check and the
-# seven tool self-tests below; add hooks here if the repo gains a suite.
+# tools' self-tests below; add hooks here if the repo gains a suite.
 #
 # Two stages, because the secret scan does two different things and only one of them maps onto a
 # commit-time hook:
@@ -160,6 +160,23 @@ repos:
       - id: redraw-check
         name: redraw.py --check
         entry: python tools/redraw.py --check
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      # Reads thesis/04-applications.md, its own template and page, and the sizes of three crops.
+      - id: adds-up-self-test
+        name: adds_up.py self-test
+        entry: python tools/adds_up.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: adds-up-check
+        name: adds_up.py --check
+        entry: python tools/adds_up.py --check
         language: python
         always_run: true
         pass_filenames: false
