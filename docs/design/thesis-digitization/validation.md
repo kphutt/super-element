@@ -30,7 +30,7 @@ The defect shapes come from [the brainstorm](brainstorm.md), the 18 issues SE-1 
 | Tables, with their numbers | A wrong digit, sign or decimal mark; a cell in the wrong row or column; a header or caption reworded (issues 13 to 15); a table split from its header | The table crop, read by RapidOCR (its strength is digits) and compared cell by cell. Every number must agree exactly |
 | Figure and table crops | A crop that clips content (brainstorm); a crop from the wrong page or edited; a label from a neighbouring part swept in (B1/B2, brainstorm); a caption that differs from the list of figures | The page rendered at 300 DPI: a crop must be its exact pixels at recorded coordinates, and no ink may run across its edge |
 | Finite-element diagram models (JSON) | Estimated instead of measured geometry, 20% to 41% short (issues 7, 8, 11, 16, 18); wrong node count; a missing feature such as the axis sign (issue 12); a dimension on the wrong line (issue 9); dashed drawn solid | The pixels: line centres and dot centroids measured by code, with the unit and rounding rule `tools/digitize.py` states. Text labels (node numbers, type codes, NCOPL values) are a reading, checked like prose |
-| FORTRAN listing (Appendix D) | Any character that differs, since it must be verbatim: O for 0, I for 1, a lost column, a dropped card | The sideways pages, rotated, read by RapidOCR line by line. Fixed-form columns and any sequence numbers in columns 73 to 80 give a self-check |
+| FORTRAN listing (Appendix D) | Any character that differs, since it must be verbatim: O for 0, I for 1, a lost column, a dropped card | The print grid of the sideways pages, a blind second reading, and the name and number printed on every card |
 | Headings and structure | A heading number "corrected" by every engine at once ("2,6.1" read as "2.6.1"); a heading at the wrong level or page; a missing section; a reworded title | The table of contents (already transcribed in `tools/check_toc.py`), the page map, and the separator shapes in the scan itself |
 
 Two cross-cutting requirements:
@@ -56,7 +56,7 @@ first two cannot decide, and its answer is recorded.
 | Tables | Every row has the header's cell count; numeric cells parse | RapidOCR on the crop, boxes grouped into rows by height, numbers compared exactly per row | Each disagreement |
 | Crops | Exact pixels of the page region at the pinned coordinates (`measure.py` does this today for two crops); no ink component crosses the crop edge; one crop per entry in the list of figures and tables | RapidOCR reads the caption in the crop; it must match the master's caption | None needed |
 | FE models | `tools/measure.py --check`: every line, node, mark, axis sign and band dimension against the pixels | RapidOCR on the crop for node numbers, type codes and NCOPL values, compared with the model's labels | The model overlaid on its crop, kept as a review image |
-| FORTRAN | Each line at most 80 columns; label, continuation and statement columns in fixed form; sequence numbers, if printed, strictly rising | RapidOCR on each rotated page, compared line by line with no whitespace folding | Each disagreement |
+| FORTRAN | Each card's printed name and number follow the card before; only digits in the label columns | Each character on its own cell of the straightened print grid, by ink and by shape; a blind vision reading compared character by character, spaces left out | Each disagreement |
 | Headings | Each table-of-contents entry is a heading in its chapter file, on the page the page map gives; numbers rise | None that is independent enough (all engines agree on "2.6.1") | Differences from the table of contents need a ledger entry with the scan evidence |
 | Separators | The dot or comma between digits in a heading number, an equation tag or a decimal is classified by its shape in the pixels: a comma has a tail below the baseline, a full stop does not | Not a reading | Only where the shape is ambiguous |
 
@@ -193,7 +193,8 @@ exit non-zero, and the verified ones must pass.
    chapter PR runs it, and the gate runs its self-test.
 5. **The rest of the shapes, before their chapters.** Separator shapes (before Chapter II,
    which holds "2,6.1"); crop-edge clipping and caption checks (before Chapter III's figures);
-   headings against the table of contents; the FORTRAN checks (before SE-6).
+   headings against the table of contents; the FORTRAN checks (before
+   Appendix D; see [Proof for the program listing](#proof-for-the-program-listing)).
 
 SE-4 can start a chapter once phases 2 to 4 exist; phase 5's parts land before the first
 chapter that needs each one.
@@ -1146,6 +1147,58 @@ While reading these crops, a second gap of the same kind turned up. The comparis
 small 3 of a cube root, so $\sqrt[3]{T}$ and $\sqrt{T}$ were equal. It is now compared, with a
 self-test case. The one cube root in the converted chapters (p. 165) is right.
 
+## Proof for the program listing
+
+Appendix D prints the program on 18 sideways pages, 265 to 282, two sheets of line-printer
+output on each. `tools/validate_listing.py` checks a half page against the scan. It is proved on
+one half page, 273R, the right half of p. 273: 57 cards, 1,153 characters. Appendix D is not
+converted yet, and `tools/validate.py` still refuses a code block; the conversion joins the two.
+
+**The grid.** A line printer puts every character in a cell of one fixed grid. The tool turns
+the page upright, finds the marks the size of a character, fits the grid to them, bends
+included, and redraws each half page with every cell 20 by 32 pixels. The columns are then
+measured, not judged by eye. The fit worked on all 36 half pages: cell edges hold at most 14%
+of the ink that cell middles do.
+
+**The rules**, each with its own cases in the self-test:
+
+| Rule | What fails |
+|---|---|
+| ink | A character on an empty cell; a blank on a cell with a character's worth of ink; a printed line above or below the text |
+| sequence | A card whose printed name and number do not follow the card before, or a new name that does not start at 1 |
+| form | Anything but a digit in columns 1 to 5 of a card that is not a comment |
+| reading | A character that differs from a blind second reading |
+| shape | A character that looks more like another kind than like the others of its own kind |
+
+**The real half page.** Two agents read 273R blind. They gave the same text on 56 of 57 cards.
+The check reports 28 items on it, all settled in `tests/listing/ledger.json`: 2 for a smudge, 2
+where the second reading differs, and 24 by shape, all of them worn characters. A blind judge saw
+the reported cells with no candidate shown, and its answer settles 24. An agent settled the other
+4, for three characters the ink does not decide: the O of `NCOP`, the O of `NSO` and the B of
+`B1(1)`, where the judge leaned to R or H. Other cards that print the same names settle them, and
+a person should look at all three.
+
+**One mistake the check found.** The pictures the two readers were given cut card LV22 1 short,
+after `NS`. An agent filled in `NS1`. The judge did not see a 1 in that cell, and card LV22 89 on
+p. 274 shows the name is `NSO`. The `picture` command now draws the whole width of a half page.
+The committed second reading still ends at `NS`, as it was read.
+
+`python tools/validate_listing.py fixtures` plants four errors and wants each one reported on its
+own card, by the rule named:
+
+| Plant | Rule |
+|---|---|
+| L1: an O for a 0 | reading |
+| L2: an O for a 0, with the second reading making the same mistake | shape |
+| L3: a card one column to the right, same in both | ink |
+| L4: a dropped card, same in both | sequence |
+
+**What the shape rule is worth.** Every 0 of the half page was changed to an O, one at a time,
+in the text and the reading: the rule reported 25 of 36. The other way it reported 21 of 35, 33
+of 51 for S to 5, and 4 of 35 for O to U. So it finds many shared misreadings and misses many.
+The blind second reading is what mainly holds the characters. A mistake both readers make,
+in a shape close to the right one, can still pass.
+
 ## Decisions
 
 2026-11-29 — ground truth for prose is two independent readings that must agree, the vision master and a committed RapidOCR reading, with the hand-checked pages as the test of the check — data: `docs/design/thesis-digitization/ocr-ab.md` → RapidOCR 89 wrong characters in 4,373, 55 of them in displayed equations, so outside equations it flags a few spots per page
@@ -1224,7 +1277,17 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
 
 2026-12-22 — a stale ledger entry stays a NOTE — data: removing each of 37 accents in turn → one passed, on p. 11, where two formulas share a crop and the stale entry was the only sign; cost accepted: in a crop two formulas share, one can be turned into the other unseen; revisit when another shared crop is settled
 
+2026-12-22 — the listing's second reading is a blind vision reading, not RapidOCR, and columns are held by the print grid, not by a reader — data: `python tools/validate_listing.py fixtures` → two blind readers agree on 56 of 57 cards, the grid puts all 1,153 characters on ink, and all 4 plants are flagged; cost accepted: 36 half pages to read twice; revisit when the first pages of Appendix D are converted
+
+2026-12-22 — Dial (calibrate, then fix): the shape rule reports a character when another kind fits better by more than 0.05 — lives: `MARGIN` in `tools/validate_listing.py` — data: half page 273R → 0.03 gives 55 reports and finds 32 of 36 planted O for 0, 0.05 gives 24 and 25, 0.1 gives 16 and 2 — moves on: the reports per half page and the share of planted swaps caught; adjusted by: the agent converting Appendix D; fixes when: its first four half pages are settled
+
 ## Limits and open findings
+
+- **The listing: a speck can hide one character.** One inked cell alone, past the end of a line,
+  is taken for a speck and not reported. A single character missed there by both readers would
+  pass. The form and sequence rules do not see it either.
+- **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
+  same. Only the second reading tells them apart.
 
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
