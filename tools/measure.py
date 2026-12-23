@@ -168,6 +168,10 @@ CROPS = {
     "fig-2-1": (54, 500, 600, 1650, 2360),      # printed p. 33
     "glyph-30-x-t": (51, 1190, 2480, 330, 130),  # printed p. 30: the T over-typed in {X}^T{m}
     "values-5-2": (201, 425, 1530, 1850, 1320),  # printed p. 177: the rest of TABLE 5.2
+    "appendix-c-input-1-2": (287, 300, 790, 1920, 2270),  # printed p. 258
+    "appendix-c-input-3": (288, 310, 440, 1970, 2510),  # printed p. 259
+    "appendix-c-files-1": (290, 400, 780, 1420, 2050),  # printed p. 261
+    "appendix-c-files-2": (291, 518, 785, 622, 1545),  # printed p. 262
 }
 
 # Where each model's sketch sits inside its crop, in crop pixels: (left, top, right, bottom).
