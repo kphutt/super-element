@@ -696,12 +696,20 @@ def self_test_geometry(must):
 
 def self_test_upright(must):
     """The upright pages: which of the scan is read, what is left out, and the wider print."""
-    # A level run of 45 dark pixels is a drawn line, at a row's end too; one of 44 is not.
+    # Each page's crop is one the scan has, and its boxes lie inside it.
+    crops = _load("measure").CROPS
+    must(sorted(UPRIGHT) == ["258", "259", "261", "262"], f"case 'upright-pages': {sorted(UPRIGHT)}")
+    for crop, boxes in UPRIGHT.values():
+        must(crop in crops and all(0 <= x0 < x1 <= crops[crop][3] and 0 <= y0 < y1 <= crops[crop][4]
+                                   for x0, y0, x1, y1 in boxes), f"case 'upright-pages': {crop}")
+    # A level run of 45 dark pixels is a drawn line, at a row's end or after a letter too; one of
+    # 44 is not.
     page = np.full((4, 60), 255, np.uint8)
+    page[3, 2:5] = page[3, 10:55] = 127
     page[0, 3:48] = page[1, 15:] = page[2, 3:47] = 127
     page[2, 47:] = 128
     want, before = np.full((4, 60), 255, np.uint8), page.copy()
-    want[2] = page[2]
+    want[2], want[3, 2:5] = page[2], 127
     must((without_lines(page) == want).all(), "case 'pen': the wrong ink is taken out")
     must((page == before).all(), "case 'pen': the page itself is changed")
     # Characters as large as the upright pages print them, and one pixel past each limit.
@@ -727,6 +735,7 @@ def self_test_upright(must):
             scan[y:y + 24, x:x + 16] = 0
     scan[150, 190:860] = 0
     scan[200:300, 1000:1100] = scan[60:70, 300:310] = 0
+    scan[700:724, 300:316] = scan[200:224, 1200:1216] = 0    # print below and beside the crop
     kept, asked = dict(globals()), []
 
     class Measure:
@@ -762,6 +771,11 @@ def self_test_upright(must):
         "FAIL 258 row 4 column 2 [ink] text '7', scan 'blank'",
         "FAIL 258 row 4 column 2 [reading] text '7', reading ''"],
         f"case 'upright-check': {found(lines=['12  34', '', '', '57'])}")
+    # A character's worth of ink on the row right under the text is reported; a little less is not.
+    ink = np.zeros((4, 8), int)
+    ink[0, 0], ink[1, 2], ink[3, 4] = 200, CHARACTER, CHARACTER - 1
+    must(list(ink_items(["1"], ink, 0, True)) == [("row 2", 3, "ink", " ", "ink")],
+         f"case 'upright-under': {list(ink_items(['1'], ink, 0, True))}")
     # A last or first row left out of both the text and the reading, one character or two.
     for left, want in ((["12  34"], [(4, 1)]), (["5"], [(-2, 1), (-2, 2), (-2, 5), (-2, 6)])):
         got = found(lines=left, reading=left)
