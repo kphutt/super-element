@@ -447,8 +447,7 @@ def check_table(text, number, reading, ledger, judge=None):
     """Check TABLE <number> in a master text against a reading. Returns {fails, items, notes}.
 
     Each item is one comparison: part, where, master and reading values, the crop pieces the
-    judge reads, and whether it agrees. judge: the judge file's data; None leaves vp.unread()
-    out, for a caller that only wants the items.
+    judge reads, and whether it agrees. judge: the judge file's data, for vp.unread().
     """
     fails = ledger_fails(ledger)
     notes, items = [], []
@@ -558,7 +557,7 @@ def settle(number, reading, ledger, items, fails, notes, judge):
         if pin in pins:  # guard: settled
             used.add(pin)
             it["settled"] = pins[pin]
-            why = vp.unread(pins[pin], it["crop"], judge) if judge is not None else None
+            why = vp.unread(pins[pin], it["crop"], judge)
             if why:
                 fails.append(Fail(part="ledger", where=it["where"],
                                   detail=f"{it['part']} {it['where']}: {why}"))
@@ -820,13 +819,20 @@ def apply_plants(text, number):
     return out
 
 
+def cmd_check(args):
+    label, text, number, _, reading, lpath, jpath = resolve(args)
+    res = check_table(text, number, reading, load_json(lpath, {"settled": []}),
+                      load_json(jpath, {"readings": {}}))
+    return report(label, number, res, args.verbose)
+
+
 def cmd_fixtures(args):
     label, text, number, crop, reading, lpath, jpath = resolve(args)
     ledger = load_json(lpath, {"settled": []})
     judge = load_json(jpath, {"readings": {}})
     status = 0
     print(f"## The verified fixture: TABLE {number}")
-    clean = check_table(text, number, reading, ledger, judge)
+    clean = check_table(text, number, reading, ledger)
     if report(label, number, clean) or clean["notes"]:
         status = 1
     raw = check_table(text, number, reading, {"settled": []})
@@ -854,7 +860,7 @@ def cmd_fixtures(args):
     print("| Plant | What was planted | Flagged | FAIL line | Judge read | Verdict |")
     print("|---|---|---|---|---|---|")
     for plant, planted in apply_plants(text, number):
-        res = check_table(planted, number, reading, ledger, judge)
+        res = check_table(planted, number, reading, ledger)
         base = {format_fail(label, number, f) for f in clean["fails"]}
         new = [f for f in res["fails"] if format_fail(label, number, f) not in base]
         line, read, vs = "-", "-", "-"
@@ -1374,6 +1380,21 @@ def files_check(must, master, reading, empty, sub):
              f"case 'settle-file' wrote {ledger} ({code}, {out!r})")
         must(not check_table(broken, "1.1", reading, {"settled": ledger})["fails"],
              "case 'settle-file': the entry does not settle the cell")
+        # check: the command reads the ledger and the judge file it is given; a missing one is
+        # empty (SE-65).
+        why = "settled by an agent, but the judge has not read its crop"
+        entry = {**ledger[0], "by": "agent"}
+        for name, led, judged, want, text in (
+                ("read", [entry], {it["crop"]: {"lines": ["x"]}}, 0, "0 FAIL"),
+                ("unread", [entry], {}, 1, why), ("no-judge", [entry], None, 1, why),
+                ("no-ledger", None, None, 1, "[cell")):
+            for path, key, data in ((tmp / "ledger.json", "settled", led),
+                                    (tmp / "judge.json", "readings", judged)):
+                path.unlink(missing_ok=True)
+                if data is not None:
+                    path.write_text(json.dumps({key: data}), encoding="utf-8")
+            code, out = run(cmd_check, "check", str(chapter), *opts)
+            must(code == want and text in out, f"case 'check-{name}' gave {code}, {out!r}")
 
 
 def words_check(must, seg, empty):
@@ -1504,10 +1525,7 @@ def main(argv):
         print("self-test passed")
         return 0
     if args.cmd == "check":
-        label, text, number, crop, reading, lpath, jpath = resolve(args)
-        res = check_table(text, number, reading, load_json(lpath, {"settled": []}),
-                          load_json(jpath, {"readings": {}}))
-        return report(label, number, res, args.verbose)
+        return cmd_check(args)
     return {"crops": cmd_crops, "settle": cmd_settle, "judge-merge": cmd_judge_merge,
             "read": cmd_read, "fixtures": cmd_fixtures, "sideways": cmd_sideways}[args.cmd](args)
 

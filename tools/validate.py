@@ -210,13 +210,13 @@ def coverage(tree):
 # ----------------------------------------------------------------------------
 # The checks, each turning one tool's result into FAIL lines
 # ----------------------------------------------------------------------------
-def prose_fails(label, text, expected, readings, ledger, judge, ledger_bad=(), regions=None):
+def prose_fails(label, text, expected, readings, ledger, ledger_bad=(), regions=None, judge=None):
     res = vp.check_text(text, expected, readings, ledger, regions, judge)
     return [vp.format_fail(label, f) for f in list(ledger_bad) + res["fails"]], res["notes"]
 
 
-def equation_fails(label, text, expected, ocr, second, judge, ledger, sections, index,
-                   other_pages=()):
+def equation_fails(label, text, expected, ocr, second, ledger, sections, index, other_pages=(),
+                   judge=None):
     res = ve.check_text(text, expected, ocr, second, judge, ledger, sections, index, other_pages)
     # The page structure (markers, missing pages) is the prose check's to report: it parses
     # the same text against the same pages, so these would only repeat its lines.
@@ -224,7 +224,7 @@ def equation_fails(label, text, expected, ocr, second, judge, ledger, sections, 
             res["notes"])
 
 
-def table_fails(label, text, number, reading, ledger, judge):
+def table_fails(label, text, number, reading, ledger, judge=None):
     res = vt.check_table(text, number, reading, ledger, judge)
     return [vt.format_fail(label, number, f) for f in res["fails"]], res["notes"]
 
@@ -646,8 +646,8 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
             fails.append(f"FAIL {label} [ledger] no prose ledger {tree.rel(lpath)} (run "
                          "tools/validate_prose.py settle, which writes it)")
         ledger, bad = vp.load_ledger(lpath)
-        f, n = prose_fails(label, text, expected, readings, ledger, vp.load_judge(prose_judge),
-                           bad, regions)
+        f, n = prose_fails(label, text, expected, readings, ledger, bad, regions,
+                           vp.load_judge(prose_judge))
         fails += f
         notes += n
         pages, _ = vp.parse_pages(text)
@@ -666,8 +666,8 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
                 for t, v in ve.tags_in_text(otext, other, sections).items():
                     index.setdefault(t, v)
         f, n = equation_fails(label, text, expected, readings, second,
-                              ve.load_json(eq_judge, {"readings": {}}),
-                              ve.load_json(epath, ve.EMPTY_LEDGER), sections, index)
+                              ve.load_json(epath, ve.EMPTY_LEDGER), sections, index,
+                              judge=ve.load_json(eq_judge, {"readings": {}}))
         fails += f
         notes += n
         f, n = tables_in(tree, label, stem, text, reads)
@@ -724,11 +724,9 @@ def prose_fixture():
     text = vp.reference_master()
     readings = vp.load_readings(vp.FIXTURES / "rapidocr", vp.REFERENCE_PAGES)
     ledger, bad = vp.load_ledger(vp.FIXTURES / "ledger.json")
-    judge = vp.load_judge(vp.FIXTURES / "judge.json")
 
     def run(t):
-        return prose_fails("reference pages", t, vp.REFERENCE_PAGES, readings, ledger, judge,
-                           bad)[0]
+        return prose_fails("reference pages", t, vp.REFERENCE_PAGES, readings, ledger, bad)[0]
     plants = [(p["id"], p["note"], p["expect"] == "flag", planted)
               for p, planted, _ in vp.apply_plants(text)]
     return run, text, plants
@@ -737,7 +735,6 @@ def prose_fixture():
 def equation_fixture():
     text, ocr, sections = ve.fixture_master(), ve.fixture_ocr(), ve.sections_map()
     second = ve.load_json(ve.FIXTURES / "readings.json", {"readings": {}})
-    judge = ve.load_json(ve.FIXTURES / "judge.json", {"readings": {}})
     ledger = ve.load_json(ve.FIXTURES / "ledger.json", ve.EMPTY_LEDGER)
 
     def run(t):
@@ -749,8 +746,8 @@ def equation_fixture():
                 if other != name:
                     index.update(ve.tags_in_text(osub, other, sections))
                     others |= set(opages)
-            out += equation_fails(name, sub, pages, ocr, second, judge, ledger, sections,
-                                  index, others)[0]
+            out += equation_fails(name, sub, pages, ocr, second, ledger, sections, index,
+                                  others)[0]
         return out
     plants = [(p["id"], p["note"], True, planted) for p, planted in ve.apply_plants(text)]
     return run, text, plants
@@ -761,11 +758,10 @@ def table_fixture():
     number, crop = vt.FIXTURE["table"], vt.FIXTURE["crop"]
     reading = json.loads((vt.FIXTURES / "rapidocr" / f"{crop}.json").read_text(encoding="utf-8"))
     ledger = vt.load_json(vt.FIXTURES / "ledger.json", {"settled": []})
-    judge = vt.load_json(vt.FIXTURES / "judge.json", {"readings": {}})
 
     def run(t):
         return table_fails(TABLE_SAMPLE.relative_to(ROOT).as_posix(), t, number, reading,
-                           ledger, judge)[0]
+                           ledger)[0]
     plants = [(p["id"], p["note"], True, planted) for p, planted in vt.apply_plants(text, number)]
     return run, text, plants
 
@@ -838,7 +834,7 @@ def region_fixture():
 
     def run(t):
         return prose_fails("table and figure pages", t, vp.REGION_PAGES, readings, ledger,
-                           vp.load_judge(vp.REGION_FIXTURES / "judge.json"), bad)[0]
+                           bad)[0]
     plants = [(p["id"], p["note"], True, planted)
               for p, planted, _ in vp.apply_plants(text, vp.REGION_FIXTURES / "plants.json")]
     return run, text, plants
@@ -851,8 +847,7 @@ def divider_fixture():
     ledger, bad = vp.load_ledger(vp.DIVIDER_FIXTURES / "ledger.json")
 
     def run(t):
-        return prose_fails("divider pages", t, vp.DIVIDER_PAGES, readings, ledger,
-                           vp.load_judge(vp.DIVIDER_FIXTURES / "judge.json"), bad)[0]
+        return prose_fails("divider pages", t, vp.DIVIDER_PAGES, readings, ledger, bad)[0]
     plants = [(p["id"], p["note"], True, planted)
               for p, planted, _ in vp.apply_plants(text, vp.DIVIDER_FIXTURES / "plants.json")]
     return run, text, plants
@@ -873,8 +868,7 @@ def list_fixture():
 
     def run(t):
         entries = vp.list_sections(t)[0]
-        return (prose_fails(label, t, vp.LIST_PAGES, readings, ledger,
-                            vp.load_judge(vp.LIST_FIXTURES / "judge.json"), bad)[0]
+        return (prose_fails(label, t, vp.LIST_PAGES, readings, ledger, bad)[0]
                 + list_fails(label, FRONT_MATTER, entries, captions, by_page, crops, set(),
                              False)[0])
     plants = [(p["id"], p["note"], True, planted)
