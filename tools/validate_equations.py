@@ -458,6 +458,10 @@ def ledger_fails(ledger):
             fails.append(Fail(page=e.get("page", "-"), type="ledger",
                               detail=f"settled entry {n} is malformed or does not side with the "
                                      "master (fix the master instead)"))
+        elif not isinstance(e["by"], str) or e["by"] not in vp.SETTLERS:  # guard: ledger-by
+            fails.append(Fail(page=e["page"], type="ledger",
+                              detail=f"settled entry {n} is by {e['by']!r}, not one of "
+                                     f"{', '.join(sorted(vp.SETTLERS))}"))
     for n, e in enumerate(ledger.get("kept", [])):
         if set(e) != LEDGER_KEPT or not eq_tokens(e.get("master", ""))[0]:  # guard: kept-invalid
             fails.append(Fail(page=e.get("page", "-"), type="ledger",
@@ -1070,7 +1074,7 @@ def cmd_fixtures(args):
 def entry_template():
     """A well-formed settled ledger entry, for the self-test."""
     return {"page": "1", "kind": "display", "tag": "(2.1)", "master": "x", "reading": "y",
-            "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+            "scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
 
 
 def self_check():
@@ -1226,6 +1230,14 @@ def self_check():
         types = {f["type"] for f in found}
         must(tag in types, f"case '{case}' was accepted (failures: "
                            f"{[(f['type'], f.get('detail') or f.get('master')) for f in found]})")
+    # ledger-by: the three settlers the prose check knows, and no other value (SE-38).
+    for by in ("blind judge", "person", "agent"):
+        must(not ledger_fails({"settled": [{**entry_template(), "by": by}]}),
+             f"case 'ledger-by': an entry by {by!r} was refused")
+    for by in ("x", ["agent"], None):
+        found = ledger_fails({"settled": [{**entry_template(), "by": by}]})
+        must(len(found) == 1 and "settled entry 0 is by" in found[0]["detail"],
+             f"case 'ledger-by': an entry by {by!r} gave {found}")
     # The tag-gap guard applies only where the file holds every page between: page 3 missing.
     gap_ok = check_text(base.replace("<!-- page 2 -->", "<!-- page 4 -->").replace(
         "Restated:", "Later:"), ["1", "4"], {"1": ocr["1"], "4": ocr["2"]}, second,
@@ -1439,7 +1451,7 @@ def self_check():
     it = next(f["item"] for f in res["fails"] if "item" in f)
     entry = {"page": "1", "kind": "display", "tag": "(2.2)",
              "master": render(it["tokens"]) + "(2.2)", "reading": render(it["rtokens"]) + "(2.2)",
-             "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+             "scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
     led = {"settled": [entry], "kept": []}
     must(not check_text(broken, ["1", "2"], ocr, second, {"readings": {}}, led,
                         sections)["fails"], "case 'settled' did not settle its entry")

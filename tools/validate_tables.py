@@ -434,6 +434,10 @@ def ledger_fails(ledger):
             fails.append(Fail(part="ledger", where="-",
                               detail=f"settled entry {n} is malformed or does not side with the "
                                      "master (fix the master instead)"))
+        elif not isinstance(e["by"], str) or e["by"] not in vp.SETTLERS:  # guard: ledger-by
+            fails.append(Fail(part="ledger", where="-",
+                              detail=f"settled entry {n} is by {e['by']!r}, not one of "
+                                     f"{', '.join(sorted(vp.SETTLERS))}"))
     if set(ledger) - {"about", "settled"}:
         fails.append(Fail(part="ledger", where="-", detail="unknown top-level keys"))
     return fails
@@ -1002,7 +1006,15 @@ def self_check():
     broken = sub("0.239", "0.229")
     it = next(f["item"] for f in check_table(broken, "1.1", reading, empty)["fails"])
     entry = {"table": "1.1", "part": it["part"], "where": it["where"], "master": it["master"],
-             "reading": it["reading"], "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+             "reading": it["reading"], "scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
+    # ledger-by: the three settlers the prose check knows, and no other value (SE-38).
+    for by in ("blind judge", "person", "agent"):
+        must(not ledger_fails({"settled": [{**entry, "by": by}]}),
+             f"case 'ledger-by': an entry by {by!r} was refused")
+    for by in ("x", ["agent"], None):
+        found = ledger_fails({"settled": [{**entry, "by": by}]})
+        must(len(found) == 1 and "settled entry 0 is by" in found[0]["detail"],
+             f"case 'ledger-by': an entry by {by!r} gave {found}")
     must(not check_table(broken, "1.1", reading, {"settled": [entry]})["fails"],
          "case 'settled' did not settle its entry")
     must(check_table(sub("0.229", "0.219", broken), "1.1", reading, {"settled": [entry]})["fails"],
@@ -1108,7 +1120,7 @@ def self_check():
          "case 'cuts': shift is wrong")
     # other-table: an entry for another table in the same ledger is not stale here.
     other = {"table": "9.9", "part": "cell", "where": "row 1, column 1", "master": "1",
-             "reading": "2", "scan": "master", "by": "t", "evidence": "t", "reason": "t"}
+             "reading": "2", "scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
     must(not check_table(master, "1.1", reading, {"settled": [other]})["notes"],
          "case 'other-table' called another table's entry stale")
     try:
@@ -1405,7 +1417,7 @@ def words_check(must, seg, empty):
                         ("at (100, 860)", "in 3 Stages", "in 3 Stagez")],
          f"case 'word-judge' offered {items(res)}")
     pins = [{"table": "2.1", "part": "word", "where": w, "master": m, "reading": r,
-             "scan": "master", "by": "t", "evidence": "t", "reason": "t"} for w, m, r in items(res)]
+             "scan": "master", "by": "agent", "evidence": "t", "reason": "t"} for w, m, r in items(res)]
     must(not check(rd=rd, led={"settled": pins})["fails"], "case 'word-settled' did not settle")
     for it in res["items"][1:]:
         got, _ = verdict(it, {"readings": {it["crop"]: {"lines": [it["master"]]}}})

@@ -60,6 +60,9 @@ def _load(name):
     return mod
 
 
+SETTLERS = _load("validate_prose").SETTLERS   # who may settle a difference: one list for all
+
+
 class ListingError(Exception):
     """The page is not a listing this tool can read."""
 
@@ -379,6 +382,10 @@ def check(halves, ledger):
     for n, e in enumerate(entries):
         if set(e) != LEDGER_KEYS or not e["evidence"]:  # guard: ledger
             fails.append(f"FAIL ledger entry {n} is malformed")
+            used.add(n)
+        elif not isinstance(e["by"], str) or e["by"] not in SETTLERS:  # guard: ledger-by
+            fails.append(f"FAIL ledger entry {n} is by {e['by']!r}, not one of "
+                         f"{', '.join(sorted(SETTLERS))}")
             used.add(n)
     for item in items + near:
         half, card, column, rule, master, other = item
@@ -984,6 +991,13 @@ def self_test():
     for bad in ({k: v for k, v in entry.items() if k != "by"}, dict(entry, evidence="")):
         must(any("malformed" in f for f in run(grown, ledger={"settled": [bad]})),
              "case 'ledger': a malformed entry passes")
+    for by in ("blind judge", "person"):
+        must(run(grown, ledger={"settled": [dict(entry, by=by)]}) == [],
+             f"case 'ledger-by': an entry by {by!r} was refused")
+    for by in ("x", ["agent"], None):
+        found = run(grown, ledger={"settled": [dict(entry, by=by)]})
+        must(len(found) == 2 and any("entry 0 is by" in f for f in found),
+             f"case 'ledger-by': an entry by {by!r} gave {found}")
     must(len(run(grown, ledger={"settled": [entry, entry]})) == 1,
          "case 'twice': one finding uses up two entries")
     # A character just under the margin needs no entry and may have one; just over, it needs one.
