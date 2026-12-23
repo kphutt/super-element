@@ -81,6 +81,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "01fffa205ba548bb": {
+   "lines": [
+    "$[\\tilde{L}]^{T}[Y] = [R]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "027a966fb132716d": {
    "lines": [
     ""
@@ -114,6 +121,14 @@
     ".6)"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "032018579c374530": {
+   "lines": [
+    "",
+    "$[I]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "0331d59e8fb1cddc": {
@@ -158,6 +173,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "04c7b306f7d87bb3": {
+   "lines": [
+    "$\\gamma$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "04d20ccb638a939b": {
    "lines": [
     "structures with monolithic store",
@@ -165,13 +187,6 @@
     "(1 kip/ft = 14.6 kN/m) . . ."
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "05291837a4a151b5": {
-   "lines": [
-    "$xm_{nn}$"
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "052a4578dce0f6a0": {
@@ -247,6 +262,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "07769e4c31cf4da7": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "079ba3f047a292f3": {
    "lines": [
     "t??e"
@@ -275,6 +297,20 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "080fd12ac4458fce": {
+   "lines": [
+    "shear"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "08322917f2fedd31": {
+   "lines": [
+    "$\\bar{k}_{ij}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "085493106bd64cb3": {
    "lines": [
     "$\\alpha$"
@@ -287,6 +323,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "089cbc8985b76229": {
+   "lines": [
+    "$\\{P_o\\}$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "0914468345e451f2": {
@@ -317,6 +360,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "094d4341070d14b2": {
+   "lines": [
+    "$[\\bar{C}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "099c7babd92c53e8": {
    "lines": [
     ""
@@ -329,6 +379,13 @@
     "this Chapter,"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "0a236096fbc162a1": {
+   "lines": [
+    "(RSS)"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "0aa0f07978fc742d": {
@@ -475,6 +532,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "10777cc94096f892": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "108e965295f814dc": {
    "lines": [
     "and",
@@ -575,6 +639,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "13ebd8148c894541": {
+   "lines": [
+    "for $i^{th}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "142251b8ff118b9a": {
    "lines": [
     "$k_{a}$"
@@ -629,13 +700,6 @@
     "panel elements"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "15ea2ed07ec7d32f": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "16205f38d19fdf69": {
@@ -699,6 +763,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "17deadbbd4e5de32": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "180da074c84ed16a": {
@@ -871,6 +942,13 @@
     "cult to achieve"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "1b66a375663bd9f2": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "1b7a247572929c3d": {
@@ -1134,6 +1212,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "23dcb77b849b5867": {
+   "lines": [
+    "$[\\bar{K}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "23f30814031bcc2e": {
    "lines": [
     "and"
@@ -1151,6 +1236,14 @@
   "24ae79c8b1b269cb": {
    "lines": [
     "12-storey"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "24c5b57324f14572": {
+   "lines": [
+    "",
+    "$[M_{o}]$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1212,6 +1305,20 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "26fd0983ce33d4b9": {
+   "lines": [
+    "$[T(\\omega)]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2716a923aa6a40ce": {
+   "lines": [
+    "$\\{\\sigma\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "275f9e8daffc189f": {
    "lines": [
     ""
@@ -1254,9 +1361,9 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "2883d727419e3ec5": {
+  "28592c575297cbb0": {
    "lines": [
-    "and"
+    "for"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1350,6 +1457,13 @@
     "components, matrix $[\\bar{S}_m]$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "2c565b4b455fb2f8": {
+   "lines": [
+    "response spectrum"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "2cf182198c47da7a": {
@@ -1495,13 +1609,6 @@
     "$\\omega_{i}^{2} = \\mu_{i}-\\alpha$. For"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "312c25271a2113c5": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "314e566b1539d316": {
@@ -1666,6 +1773,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "36805baee67f4881": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "37351ddabdce66da": {
    "lines": [
     "",
@@ -1738,6 +1852,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "38c9ec8d0cc9174d": {
+   "lines": [
+    "$k_v$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "38f309f03ed40262": {
    "lines": [
     ""
@@ -1766,6 +1887,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "395ebdfd8dc5bad5": {
+   "lines": [
+    "$\\{\\bar{P}_i\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "3975595b692f6917": {
    "lines": [
     "$\\rho_i$"
@@ -1783,6 +1911,20 @@
   "39ac35984d8419fc": {
    "lines": [
     "the"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "39caa2d44f2eb646": {
+   "lines": [
+    "as"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3a899c339651add9": {
+   "lines": [
+    "$\\{\\phi_I\\}$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -1889,6 +2031,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "3d0d304dc6b07aa1": {
+   "lines": [
+    "$\\{\\phi\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "3d2c634c8ed5afb9": {
    "lines": [
     "the previous"
@@ -1922,6 +2071,13 @@
     "(2,110/1,2),"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "3e293daf9f28af33": {
+   "lines": [
+    "for"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "3e3d0fd220401a92": {
@@ -2046,6 +2202,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4178450b4d72cebf": {
+   "lines": [
+    "$[K]_{c}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "422a4cce54c69882": {
    "lines": [
     ""
@@ -2138,6 +2301,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "457b1f73a86314bd": {
+   "lines": [
+    "$\\gamma_{M}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4667073bc45e73f9": {
    "lines": [
     "substructure ?ubjected"
@@ -2187,6 +2357,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "492ba40d2a32e4ac": {
+   "lines": [
+    "(RSS)"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "49882b2f71f73116": {
    "lines": [
     "Free"
@@ -2215,6 +2392,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4a268b17bd44ab9e": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4a4c903776395669": {
    "lines": [
     "for $\\varepsilon_{F}$ and $\\varepsilon$"
@@ -2227,6 +2411,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4a8032a2032dc95f": {
+   "lines": [
+    "$[K_o]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "4a9fc8099e459fc7": {
@@ -2272,6 +2463,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4bb2abd9039fef18": {
+   "lines": [
+    "$\\omega$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4c0644dedcaceb48": {
    "lines": [
     "stress-displacement"
@@ -2298,6 +2496,13 @@
     "- one"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4cb8a86b0c2301ea": {
+   "lines": [
+    "factor for"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "4cdaf55c8967a9df": {
@@ -2328,6 +2533,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "4d700d804bdf727a": {
+   "lines": [
+    "wall",
+    "$M$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "4dc8a3155fe310e4": {
    "lines": [
     "a lumped"
@@ -2340,6 +2553,13 @@
     "$[\\bar{K}_m]$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "4e13c56e5d0b8b9e": {
+   "lines": [
+    "$[\\bar{M}]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "4e160108edc7c21c": {
@@ -2455,6 +2675,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5105583f646095c3": {
+   "lines": [
+    "$\\{\\bar{P}\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5140ad35a50eb1fc": {
    "lines": [
     "Figs."
@@ -2472,11 +2699,32 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5146a028320629ac": {
+   "lines": [
+    "for stress"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "516fa562b4b4749f": {
    "lines": [
     "are"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "519d4eea741bdd3d": {
+   "lines": [
+    "the"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "51de69f4937fbe7b": {
+   "lines": [
+    "subvector.in"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "51e03739ecaa7acd": {
@@ -2491,13 +2739,6 @@
     "product $\\{X\\}^T\\{m\\}$,"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "521f6ae2f38be6d8": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "524f4bbbf59147dc": {
@@ -2548,6 +2789,13 @@
     "(1)"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "53749d16300d7062": {
+   "lines": [
+    "$[S]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "543a722947a82f4c": {
@@ -2643,6 +2891,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "56bd28103314727d": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "56d244d1ab625a5a": {
    "lines": [
     "rectangular"
@@ -2655,6 +2910,13 @@
     "vii"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5706508dec40ff6d": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "571fa77c2935a114": {
@@ -2810,6 +3072,20 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "5d537fd2c53c8a62": {
+   "lines": [
+    "Ritz"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5d6583f4640dc61c": {
+   "lines": [
+    "$\\{\\bar{X}_{i}\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "5d7aa1a32c31bd84": {
    "lines": [
     "In-plane"
@@ -2885,6 +3161,13 @@
     "top"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "5fb30138d96b5cc4": {
+   "lines": [
+    "$\\eta_i$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "5fda05ec6a26da37": {
@@ -3033,14 +3316,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "62c1ab88e4b8da82": {
-   "lines": [
-    "during",
-    "steps"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "62d7f3a325b7c3cd": {
    "lines": [
     "5.3 Description"
@@ -3155,6 +3430,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "66820625750b0d48": {
+   "lines": [
+    "$\\mu_{v}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "668c229230086da3": {
    "lines": [
     "DIFFERENCE"
@@ -3240,6 +3522,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "68cf93d6b8bfa0b4": {
+   "lines": [
+    "reduced stiffness"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "69236360695fddb7": {
    "lines": [
     "panels"
@@ -3284,19 +3573,18 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "6b69026802ec5c67": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "6bb31e4bcbfee0fa": {
    "lines": [
     "degrees of"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "6bcc095e713d936c": {
-   "lines": [
-    "sequence.",
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "6bebb1af7878cd9f": {
@@ -3311,6 +3599,13 @@
     "="
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6c1bb8355c90fd12": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "6c5fef5da20663a0": {
@@ -3347,6 +3642,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6d68927a0db7b1c0": {
+   "lines": [
+    "deflection."
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "6d951cfdbcaca0cd": {
@@ -3581,11 +3883,34 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "7593c3435227613e": {
+   "lines": [
+    "",
+    "",
+    "$[T_I]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "75c25fb6eed2dfb9": {
+   "lines": [
+    "(RSS)"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "7600c653d1bdfe95": {
    "lines": [
     "4.3"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "763a994a1ca09508": {
+   "lines": [
+    "$[S_o]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "7667ec022519f52f": {
@@ -3695,6 +4020,14 @@
     "close relationship"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "788ae2481779c726": {
+   "lines": [
+    "",
+    "$\\{X_{I}\\}$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "790da7fc8e36121a": {
@@ -3840,6 +4173,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "7ef89498ec36fa4f": {
+   "lines": [
+    "$[\\bar{K}]$",
+    "$[K_{i}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "7f1b65b5bcbb3277": {
    "lines": [
     "",
@@ -3862,9 +4203,10 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "8047e187f2ce51e4": {
+  "7fd65bfb20d57981": {
    "lines": [
-    "APPENDIX"
+    "$\\{X\\}$",
+    "$\\{\\bar{X}\\}$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -3984,6 +4326,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "844f3e6d5dfbe093": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8489207de2c94519": {
    "lines": [
     ""
@@ -4018,6 +4367,14 @@
     "="
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "85d4724c9176a531": {
+   "lines": [
+    "",
+    "$\\xi_i$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "86071a117e775917": {
@@ -4149,6 +4506,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "8ad896c34803a7f7": {
+   "lines": [
+    "walls",
+    "$\\epsilon$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "8b5e89542ba37d8b": {
    "lines": [
     "mode"
@@ -4255,13 +4620,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "8e59f758773358ef": {
-   "lines": [
-    "the"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "8e74f601697ae196": {
    "lines": [
     "5.1"
@@ -4274,6 +4632,13 @@
     "$_m$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "8fb774e1f5134c7f": {
+   "lines": [
+    "overturning moment (RSS);"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "8feca3c30fd91e2a": {
@@ -4313,11 +4678,26 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "919a14571e93444d": {
+   "lines": [
+    "$F_v$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "91b88222f76685a7": {
    "lines": [
     "thos? matrices"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "91e8b3c1f21a25fa": {
+   "lines": [
+    "shape",
+    "$\\omega$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "91f60f850b0596c2": {
@@ -4354,6 +4734,14 @@
     "4.7"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "93a24bd274a33f73": {
+   "lines": [
+    "",
+    "$[\\tilde{L}]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "93cfceb56e66dfad": {
@@ -4427,6 +4815,13 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "95958fe79b87ab7b": {
+   "lines": [
+    "$[\\bar{K}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "9639a725fe2a3999": {
    "lines": [
     "$\\sigma$"
@@ -4484,6 +4879,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "98c966af9a21dd93": {
+   "lines": [
+    "$\\nu$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "98d2e00b91ac1229": {
    "lines": [
     "one arrives"
@@ -4511,6 +4913,13 @@
     "($k_v = 10^4$ kips/ft (14.6 x $10^4$ kN/m))"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "9989fe16d9b6f33d": {
+   "lines": [
+    "$P_i$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "9993b4ddeb769758": {
@@ -4747,6 +5156,15 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "a0e53e23db1c42a2": {
+   "lines": [
+    "re-",
+    "",
+    "lates"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "a1b29f39919aa41c": {
    "lines": [
     ""
@@ -4776,6 +5194,21 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "a269051300a9af59": {
+   "lines": [
+    "$\\omega_i$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a30522e1bec46d50": {
+   "lines": [
+    "",
+    "$S_a$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "a3171e1376223f4e": {
    "lines": [
     ""
@@ -4797,6 +5230,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "a3607ff3ae5daeb7": {
+   "lines": [
+    "$\\mu_c$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "a3a1e285ac53af8a": {
    "lines": [
     ""
@@ -4810,6 +5250,20 @@
     "tion"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a4b478d450d2e35b": {
+   "lines": [
+    "$[\\bar{K}_{i}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "a4e257362c8de948": {
+   "lines": [
+    "operation"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "a525f20b4f3b5054": {
@@ -4950,6 +5404,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "ab3f9d032b44da29": {
+   "lines": [
+    "$\\{\\psi\\}_{i}$ $i^{th}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "ab6f0f8bce381e3b": {
    "lines": [
     "$\\phi$"
@@ -5041,9 +5502,9 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "ae09210e970e6ed8": {
+  "ae65a127c5e364ee": {
    "lines": [
-    ""
+    "$\\{\\phi\\}_i$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -5098,6 +5559,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "afb2ec2c58bdd227": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "afd19fda71973e8d": {
    "lines": [
     "a"
@@ -5112,6 +5580,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "b076956ec66d6028": {
+   "lines": [
+    "",
+    "$\\bar{m}_{ij}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "b07df6e7ec7a0791": {
    "lines": [
     "$10^{4}$"
@@ -5119,18 +5595,18 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "b09bcc03ca16d7f7": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "b0af47124d31d369": {
    "lines": [
     "$c_i$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b14dd3379ed369cc": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "b14fac5e31af5971": {
@@ -5163,6 +5639,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "b1afab61dc4303ee": {
+   "lines": [
+    "mass matrix",
+    "$[M]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "b1da7b70658531c9": {
    "lines": [
     "of the"
@@ -5189,6 +5673,13 @@
     "$\\omega_{E}$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b3a2195acced6851": {
+   "lines": [
+    "$\\delta$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "b3aa3f43ec7a77fe": {
@@ -5246,6 +5737,13 @@
     "$[K]$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b4e65590bb049a3a": {
+   "lines": [
+    "mass"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "b4fc9a0650ae45f9": {
@@ -5319,6 +5817,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "b6d7b5ce95469e28": {
+   "lines": [
+    "(RSS)"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "b6f41f9553820d8d": {
@@ -5400,13 +5905,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "b8e1272e9cadf5fe": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "b91bbae03fe1b663": {
    "lines": [
     ""
@@ -5479,11 +5977,26 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "bc066add9cffb721": {
+   "lines": [
+    "maximum"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "bc1c0cce775f29e3": {
    "lines": [
     "*"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bc1f99fdaad975f5": {
+   "lines": [
+    "$[\\bar{M}]$",
+    "$[\\bar{M}_i]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "bca2207be1e1455c": {
@@ -5510,6 +6023,13 @@
   "bcd5e2fdcd9de91c": {
    "lines": [
     ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bd15f2204f004dd0": {
+   "lines": [
+    "$[K]$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
@@ -5557,13 +6077,6 @@
     "efficient"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "be5349bfb4c761fb": {
-   "lines": [
-    "Last diagonal element"
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "be5ba8e12e3186bf": {
@@ -5642,6 +6155,13 @@
     "$[S]$"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "bfadc6327b857204": {
+   "lines": [
+    "$i^{th}$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "c00873715e3317e3": {
@@ -5796,6 +6316,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "c3be2c1c533a408d": {
+   "lines": [
+    "$\\bar{P}_i$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "c3e0be148601fdcb": {
    "lines": [
     "side of"
@@ -5852,6 +6379,13 @@
     "elements."
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "c5409568c61a9f36": {
+   "lines": [
+    "$\\{\\sigma_{i}\\}$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "c597071bd00d7e6d": {
@@ -5960,6 +6494,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "c8b2624ec28e97cf": {
+   "lines": [
+    "$V_M$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "c8fa69588f7458ce": {
    "lines": [
     "functions"
@@ -5995,13 +6536,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "caf47d9aa3d47051": {
-   "lines": [
-    "A.1,"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "cb1babed9014b392": {
    "lines": [
     "over"
@@ -6014,6 +6548,20 @@
     "Values"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cb5d9048961e4f0d": {
+   "lines": [
+    "$[C]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "cb6f4f25d8c9223e": {
+   "lines": [
+    "monolithic shear"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "cbcd42603f62df44": {
@@ -6226,13 +6774,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "d2a6ad8f5a007fce": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "d2f4bebea342a045": {
    "lines": [
     "super finite"
@@ -6245,13 +6786,6 @@
     "general purpose"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d367402fb7d6da05": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "d3682f27e5b72efd": {
@@ -6340,13 +6874,6 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "d4d084730b01e9a3": {
-   "lines": [
-    "$_{nn} \\{g\\}\\{h\\} + k_{nn}^{2}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
   "d4e5c4a7e4e09b3f": {
    "lines": [
     "Extremizing $\\rho(v)$"
@@ -6368,6 +6895,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "d5cb498ee2ede0e8": {
+   "lines": [
+    "$\\{\\bar{P}\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "d5d6865fdd83ca8f": {
    "lines": [
     "eliminated only"
@@ -6382,6 +6916,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "d68977b0386f3e41": {
+   "lines": [
+    "(RSS)",
+    "$\\delta_s$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "d6902ee37cc6cd56": {
    "lines": [
     "Secondly;"
@@ -6394,6 +6936,28 @@
     "se"
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d6bfae4faa0495a2": {
+   "lines": [
+    "$[S]$",
+    "$\\{X\\}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d77aff13778d4206": {
+   "lines": [
+    "$\\gamma_{i}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d78022319d15c45b": {
+   "lines": [
+    "$[\\tilde{L}][R] = [K_{12}]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "d7b9a3acdc28ba2f": {
@@ -6563,6 +7127,14 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "dd23aaac64f52333": {
+   "lines": [
+    "",
+    "$[\\bar{M}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "dd3d800ae735c778": {
    "lines": [
     ""
@@ -6680,13 +7252,6 @@
     "$\\omega_1$ to $\\omega$"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e14bd7162629d6e6": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "e195bd009e4a0637": {
@@ -6829,6 +7394,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "e60712488c577f42": {
+   "lines": [
+    "$[\\bar{S}_i]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "e633c719408eb01a": {
    "lines": [
     ""
@@ -6862,6 +7434,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e70730d3bd0a2cb2": {
+   "lines": [
+    "$\\rho$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "e732dd1dba74ba41": {
@@ -6918,6 +7497,13 @@
     ""
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "e866fc401023570c": {
+   "lines": [
+    "$[Y]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "e876447e5807db57": {
@@ -7012,6 +7598,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "ea5e420867573a9c": {
+   "lines": [
+    "$[\\bar{M}_{IJ}]$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "ea6def55e3366131": {
    "lines": [
     "Wall"
@@ -7038,6 +7631,13 @@
     "4.11)."
    ],
    "model": "claude-opus-5-5",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "eae59d3a78af8397": {
+   "lines": [
+    "$[\\bar{K}_{IJ}]$"
+   ],
+   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "ebb00405f98df09d": {
@@ -7118,13 +7718,6 @@
     "="
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ed9f7ef48dc6f028": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "edc7a32fd19efce3": {
@@ -7247,6 +7840,13 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "f1feeb9ed16c53af": {
+   "lines": [
+    "of a"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "f20426663157df1c": {
    "lines": [
     "$_{A}$"
@@ -7318,6 +7918,20 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "f4782b225f1bbbad": {
+   "lines": [
+    "$\\sigma_x,\\sigma_y,\\sigma_{xy}$"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "f572a41e8c824357": {
+   "lines": [
+    ""
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "f576789b7284a922": {
    "lines": [
     "$_D\\} = [C]\\{\\dot{u}\\}$, elastic forces $\\{F_E\\} = [K]\\{u\\}$"
@@ -7381,18 +7995,18 @@
    "model": "claude-opus-5-5",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
+  "f75097790e348e5e": {
+   "lines": [
+    "mode"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
   "f7962b6cb3563cac": {
    "lines": [
     "$\\rho_i$"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f7974f355321ccf3": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "f79d0fab70228363": {
@@ -7491,14 +8105,6 @@
     "$\\rho_i$,$\\{a\\}_i$,"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fa8ac4325d2f1593": {
-   "lines": [
-    "opera-",
-    "tions"
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "faa3fc9502d40573": {
@@ -7600,13 +8206,6 @@
     "$_m]$ and $[M_m$"
    ],
    "model": "claude-opus-5-5",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "fd5a88056d1ffb84": {
-   "lines": [
-    "S( )"
-   ],
-   "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
   "fd7f9b6cc4bdcf10": {
@@ -8253,758 +8852,159 @@
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "01fffa205ba548bb": {
+  "05291837a4a151b5": {
    "lines": [
-    "$[\\tilde{L}]^{T}[Y] = [R]$"
+    "$xm_{nn}$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "032018579c374530": {
-   "lines": [
-    "",
-    "$[I]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "04c7b306f7d87bb3": {
-   "lines": [
-    "$\\gamma$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "07769e4c31cf4da7": {
+  "15ea2ed07ec7d32f": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "080fd12ac4458fce": {
+  "2883d727419e3ec5": {
    "lines": [
-    "shear"
+    "and"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "08322917f2fedd31": {
-   "lines": [
-    "$\\bar{k}_{ij}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "089cbc8985b76229": {
-   "lines": [
-    "$\\{P_o\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "094d4341070d14b2": {
-   "lines": [
-    "$[\\bar{C}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "0a236096fbc162a1": {
-   "lines": [
-    "(RSS)"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "10777cc94096f892": {
+  "312c25271a2113c5": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "13ebd8148c894541": {
-   "lines": [
-    "for $i^{th}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "17deadbbd4e5de32": {
+  "521f6ae2f38be6d8": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "1b66a375663bd9f2": {
+  "62c1ab88e4b8da82": {
    "lines": [
+    "during",
+    "steps"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "6bcc095e713d936c": {
+   "lines": [
+    "sequence.",
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "23dcb77b849b5867": {
+  "8047e187f2ce51e4": {
    "lines": [
-    "$[\\bar{K}]$"
+    "APPENDIX"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "24c5b57324f14572": {
-   "lines": [
-    "",
-    "$[M_{o}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "26fd0983ce33d4b9": {
-   "lines": [
-    "$[T(\\omega)]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "2716a923aa6a40ce": {
-   "lines": [
-    "$\\{\\sigma\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "28592c575297cbb0": {
-   "lines": [
-    "for"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "2c565b4b455fb2f8": {
-   "lines": [
-    "response spectrum"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "36805baee67f4881": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "38c9ec8d0cc9174d": {
-   "lines": [
-    "$k_v$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "395ebdfd8dc5bad5": {
-   "lines": [
-    "$\\{\\bar{P}_i\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "39caa2d44f2eb646": {
-   "lines": [
-    "as"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "3a899c339651add9": {
-   "lines": [
-    "$\\{\\phi_I\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "3d0d304dc6b07aa1": {
-   "lines": [
-    "$\\{\\phi\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "3e293daf9f28af33": {
-   "lines": [
-    "for"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4178450b4d72cebf": {
-   "lines": [
-    "$[K]_{c}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "457b1f73a86314bd": {
-   "lines": [
-    "$\\gamma_{M}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "492ba40d2a32e4ac": {
-   "lines": [
-    "(RSS)"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4a268b17bd44ab9e": {
-   "lines": [
-    ""
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4a8032a2032dc95f": {
-   "lines": [
-    "$[K_o]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4bb2abd9039fef18": {
-   "lines": [
-    "$\\omega$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4cb8a86b0c2301ea": {
-   "lines": [
-    "factor for"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4d700d804bdf727a": {
-   "lines": [
-    "wall",
-    "$M$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "4e13c56e5d0b8b9e": {
-   "lines": [
-    "$[\\bar{M}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5105583f646095c3": {
-   "lines": [
-    "$\\{\\bar{P}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5146a028320629ac": {
-   "lines": [
-    "for stress"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "519d4eea741bdd3d": {
+  "8e59f758773358ef": {
    "lines": [
     "the"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "51de69f4937fbe7b": {
-   "lines": [
-    "subvector.in"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "53749d16300d7062": {
-   "lines": [
-    "$[S]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "56bd28103314727d": {
+  "ae09210e970e6ed8": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "5706508dec40ff6d": {
+  "b09bcc03ca16d7f7": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "5d537fd2c53c8a62": {
-   "lines": [
-    "Ritz"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5d6583f4640dc61c": {
-   "lines": [
-    "$\\{\\bar{X}_{i}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "5fb30138d96b5cc4": {
-   "lines": [
-    "$\\eta_i$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "66820625750b0d48": {
-   "lines": [
-    "$\\mu_{v}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "68cf93d6b8bfa0b4": {
-   "lines": [
-    "reduced stiffness"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "6b69026802ec5c67": {
+  "b8e1272e9cadf5fe": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "6c1bb8355c90fd12": {
+  "be5349bfb4c761fb": {
+   "lines": [
+    "Last diagonal element"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "caf47d9aa3d47051": {
+   "lines": [
+    "A.1,"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "d2a6ad8f5a007fce": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "6d68927a0db7b1c0": {
-   "lines": [
-    "deflection."
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "7593c3435227613e": {
-   "lines": [
-    "",
-    "",
-    "$[T_I]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "75c25fb6eed2dfb9": {
-   "lines": [
-    "(RSS)"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "763a994a1ca09508": {
-   "lines": [
-    "$[S_o]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "788ae2481779c726": {
-   "lines": [
-    "",
-    "$\\{X_{I}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "7ef89498ec36fa4f": {
-   "lines": [
-    "$[\\bar{K}]$",
-    "$[K_{i}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "7fd65bfb20d57981": {
-   "lines": [
-    "$\\{X\\}$",
-    "$\\{\\bar{X}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "844f3e6d5dfbe093": {
+  "d367402fb7d6da05": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "85d4724c9176a531": {
+  "d4d084730b01e9a3": {
    "lines": [
-    "",
-    "$\\xi_i$"
+    "$_{nn} \\{g\\}\\{h\\} + k_{nn}^{2}$"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "8ad896c34803a7f7": {
-   "lines": [
-    "walls",
-    "$\\epsilon$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "8fb774e1f5134c7f": {
-   "lines": [
-    "overturning moment (RSS);"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "919a14571e93444d": {
-   "lines": [
-    "$F_v$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "91e8b3c1f21a25fa": {
-   "lines": [
-    "shape",
-    "$\\omega$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "93a24bd274a33f73": {
-   "lines": [
-    "",
-    "$[\\tilde{L}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "95958fe79b87ab7b": {
-   "lines": [
-    "$[\\bar{K}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "98c966af9a21dd93": {
-   "lines": [
-    "$\\nu$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "9989fe16d9b6f33d": {
-   "lines": [
-    "$P_i$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a0e53e23db1c42a2": {
-   "lines": [
-    "re-",
-    "",
-    "lates"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a269051300a9af59": {
-   "lines": [
-    "$\\omega_i$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a30522e1bec46d50": {
-   "lines": [
-    "",
-    "$S_a$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a3607ff3ae5daeb7": {
-   "lines": [
-    "$\\mu_c$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a4b478d450d2e35b": {
-   "lines": [
-    "$[\\bar{K}_{i}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "a4e257362c8de948": {
-   "lines": [
-    "operation"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ab3f9d032b44da29": {
-   "lines": [
-    "$\\{\\psi\\}_{i}$ $i^{th}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ae65a127c5e364ee": {
-   "lines": [
-    "$\\{\\phi\\}_i$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "afb2ec2c58bdd227": {
+  "e14bd7162629d6e6": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "b076956ec66d6028": {
-   "lines": [
-    "",
-    "$\\bar{m}_{ij}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b14dd3379ed369cc": {
+  "ed9f7ef48dc6f028": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "b1afab61dc4303ee": {
-   "lines": [
-    "mass matrix",
-    "$[M]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b3a2195acced6851": {
-   "lines": [
-    "$\\delta$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b4e65590bb049a3a": {
-   "lines": [
-    "mass"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "b6d7b5ce95469e28": {
-   "lines": [
-    "(RSS)"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bc066add9cffb721": {
-   "lines": [
-    "maximum"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bc1f99fdaad975f5": {
-   "lines": [
-    "$[\\bar{M}]$",
-    "$[\\bar{M}_i]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bd15f2204f004dd0": {
-   "lines": [
-    "$[K]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "bfadc6327b857204": {
-   "lines": [
-    "$i^{th}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c3be2c1c533a408d": {
-   "lines": [
-    "$\\bar{P}_i$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c5409568c61a9f36": {
-   "lines": [
-    "$\\{\\sigma_{i}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "c8b2624ec28e97cf": {
-   "lines": [
-    "$V_M$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "cb5d9048961e4f0d": {
-   "lines": [
-    "$[C]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "cb6f4f25d8c9223e": {
-   "lines": [
-    "monolithic shear"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d5cb498ee2ede0e8": {
-   "lines": [
-    "$\\{\\bar{P}\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d68977b0386f3e41": {
-   "lines": [
-    "(RSS)",
-    "$\\delta_s$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d6bfae4faa0495a2": {
-   "lines": [
-    "$[S]$",
-    "$\\{X\\}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d77aff13778d4206": {
-   "lines": [
-    "$\\gamma_{i}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "d78022319d15c45b": {
-   "lines": [
-    "$[\\tilde{L}][R] = [K_{12}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "dd23aaac64f52333": {
-   "lines": [
-    "",
-    "$[\\bar{M}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e60712488c577f42": {
-   "lines": [
-    "$[\\bar{S}_i]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e70730d3bd0a2cb2": {
-   "lines": [
-    "$\\rho$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "e866fc401023570c": {
-   "lines": [
-    "$[Y]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "ea5e420867573a9c": {
-   "lines": [
-    "$[\\bar{M}_{IJ}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "eae59d3a78af8397": {
-   "lines": [
-    "$[\\bar{K}_{IJ}]$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f1feeb9ed16c53af": {
-   "lines": [
-    "of a"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f4782b225f1bbbad": {
-   "lines": [
-    "$\\sigma_x,\\sigma_y,\\sigma_{xy}$"
-   ],
-   "model": "claude-opus-5-6",
-   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
-  },
-  "f572a41e8c824357": {
+  "f7974f355321ccf3": {
    "lines": [
     ""
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
   },
-  "f75097790e348e5e": {
+  "fa8ac4325d2f1593": {
    "lines": [
-    "mode"
+    "opera-",
+    "tions"
+   ],
+   "model": "claude-opus-5-6",
+   "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
+  },
+  "fd5a88056d1ffb84": {
+   "lines": [
+    "S( )"
    ],
    "model": "claude-opus-5-6",
    "prompt_sha256": "f22f2acee769d3810ff1122c7fcdf0fec6f7b72340c27f780ecef264d3fc2c87"
