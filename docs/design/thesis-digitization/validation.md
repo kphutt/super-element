@@ -130,7 +130,8 @@ Each settled entry, in every ledger, says who settled it, in its `by` field, one
 `blind judge` (the judge read the crop exactly as the master has it, written by `settle`),
 `person` (a person looked at the crop), or `agent` (an agent read the crops after the judge
 split, which is not a person). Any other value fails the ledger. An `agent` entry still needs a
-person to confirm it (see Limits).
+person to confirm it (see Limits), and it fails when the judge file has no reading of its crop,
+so an agent never settles a crop the blind judge has not read (SE-65).
 
 ### What "verified" means
 
@@ -374,8 +375,10 @@ a malformed marker, an unclosed comment, text before the first marker, a page ma
 out of order, a missing or extra page, a page with no reading, the count band, a skipped line,
 a malformed settled or kept ledger entry, a ledger entry settling its pinned window (and an
 edit in its context reopening it), a kept typo changed, the judge settling only on an exact
-match, the exit code, a compound's hyphen kept at a line end while a broken word's stays free,
-and the conditions on a script line next to an equation (a connecting word, a list marker, a line outside the equation's span, a full prose line, and a short line that
+match, an agent's entry whose crop the judge has not read, the exit code, a compound's hyphen
+kept at a line end while a broken word's stays free, and the conditions on a script line next to
+an equation (a connecting word, a list marker, a line outside the equation's span, a full prose
+line, and a short line that
 is close only to another absorbed line must each stay prose and fail when the master drops it;
 a real stray superscript must still be absorbed). It also checks that a
 changed displayed equation does not fail the prose check, that a line-end hyphen is free, and
@@ -663,13 +666,15 @@ reading; a formula it cannot find; an equation whose line RapidOCR misread, foun
 number; a missing page; a kept oddity removed; a malformed ledger entry; a settled or kept
 entry on a page no checked file holds, which must fail (and pass when another file sharing
 the ledger holds that page); a ledger entry settling only its pinned equation; the judge
-settling only on an exact match; the exit code; and (SE-44) a crop of `$\sigma_y$` that
+settling only on an exact match; an agent's entry whose crop the judge has not read; the exit
+code; and (SE-44) a crop of `$\sigma_y$` that
 must not take in the word before it, which fails when the alignment spells the Greek out.
 
 `python tools/validate_tables.py --self-test` checks, on a synthetic table: a changed
 digit, a moved cell, a lost sign, a header, a caption, a label, a row count, a missing column,
 a stray cell, no table, no reading, a malformed ledger entry, a pinned entry settling only its
-cell, the judge's exact match, and the exit code. Then, on a synthetic table with no number
+cell, an agent's entry whose crop the judge has not read, the judge's exact match, and the exit
+code. Then, on a synthetic table with no number
 column (SE-55): its words matching, with a page number above the caption and a speck inside
 its sketch box, must pass; a word changed, dropped or added, and a speck outside the box or
 on its edge, must fail; misread words are offered to the judge as the master prints them, a
@@ -843,7 +848,8 @@ reading, tables ledger and `tables-judge.json` with no caption, a table reading 
 the file lacks beside one it has, `equations.json` and `equations-judge.json` with no formula,
 a page reading and a ledger for a pending chapter and for the legacy one), while a formula's
 and a caption's own files must pass; a diagram failure
-reaching the verdict; each kind of `measure.py` failure mapped to its path, and an unknown one
+reaching the verdict; an agent's prose, equation and table entry with no judge reading in the
+tree's own judge file; each kind of `measure.py` failure mapped to its path, and an unknown one
 kept; the exit code; and exit 2 when the scan is missing. Last, it checks the real
 `ROADMAP.md` against the real page map, and each `LEGACY` file against its pin.
 
@@ -1339,6 +1345,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
+2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 591 agent entries in the prose, equation and table ledgers, 36 had a crop the judge had not read, 40 crops in all; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
+
 2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files converted by then the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
 
 2026-12-23 — a line holding only a list marker, one letter or digit in round brackets, is never part of an equation — data: `python tools/validate_prose.py --self-test`, cases `script-tag` and `script-marker` → a dropped "(1)" passed before; no page of the 12 chapter files converted by then changes; cost accepted: a script printed in round brackets on a line of its own would be reported; revisit if one is
@@ -1502,6 +1510,11 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   person settles it; it never passes wrongly.
 - **Tables: `--rotate` is tested only with the wheels.** The `sideways` command runs RapidOCR,
   so pre-commit does not run it; the self-test covers the turn and the option without it.
+- **An agent's entry with no crop has no judge reading, and passes** (SE-65). Some entries have
+  nothing the judge could read: 15 equation numbers RapidOCR missed or misread, 24 table words it
+  dropped or ran together, most of them in TABLE 3.1, and the listing's 611, whose entries name no
+  crop. The rule says only that the judge read the crop, not that it agreed: an agent may settle
+  against the judge, and the entry's evidence says why.
 - **Tables: header judge crops.** A column's crop holds the heading spanning it and the
   column's own band, which can show a sliver of the neighbouring heading; the judge prompt
   says to ignore slivers, and on TABLE 4.4 it did.

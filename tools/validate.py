@@ -214,22 +214,22 @@ def coverage(tree):
 # ----------------------------------------------------------------------------
 # The checks, each turning one tool's result into FAIL lines
 # ----------------------------------------------------------------------------
-def prose_fails(label, text, expected, readings, ledger, ledger_bad=(), regions=None):
-    res = vp.check_text(text, expected, readings, ledger, regions)
+def prose_fails(label, text, expected, readings, ledger, judge, ledger_bad=(), regions=None):
+    res = vp.check_text(text, expected, readings, ledger, regions, judge)
     return [vp.format_fail(label, f) for f in list(ledger_bad) + res["fails"]], res["notes"]
 
 
-def equation_fails(label, text, expected, ocr, second, ledger, sections, index, other_pages=()):
-    res = ve.check_text(text, expected, ocr, second, {"readings": {}}, ledger, sections, index,
-                        other_pages)
+def equation_fails(label, text, expected, ocr, second, judge, ledger, sections, index,
+                   other_pages=()):
+    res = ve.check_text(text, expected, ocr, second, judge, ledger, sections, index, other_pages)
     # The page structure (markers, missing pages) is the prose check's to report: it parses
     # the same text against the same pages, so these would only repeat its lines.
     return ([ve.format_fail(label, f) for f in res["fails"] if f["type"] not in ("marker", "page")],
             res["notes"])
 
 
-def table_fails(label, text, number, reading, ledger):
-    res = vt.check_table(text, number, reading, ledger)
+def table_fails(label, text, number, reading, ledger, judge):
+    res = vt.check_table(text, number, reading, ledger, judge)
     return [vt.format_fail(label, number, f) for f in res["fails"]], res["notes"]
 
 
@@ -418,13 +418,15 @@ def tables_in(tree, label, stem, text, reads):
     Adds each file the table check reads to the set `reads`."""
     fails, notes, claimed, seen = [], [], [], set()
     lpath = tree.thesis / "ledger" / f"{stem}.tables.json"
+    jpath = tree.thesis / "readings" / "tables-judge.json"
     captions = list(vt.CAPTION.finditer(text))
     if captions and not lpath.exists():  # guard: no-table-ledger
         fails.append(f"FAIL {label} [ledger] the file has tables but no tables ledger "
                      f"{tree.rel(lpath)}")
     if captions:  # claim: table-files
-        reads |= {lpath, tree.thesis / "readings" / "tables-judge.json"}
+        reads |= {lpath, jpath}
     ledger = vt.load_json(lpath, {"settled": []})
+    judge = vt.load_json(jpath, {"readings": {}})
     for m in captions:
         number = vp.table_key(m)
         where = f"{label} p. {page_of(text, m.start())}"
@@ -444,7 +446,7 @@ def tables_in(tree, label, stem, text, reads):
         rpath = tree.thesis.joinpath(*TABLE_READING_DIR, f"{crop}.json")
         reads.add(rpath)
         reading = json.loads(rpath.read_text(encoding="utf-8")) if rpath.exists() else None
-        f, n = table_fails(where, text, number, reading, ledger)
+        f, n = table_fails(where, text, number, reading, ledger, judge)
         fails += f
         notes += n
     # A list of tables or figures is not a table: the prose check reads it, and list_fails()
@@ -633,6 +635,8 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
         fails += f
     ocr_dir = tree.thesis.joinpath(*READING_DIR)
     second_path = tree.thesis / "readings" / "equations.json"
+    prose_judge = tree.thesis / "readings" / "judge.json"
+    eq_judge = tree.thesis / "readings" / "equations-judge.json"
     second = ve.load_json(second_path, {"readings": {}})
     for name, path, label, expected in todo:
         text, stem = texts[name], Path(name).stem
@@ -641,18 +645,19 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
         epath = tree.thesis / "ledger" / f"{stem}.equations.json"
         reads |= {ocr_dir / f"{vp.stem(p)}.json" for p in expected
                   if p not in listed_pages}
-        reads |= {lpath, epath, tree.thesis / "readings" / "judge.json"}
+        reads |= {lpath, epath, prose_judge}
         if not lpath.exists():  # guard: no-ledger
             fails.append(f"FAIL {label} [ledger] no prose ledger {tree.rel(lpath)} (run "
                          "tools/validate_prose.py settle, which writes it)")
         ledger, bad = vp.load_ledger(lpath)
-        f, n = prose_fails(label, text, expected, readings, ledger, bad, regions)
+        f, n = prose_fails(label, text, expected, readings, ledger,
+                           vp.load_judge(prose_judge), bad, regions)
         fails += f
         notes += n
         pages, _ = vp.parse_pages(text)
         has_formula = any(ve.formulas(text[a:b]) for a, b in pages.values())
         if has_formula:  # claim: formula-files
-            reads |= {second_path, tree.thesis / "readings" / "equations-judge.json"}
+            reads |= {second_path, eq_judge}
         if has_formula and not epath.exists():  # guard: no-eq-ledger
             fails.append(f"FAIL {label} [ledger] the file has formulas but no equations ledger "
                          f"{tree.rel(epath)}")
@@ -665,6 +670,7 @@ def check_tree(tree, legacy=LEGACY, complete=False, diagrams=real_diagrams, regi
                 for t, v in ve.tags_in_text(otext, other, sections).items():
                     index.setdefault(t, v)
         f, n = equation_fails(label, text, expected, readings, second,
+                              ve.load_json(eq_judge, {"readings": {}}),
                               ve.load_json(epath, ve.EMPTY_LEDGER), sections, index)
         fails += f
         notes += n
@@ -722,9 +728,11 @@ def prose_fixture():
     text = vp.reference_master()
     readings = vp.load_readings(vp.FIXTURES / "rapidocr", vp.REFERENCE_PAGES)
     ledger, bad = vp.load_ledger(vp.FIXTURES / "ledger.json")
+    judge = vp.load_judge(vp.FIXTURES / "judge.json")
 
     def run(t):
-        return prose_fails("reference pages", t, vp.REFERENCE_PAGES, readings, ledger, bad)[0]
+        return prose_fails("reference pages", t, vp.REFERENCE_PAGES, readings, ledger,
+                           judge, bad)[0]
     plants = [(p["id"], p["note"], p["expect"] == "flag", planted)
               for p, planted, _ in vp.apply_plants(text)]
     return run, text, plants
@@ -733,6 +741,7 @@ def prose_fixture():
 def equation_fixture():
     text, ocr, sections = ve.fixture_master(), ve.fixture_ocr(), ve.sections_map()
     second = ve.load_json(ve.FIXTURES / "readings.json", {"readings": {}})
+    judge = ve.load_json(ve.FIXTURES / "judge.json", {"readings": {}})
     ledger = ve.load_json(ve.FIXTURES / "ledger.json", ve.EMPTY_LEDGER)
 
     def run(t):
@@ -744,8 +753,8 @@ def equation_fixture():
                 if other != name:
                     index.update(ve.tags_in_text(osub, other, sections))
                     others |= set(opages)
-            out += equation_fails(name, sub, pages, ocr, second, ledger, sections, index,
-                                  others)[0]
+            out += equation_fails(name, sub, pages, ocr, second, judge, ledger, sections,
+                                  index, others)[0]
         return out
     plants = [(p["id"], p["note"], True, planted) for p, planted in ve.apply_plants(text)]
     return run, text, plants
@@ -756,10 +765,11 @@ def table_fixture():
     number, crop = vt.FIXTURE["table"], vt.FIXTURE["crop"]
     reading = json.loads((vt.FIXTURES / "rapidocr" / f"{crop}.json").read_text(encoding="utf-8"))
     ledger = vt.load_json(vt.FIXTURES / "ledger.json", {"settled": []})
+    judge = vt.load_json(vt.FIXTURES / "judge.json", {"readings": {}})
 
     def run(t):
         return table_fails(TABLE_SAMPLE.relative_to(ROOT).as_posix(), t, number, reading,
-                           ledger)[0]
+                           ledger, judge)[0]
     plants = [(p["id"], p["note"], True, planted) for p, planted in vt.apply_plants(text, number)]
     return run, text, plants
 
@@ -829,10 +839,11 @@ def region_fixture():
     text = vp.region_master()
     readings = vp.load_readings(vp.REGION_FIXTURES / "rapidocr", vp.REGION_PAGES)
     ledger, bad = vp.load_ledger(vp.REGION_FIXTURES / "ledger.json")
+    judge = vp.load_judge(vp.REGION_FIXTURES / "judge.json")
 
     def run(t):
         return prose_fails("table and figure pages", t, vp.REGION_PAGES, readings, ledger,
-                           bad)[0]
+                           judge, bad)[0]
     plants = [(p["id"], p["note"], True, planted)
               for p, planted, _ in vp.apply_plants(text, vp.REGION_FIXTURES / "plants.json")]
     return run, text, plants
@@ -843,9 +854,11 @@ def divider_fixture():
     text = vp.divider_master()
     readings = vp.load_readings(vp.DIVIDER_FIXTURES / "rapidocr", vp.DIVIDER_PAGES)
     ledger, bad = vp.load_ledger(vp.DIVIDER_FIXTURES / "ledger.json")
+    judge = vp.load_judge(vp.DIVIDER_FIXTURES / "judge.json")
 
     def run(t):
-        return prose_fails("divider pages", t, vp.DIVIDER_PAGES, readings, ledger, bad)[0]
+        return prose_fails("divider pages", t, vp.DIVIDER_PAGES, readings, ledger,
+                           judge, bad)[0]
     plants = [(p["id"], p["note"], True, planted)
               for p, planted, _ in vp.apply_plants(text, vp.DIVIDER_FIXTURES / "plants.json")]
     return run, text, plants
@@ -858,6 +871,7 @@ def list_fixture():
     text = vp.list_master()
     readings = vp.load_readings(vp.LIST_FIXTURES / "rapidocr", vp.LIST_PAGES)
     ledger, bad = vp.load_ledger(vp.LIST_FIXTURES / "ledger.json")
+    judge = vp.load_judge(vp.LIST_FIXTURES / "judge.json")
     tree = Tree(ROOT)
     _, by_page, _ = coverage(tree)
     crops = crop_pages(vp.crop_regions(), json.loads(tree.page_map.read_text(encoding="utf-8")))
@@ -866,7 +880,7 @@ def list_fixture():
 
     def run(t):
         entries = vp.list_sections(t)[0]
-        return (prose_fails(label, t, vp.LIST_PAGES, readings, ledger, bad)[0]
+        return (prose_fails(label, t, vp.LIST_PAGES, readings, ledger, judge, bad)[0]
                 + list_fails(label, FRONT_MATTER, entries, captions, by_page, crops, set(),
                              False)[0])
     plants = [(p["id"], p["note"], True, planted)
@@ -1414,6 +1428,70 @@ def self_check():
         case(lambda t: (table_tree(t), put("thesis/readings/tables/table-9-9.json", "{}")(t)),
              "table-9-9.json [coverage]")
         case(lambda t: table_tree(t, "0.229"), "TABLE 1.1 [cell row 3, column 4]")
+        # judge-first: an entry an agent settled needs the blind judge's reading of its crop, in
+        # the tree's own judge file for that check (SE-65).
+        unread = "settled by an agent, but the judge has not read its crop"
+
+        def settle_by_agent(kind, judged):
+            """A tree with one disagreement an agent settled, its crop read by the judge or
+            not; judged None: the tree has no judge file at all."""
+            base_entry = {"scan": "master", "by": "agent", "evidence": "t", "reason": "t"}
+
+            def go(t):
+                readings = t.thesis / "readings"
+                ledger = t.thesis / "ledger"
+                if kind == "prose":
+                    edit_file(ch, "versatile", "versatlle")(t)
+                    ocr = vp.load_readings(readings / "rapidocr", ["idx 2", "1", "2"])
+                    w = vp.check_text((t.root / ch).read_text(encoding="utf-8"),
+                                      ["idx 2", "1", "2"], ocr, {"settled": [], "kept": []},
+                                      SYN_BASE_REGIONS)["windows"][0]
+                    e = {"page": "1", **{k: w[k] for k in ("master", "reading", "before",
+                                                           "after")}}
+                    out, jout, crop = "01-one.json", "judge.json", vp.crop_id(w)
+                elif kind == "equation":
+                    line = "can be performed here x1."
+                    edit_file(ch, "here.", "here $x_{1}$.")(t)
+                    write(readings / "rapidocr" / "p002.json", json.dumps(
+                        vp.synthetic_reading([SYN_LINES["2"][0], line], SYN_INDEX["2"])))
+                    ocr = vp.load_readings(readings / "rapidocr", ["idx 2", "1", "2"])
+                    text = (t.root / ch).read_text(encoding="utf-8")
+                    none = {"readings": {}}
+                    args = (none, ve.EMPTY_LEDGER, {"idx 2": "Chapter I", "1": "Chapter I",
+                                                    "2": "Chapter I"})
+                    it = ve.check_text(text, ["idx 2", "1", "2"], ocr, none, *args)["items"][0]
+                    crop = it["crop"]
+                    second = {"readings": {crop: {"latex": "x_{2}"}}}
+                    write(readings / "equations.json", json.dumps(second))
+                    f = next(f for f in ve.check_text(text, ["idx 2", "1", "2"], ocr, second,
+                                                      *args)["fails"] if "item" in f)
+                    e = {"page": "2", "kind": "inline", "tag": f["where"],
+                         "master": f["master"], "reading": f["reading"]}
+                    out, jout = "01-one.equations.json", "equations-judge.json"
+                else:
+                    table_tree(t, "0.229")
+                    it = next(f["item"] for f in vt.check_table(
+                        (t.root / ch).read_text(encoding="utf-8"), "1.1", syn_table_reading(),
+                        {"settled": []})["fails"])
+                    e = {"table": "1.1", **{k: it[k] for k in ("part", "where", "master",
+                                                               "reading")}}
+                    out, jout, crop = "01-one.tables.json", "tables-judge.json", it["crop"]
+                led = {"settled": [{**e, **base_entry}]}
+                if kind != "table":
+                    led["kept"] = []
+                write(ledger / out, json.dumps(led))
+                if judged is None:
+                    (readings / jout).unlink(missing_ok=True)
+                    return
+                write(readings / jout, json.dumps(
+                    {"readings": {crop: {"lines": ["x"], "latex": "x"}} if judged else {}}))
+            return go
+        for kind in ("prose", "equation", "table"):
+            regions = SYN_REGIONS if kind == "table" else SYN_BASE_REGIONS
+            case(settle_by_agent(kind, False), unread, regions=regions)
+            case(settle_by_agent(kind, None), unread, regions=regions)
+            res = case(settle_by_agent(kind, True), None, absent=unread, regions=regions)
+            must(not res["fails"], f"case 'judge-first {kind}': {res['fails']}")
         # Lists of tables and figures (SE-32): a list table in its section is not an orphan
         # table, but a list belongs in the front matter; without its section it is a table no
         # caption claims.
