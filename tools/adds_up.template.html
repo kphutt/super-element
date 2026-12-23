@@ -103,7 +103,7 @@ const card=i=>{const r=ROWS[i];return`<button class="t" data-i="${i}" aria-press
 const show=(el,ok)=>{const g={};ROWS.forEach((r,i)=>{if(r.ok===ok)(g[r.t+'|'+r.group]??=[]).push(i)});$(el).innerHTML=Object.entries(g).map(([k,v])=>{const[t,h]=k.split('|');return`<p style="margin:0"><b>Table ${t}</b> <span class="soft">${META[t].what}${h?', '+h.toLowerCase():''}</span></p><div class="list">${v.map(card).join('')}</div>`}).join('')};show('lists',false);show('lists2',true);
 $('all').onclick=e=>{const b=e.target.closest('.t');if(!b)return;load(ROWS[b.dataset.i]);$('why').textContent=META[cur.t].signed?minus:'This table prints its differences without a sign.';$('res').textContent='Try this row';go()};
 const own=()=>{const v=[0,1,2].map(i=>$('x'+i).value.trim().replace(/[\s%+$£€]/g,'').replace('−','-').replace(/^-?\d{1,3}(,\d{3})+(?=\.|$)/,t=>t.replace(/,/g,''))),say=t=>$('xs').innerHTML=t;
- if(!v.every(t=>/^-?\d+(\.\d+)?$/.test(t))||+v[0]<=0||+v[1]<0)return say('Type three numbers, with a point for decimals. The first two can’t be negative, and the first can’t be zero.');
+ if(!v.every(t=>/^-?(\d+(\.\d+)?|\.\d+)$/.test(t))||+v[0]<=0||+v[1]<0)return say('Type three numbers, with a point for decimals. The first two can’t be negative, and the first can’t be zero.');
  const E=box(v[0]),W=box(v[1]);if(E[0]<=0)return say('The first number is too small to tell.');W[0]=Math.max(0,W[0]);
  const lo=(W[0]/E[1]-1)*100,hi=(W[1]/E[0]-1)*100,D=box(v[2]),k=dec(v[2])+1,ok=lo<=D[1]+1e-9&&D[0]<=hi+1e-9;
  say(`From ${v[0]} to ${v[1]} is ${((v[1]/v[0]-1)*100).toFixed(k)}%, and rounding allows a change of ${lo.toFixed(k)}% to ${hi.toFixed(k)}%. <b>${ok?`A printed ${v[2]}% can add up.`:`A printed ${v[2]}% can’t.`}</b>`)};

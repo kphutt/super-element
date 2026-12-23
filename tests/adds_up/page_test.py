@@ -32,6 +32,7 @@ ROWS.forEach(r=>{load(r);must(sweep()===r.ok,'reach '+key(r));
  if(!r.ok){load(r);inp.value=1;moved=1;draw();must(!$('far').hidden,'no way past '+key(r));$('far').click();must(sweep(),'past '+key(r))}});
 const own=(a,b,c)=>{$('x0').value=a;$('x1').value=b;$('x2').value=c;$('x0').oninput();return $('xs').textContent};
 must(own('48','50','5').includes('can add up'),'own 1');must(own('1,000','1,100','10').includes('can add up'),'own 2');
+must(own('.5','.6','20').includes('can add up'),'own, no leading zero');must(own('.','3','100').includes('Type three'),'own, a bare point');
 must(own('1,5','3','100').includes('Type three'),'own 3');must(own('100','90','10').endsWith('can’t.'),'own 4');
 document.title=out.length?'FAIL '+out.join('; '):'PASS';document.body.innerHTML='';}
 """

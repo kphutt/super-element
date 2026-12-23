@@ -113,6 +113,7 @@ The tools in `tools/`:
 - `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
 - `redraw.py` — draws Figure 4.3 again from the numbers in the converted Table 4.2
+- `adds_up.py` — works out again the percent differences printed in Tables 4.1, 4.5 and 4.9, allowing for rounding
 - `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
 ## Repository layout

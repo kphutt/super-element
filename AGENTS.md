@@ -161,8 +161,8 @@ tools/validate.py` compares each entry with the scan.
 `examples/does-it-add-up.html` is written by `python tools/adds_up.py` from
 `tools/adds_up.template.html` and the master's tables. It is on no website, and publishing it is
 the maintainer's decision. `.github/workflows/adds-up.yml` runs `python tools/adds_up.py --live`,
-which fails if the page, or a link to it, shows on the published sites or in the files they are
-built from, and `python tests/adds_up/page_test.py`, which works every row in a browser. Its
+which fails if the page, or a link to it, shows on the home pages or sitemaps of explainers.kphutt.com
+and kphutt.com, on this project's explainer page, or in the files the explainers site is built from, and `python tests/adds_up/page_test.py`, which works every row in a browser. Its
 words are "as printed": a row that doesn't add up may be a typo, or come from more exact numbers
 than were printed, and says nothing against the research.
 
