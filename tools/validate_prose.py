@@ -1304,21 +1304,55 @@ def read_page(engine, png_path, height, roman=False, bands=(), rereads=()):
 
 
 def row_order(line, h):
-    """Put each segment after one it sits a full row below, where the two overlap across.
+    """Put the printed rows of one line in order, upper row first.
 
-    The line rule chains two printed rows into one line through a subscript between them
-    (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and two rows that start at the same
-    margin then sort by a pixel of x, the lower row first. In place; h is the median height.
+    The line rule chains two printed rows into one line through a small mark between them
+    (`stiffness k` / `v` / `(1 kip/ft = 14.6 kN/m)`), and sorting by x then mixes the rows.
+    A segment at the line's left margin, a full half height below another there and under it,
+    starts a new row. A subscript (`F` `a` `=`) sits beside its letter and does not, nor do a
+    letter's two scripts, which have the letter to their left, higher than the lower one, nor
+    a piece no taller than 0.6 of h, such as the `a` read under a joined `F_= 2`, or a mark
+    over one. A speck counts for none of these; a mark as tall as a short letter still can.
+    Each segment goes to the row start nearest to it in height, the upper one on a tie.
+    Elsewhere, a segment goes after one it sits a full half height below, where the two
+    overlap across.
+    Known limits. Beside a stack that opens the line (`N/D = x`), or a script taller than
+    0.6 of h read over or under a joined first piece, text lands out of place, since both look
+    like two rows. And a superscript in a lower row can be nearer to the upper row, and lands
+    at its end. In place; h is the median height.
     """
     def mid(s):
         return (s["box"][1] + s["box"][3]) / 2
+
+    def over(a, b):
+        """The two overlap across by more than half the narrower one."""
+        overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
+        return overlap > 0.5 * min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
+
+    def below(a, b):
+        """b is a full half height above a, and the two overlap across."""
+        return over(a, b) and mid(b) < mid(a) - 0.5 * h  # guard: row-order
+
+    def scripts(a, b):
+        """a and b are a letter's superscript and subscript."""
+        return any(mid(s) < mid(b) and s["box"][0] < b["box"][0] and not over(s, a)
+                   and not over(s, b) for s in real)  # guard: row-scripts
+    # A speck is no row's start and no letter; a short letter is over 0.4 of the height.
+    real = [s for s in line if s["box"][3] - s["box"][1] > 0.4 * h] or line  # guard: row-speck
+    left = min(s["box"][0] for s in real)
+    starts = []
+    for s in sorted((s for s in line if s["box"][0] - left < h), key=mid):  # guard: row-margin
+        tall = s["box"][3] - s["box"][1] > 0.6 * h  # guard: row-under
+        if tall and (not starts or below(s, starts[-1])
+                     and not scripts(starts[-1], s)):  # guard: row-start
+            starts.append(s)
+    starts = starts or line[:1]  # guard: row-none (no tall piece at the margin: one row)
+    # The sort is stable: within a row, the order by x that read_page() gave stays.
+    line.sort(key=lambda s: min(range(len(starts)), key=lambda i: abs(mid(s) - mid(starts[i]))))
     for _ in range(len(line)):  # a bubble pass per segment: enough for any order
         for i in range(len(line) - 1):
-            a, b = line[i], line[i + 1]
-            overlap = min(a["box"][2], b["box"][2]) - max(a["box"][0], b["box"][0])
-            narrow = min(a["box"][2] - a["box"][0], b["box"][2] - b["box"][0])
-            if overlap > 0.5 * narrow and mid(b) < mid(a) - 0.5 * h:  # guard: row-order
-                line[i], line[i + 1] = b, a
+            if below(line[i], line[i + 1]):
+                line[i], line[i + 1] = line[i + 1], line[i]
 
 
 def read_regions(label, engine, png_path, height, render, dest, boxes, rereads, roman=False):
@@ -1785,7 +1819,7 @@ def self_check():
                                word_results=[[(t, 0.99, q)] for (t, *_), q in
                                              zip(spans, quads)])
     got = [[seg["text"] for seg in line] for line in read_page(rows, "p.png", 1000)[0]]
-    if got != [["top", "mid", "low", "v", "w"]]:
+    if got != [["top", "v", "mid", "w", "low"]]:
         sys.exit(f"self-check: case 'row-order': the rows read as {got}")
     # read_page bands: a band read again on its own adds the words the page read missed, in
     # page pixels, and drops a word that meets a segment the page read already has.
@@ -2023,8 +2057,76 @@ def self_check():
         sys.exit("self-check: case 'band-meets': _meets is wrong at an edge")
     # row_order: a row is a full half height above, measured at the middles of the boxes.
     for case, boxes, want in [("row-same", [[0, 110, 100, 150], [0, 100, 100, 140]], "ab"),
-                              ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba")]:
-        line = [{"text": t, "box": b} for t, b in zip("ab", boxes)]
+                              ("row-middle", [[0, 100, 100, 260], [0, 130, 100, 170]], "ba"),
+                              # The lower row's end sits under nothing it overlaps.
+                              ("row-start", [[0, 122, 60, 162], [2, 100, 300, 140],
+                                             [70, 124, 160, 164], [310, 101, 400, 141]], "bdac"),
+                              # Two heights away from the margin are one row: `x^2 y_i`.
+                              ("row-margin", [[0, 100, 100, 140], [110, 85, 130, 115],
+                                              [140, 122, 160, 152]], "abc"),
+                              # A subscript beside the line's first letter: `F_a = 2`.
+                              ("row-subscript", [[0, 100, 30, 140], [28, 130, 50, 160],
+                                                 [60, 100, 90, 140]], "abc"),
+                              # A first letter with two scripts: `K_e^T = `.
+                              ("row-scripts", [[0, 100, 30, 140], [31, 80, 50, 105],
+                                               [31, 130, 50, 155], [60, 100, 90, 140]], "abcd"),
+                              # The same after a short letter: `ω_i^2 = `.
+                              ("row-scripts", [[0, 111, 30, 131], [31, 80, 50, 105],
+                                               [31, 130, 50, 155], [60, 100, 90, 140]], "abcd"),
+                              # Two rows, with a speck left of both and level with the lower.
+                              ("row-speck", [[0, 145, 10, 155], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "bdac"),
+                              # The same, with the speck level with the upper row.
+                              ("row-speck", [[0, 118, 10, 128], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "abdc"),
+                              # And with the speck a little above the upper row's middle.
+                              ("row-speck", [[0, 112, 10, 122], [12, 100, 300, 140],
+                                             [13, 130, 60, 170], [310, 100, 400, 140]], "abdc"),
+                              # A first letter with two scripts and a speck above it.
+                              ("row-speck", [[0, 114, 30, 140], [12, 80, 26, 94],
+                                             [30, 84, 54, 104], [28, 128, 68, 154]], "bacd"),
+                              # A speck further left than the margin of the two rows.
+                              ("row-speck", [[0, 113, 10, 127], [45, 100, 300, 140],
+                                             [46, 130, 90, 170], [310, 100, 400, 140]], "abdc"),
+                              # A lower row of two pieces, its first under the upper row.
+                              ("row-letter", [[0, 118, 30, 158], [5, 100, 300, 140],
+                                              [35, 125, 300, 165]], "bac"),
+                              # A lower row of three pieces, two of them near the margin.
+                              ("row-letter", [[0, 122, 30, 162], [5, 100, 300, 140],
+                                              [35, 125, 60, 165], [70, 122, 300, 162]], "bacd"),
+                              # An indented row, then a row that starts `K^2`.
+                              ("row-indent", [[0, 130, 30, 170], [35, 60, 300, 100],
+                                              [31, 115, 50, 140]], "bac"),
+                              # `K^2 =`, then a row under it whose start is a pixel further in.
+                              ("row-power", [[0, 100, 30, 140], [2, 135, 45, 175],
+                                             [31, 80, 50, 105], [60, 100, 90, 140]], "acdb"),
+                              # A stack away from the margin, lowest first: `k = N/D x`.
+                              ("row-stack", [[0, 100, 30, 140], [60, 140, 90, 180],
+                                             [61, 100, 91, 140], [62, 60, 92, 100],
+                                             [120, 100, 150, 140]], "adcbe"),
+                              # A subscript read under a piece that joins its letter to
+                              # the rest of the formula, `F_= 2` over `a`, then `(3.1)`.
+                              ("row-under", [[0, 100, 200, 140], [30, 133, 55, 155],
+                                             [300, 102, 400, 142]], "abc"),
+                              ("row-under", [[0, 100, 200, 140], [30, 133, 55, 157],
+                                             [300, 102, 400, 142]], "abc"),
+                              # The same just past the margin, as on p. 54, and taller.
+                              ("row-margin", [[0, 100, 200, 140], [50, 130, 75, 155],
+                                              [300, 102, 400, 142]], "abc"),
+                              # Superscripts over and after a joined piece.
+                              ("row-over", [[0, 100, 200, 140], [30, 80, 55, 104],
+                                            [205, 80, 225, 104], [240, 90, 260, 126],
+                                            [300, 100, 400, 140]], "bacde"),
+                              # No piece at the margin is tall: one row.
+                              ("row-none", [[0, 90, 20, 110], [0, 116, 20, 136],
+                                            [45, 100, 100, 140]], "abc"),
+                              # A known limit: a taller subscript under a joined piece.
+                              ("row-under", [[0, 100, 200, 140], [30, 126, 55, 156],
+                                             [300, 104, 400, 144]], "acb"),
+                              # The known limit, `N/D = x`: `= x` lands after `N`.
+                              ("row-stack", [[0, 80, 60, 112], [1, 116, 60, 148],
+                                             [80, 100, 200, 128]], "acb")]:
+        line = [{"text": t, "box": b} for t, b in zip("abcde", boxes)]
         row_order(line, 40)
         if "".join(seg["text"] for seg in line) != want:
             sys.exit(f"self-check: case '{case}': row_order gave {line}")
