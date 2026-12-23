@@ -304,8 +304,8 @@ One earlier run had a 27th window: a superscript 1 in Eq. (2.17) that RapidOCR s
 of its own, which the check took for prose. The judge read "1", which is what is printed, but
 against the reference's prose that counted as siding with RapidOCR. It was the check's error,
 not the judge's. A reading line is now absorbed into a displayed equation as one of its
-scripts only when all four hold: it has at most 3 characters, it is not a connecting word
-("and", "or", "where" and the like), it lies inside the horizontal span of an equation line,
+scripts only when all five hold: it has at most 3 characters, it is not a connecting word
+("and", "or", "for" and the like), it is not a list marker ("(1)" or "(a)"), it lies inside the horizontal span of an equation line,
 and it is within half a line height of a line that aligns with the equation itself, never of
 another absorbed line. On the reference pages that absorbs exactly the one superscript. A first
 version of the rule tested only the vertical distance; it also absorbed the "and" between
@@ -313,6 +313,10 @@ Eqs. (2.30b) and (2.30c) on p. 28, so dropping that word went unflagged (plant L
 the first version missed). The data behind 3 characters: the only script line RapidOCR split
 off on these pages is "1"; a script in this thesis is at most a sign and two digits ("-1",
 "22"), and every prose line is longer.
+
+The list marker came later (SE-27). A marker also never counts as part of the equation itself: a
+"(1)" that the master dropped can align with the end of a tag such as (2.1), and used to pass that
+way. No chapter page changed with the rule: none has a script in round brackets on a line of its own.
 
 ### The planted errors
 
@@ -348,32 +352,46 @@ of a superscript and M2 changes a subscript; a true swap of two subscripts lands
 displayed equation, which phase 3 checks.
 
 **The settler's error rate, on these fixtures: 0 of 26** real disagreements settled against
-the reference, and **0 of 14** planted errors confirmed. The judge stays the default settler.
-Two plants are printed as known limits, not counted, and not flagged:
+the reference, and **0 of 14** planted errors confirmed (0 of 15 since X2 joined them). The judge stays the default settler.
+One plant is printed as a known limit, not counted, and not flagged:
 
 | Plant | What was planted | Why the check cannot see it |
 |---|---|---|
 | X1 | $[K_{22}]$ as $[K^{22}]$ | The glyph rule counts a subscript and a superscript as the same characters, and RapidOCR's output cannot tell them apart either |
-| X2 | "large-" / "panel" at a line end joined as "largepanel" | A hyphen that ends a reading line may be dropped for free, since the master joins a broken word; telling a real compound needs a word list |
+
+X2, "large-" / "panel" at a line end joined as "largepanel", was a limit too until SE-26. A
+hyphen that ends a line is free to drop only when nothing shows it belongs. If the chapter's own
+readings print the same two words with a hyphen inside a line, as "large-panel" is on p. 8, the
+hyphen is part of a compound and must stay. With that rule taken out, X2 is not flagged and
+`fixtures` exits 1.
 
 `fixtures` exits 1 if a `flag` plant is not flagged, if the judge confirms one, if a crop it
 needs has no judge reading, or if the clean reference pages fail.
 
 ### The self-test
 
-`python tools/validate_prose.py --self-test` runs 20 guards on synthetic pages with no scan:
+`python tools/validate_prose.py --self-test` runs its guards on synthetic pages with no scan:
 a malformed marker, an unclosed comment, text before the first marker, a page marked twice or
 out of order, a missing or extra page, a page with no reading, the count band, a skipped line,
 a malformed settled or kept ledger entry, a ledger entry settling its pinned window (and an
 edit in its context reopening it), a kept typo changed, the judge settling only on an exact
+<<<<<<< HEAD
 match, an agent's entry whose crop the judge has not read, the exit code, and the four
 conditions on a script line next to an equation (a
 connecting word, a line outside the equation's span, a full prose line, and a short line that
+||||||| 911ba6e
+match, the exit code, and the four conditions on a script line next to an equation (a
+connecting word, a line outside the equation's span, a full prose line, and a short line that
+=======
+match, the exit code, a compound's hyphen kept at a line end while a broken word's stays free,
+and the conditions on a script line next to an equation (a connecting word, a list marker, a line outside the equation's span, a full prose line, and a short line that
+>>>>>>> origin/main
 is close only to another absorbed line must each stay prose and fail when the master drops it;
 a real stray superscript must still be absorbed). It also checks that a
 changed displayed equation does not fail the prose check, that a line-end hyphen is free, and
 that the glyphs match `tools/ocr_ab.py`'s on all five reference pages. Each guard was disabled
-in turn in a scratch copy and each time the self-test failed (20 of 20).
+in turn in a scratch copy and each time the self-test failed (20 of 20 at first; the four guards
+of SE-26 and SE-27 the same way).
 
 ## Proof for phase 3
 
@@ -786,13 +804,13 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 | Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
 | Equations | the reference pages and p. 20, as two chapter files | 0 | 16: phase 3's 14, SE-57's and I3 (`tests/equations/plants.json`) | 1 |
-| Prose | the five reference pages | 0 | 15, phase 2's (`tests/prose/plants.json`) | 1 |
+| Prose | the five reference pages | 0 | 16: phase 2's 15 and X2 (`tests/prose/plants.json`) | 1 |
 | Prose, with a table or figure | pp. 68 and 97 (`prose-regions`, added by SE-30) | 0 | 6 (`tests/prose/regions/plants.json`) | 1 |
 | Prose, unnumbered dividers | PDF indexes 3 and 20 (`prose-dividers`, added by SE-31) | 0 | 4 (`tests/prose/dividers/plants.json`) | 1 |
 | Prose and lists, the list of tables | pp. viii and ix (`prose-lists`, added by SE-32) | 0 | 9 (`tests/prose/lists/plants.json`) | 1 |
 
-Phase 2's two known limits, X1 and X2, exit 0 as before (X1 is caught by the equation check,
-plant I1). One case at a time, with its own exit code:
+Phase 2's two known limits, X1 and X2, exited 0 as before (X1 is caught by the equation check,
+plant I1; X2 is flagged since SE-26). One case at a time, with its own exit code:
 
 | Command | Exit | First FAIL line |
 |---|---|---|
@@ -1334,8 +1352,16 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
+<<<<<<< HEAD
 2026-12-23 — an `agent` entry fails unless the blind judge has read its crop — data: of 591 agent entries in the prose, equation and table ledgers, 41 had a crop the judge had not read, on 40 crops; a fresh blind reading of those 40 changed nothing in the master: apart from parts the crop cuts off, it read 3 otherwise, `x_i` for x with subscript 1 on p. 19 and plain brackets for the diagonal mass matrix mark in Eqs. (2.19) and (2.20), which the entries' evidence now says; cost accepted: an entry with no crop, such as the listing's 611, is not covered; revisit when a ledger entry without a crop turns out wrong
 
+||||||| 911ba6e
+=======
+2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files converted by then the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
+
+2026-12-23 — a line holding only a list marker, one letter or digit in round brackets, is never part of an equation — data: `python tools/validate_prose.py --self-test`, cases `script-tag` and `script-marker` → a dropped "(1)" passed before; no page of the 12 chapter files converted by then changes; cost accepted: a script printed in round brackets on a line of its own would be reported; revisit if one is
+
+>>>>>>> origin/main
 ## Limits and open findings
 
 - **The listing: a speck can hide one character.** One inked cell alone, past the end of a line,
@@ -1417,18 +1443,23 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   same three characters, and RapidOCR cannot tell them apart, so the prose check alone misses
   a script moved up or down (plant X1). Closed by phase 3: `validate_equations.py` reads every
   inline formula a second time and flags it (plant I1).
-- **Prose: a wrong hyphen join.** A hyphen ending a reading line inside a word may be dropped
-  for free, so "large-" / "panel" joined as "largepanel" passes (plant X2). The check needs a
-  word list, or the judge asked about every line-end hyphen, to catch it.
+- **Prose: a wrong hyphen join.** A hyphen ending a reading line may be dropped for free unless the
+  same chapter prints the two words hyphenated inside a line. Of the 14 compounds the chapters keep
+  at a line end, that protects 9. The other 5 are never printed that way in their chapter, so a
+  wrong join of one still passes: "to-floor" (p. 6), "deformation-shapes" (p. 30), "super-element"
+  (p. 31), "non-identical" (p. 174) and "y-direction" (p. 253). The opposite slip, a broken word
+  that keeps its hyphen ("develop-ment"), passes too.
 - **Prose: a correction every reader makes.** "2,6.1" written "2.6.1" is caught only if the
   ledger keeps it. The separator-shape check of phase 5 is what finds such typos to keep.
 - **Prose next to an equation.** A reading line of at most 3 characters, inside an equation
   line's horizontal span and within half a line height of it, is treated as one of the
-  equation's scripts unless it is a connecting word. So the master dropping a printed token of
+  equation's scripts unless it is a connecting word or a list marker. So the master dropping a printed token of
   3 or fewer characters that sits that close, inside the equation's span, and is not on the
-  connecting-word list would be missed. A reading line whose characters mostly align with the
-  equation's own glyphs also counts as part of the equation.
-- **Five pages.** The judge's 0 errors are on 26 real and 14 planted spans. The ledger records
+  connecting-word list or a marker would be missed. A reading line whose characters mostly align with the
+  equation's own glyphs also counts as part of the equation. So a list marker printed on the
+  equation's own row, `(1)  [A] = [B]`, would be missed if the master dropped it; a marker on a
+  line of its own is not. No chapter page prints one that way.
+- **Five pages.** The judge's 0 errors are on 26 real and 15 planted spans. The ledger records
   each verdict, so its record over the chapters is the measure from here on.
 - **Equations: one model family reads twice.** The second reading, the judge and the master
   are all vision readings of one model family, so a misreading they share would pass. On the

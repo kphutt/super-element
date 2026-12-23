@@ -35,7 +35,8 @@ matter (list_sections()) is prose: only its pipes and delimiter row are left out
 and its leader dots out of the reading; a list table outside a `LIST OF TABLES` or `LIST OF
 FIGURES` section, or anything else inside one, fails (`list`). The master is aligned with the RapidOCR reading by edit distance; a
 hyphen that ends a reading line inside a word may be dropped for free, since the master joins
-a broken word. Every run of disagreeing characters is widened to the whole words of the
+a broken word, unless the chapter's readings print the same two words hyphenated inside a line
+(compounds()). Every run of disagreeing characters is widened to the whole words of the
 reading around it, and each such window is one FAIL line, unless the ledger settles it:
 
     FAIL thesis/02-x.md p. 38 line 4 [prose changed] master "number of" vs second reading "numbet of"
@@ -90,8 +91,10 @@ LINE_MIN = 20          # a reading line this long must align (catches a skipped 
 LINE_MATCHED = 0.5     # ... "align" means at least this share of its characters match
 COUNT_BAND = 0.10      # the page's prose character counts may differ by this share at most
 SCRIPT_MAX = 3         # a line this short, on an equation, may be one of its scripts (below)
-CONNECTING = {"and", "or", "where", "with", "for", "in", "of", "to", "is", "as", "by", "if",
-              "on", "at", "so", "but", "nor", "then", "thus", "ie", "eg"}
+# Connecting words short enough to pass for a script; a longer one is past SCRIPT_MAX.
+CONNECTING = {"and", "or", "for", "in", "of", "to", "is", "as", "by", "if", "on", "at", "so",
+              "but", "nor", "ie", "eg"}
+LIST_MARK = re.compile(r"\(\w\)")  # a list marker, "(1)" or "(a)"; no script here has brackets
 MASTER_CONTEXT = 8     # master characters each side that a ledger entry pins
 CROP_ZOOM = 2          # judge crops are the 300 DPI pixels, enlarged this many times
 CROP_PAD = (0.3, 0.45)  # padding around a crop, in character widths and line heights
@@ -580,8 +583,26 @@ def master_glyphs(text, names=None):
     return out
 
 
-def reading_glyphs(reading):
-    """[(char, line, word, soft)] for a RapidOCR reading. soft marks a line-end hyphen."""
+def compounds(readings):
+    """The pairs of words that readings print with a hyphen inside a line: {("large", "panel")}.
+
+    A hyphen inside a line is printed on purpose, so the same pair broken at a line end is a
+    compound that keeps its hyphen, and not one word that was broken to fit.
+    """
+    out = set()
+    for reading in readings.values():
+        for line in reading["lines"]:
+            for word in (w for seg in line for w, _box in seg["words"]):
+                parts = re.findall(r"[^\W_]+(?:-[^\W_]+)+", word.lower())
+                for part in parts:
+                    halves = part.split("-")
+                    out |= set(zip(halves, halves[1:]))
+    return out
+
+
+def reading_glyphs(reading, known=frozenset()):
+    """[(char, line, word, soft)] for a RapidOCR reading. soft marks a line-end hyphen that
+    may be dropped: not one inside a compound of known, from compounds()."""
     out = []
     lines = reading["lines"]
     for li, line in enumerate(lines):
@@ -590,7 +611,8 @@ def reading_glyphs(reading):
             gl = _norm(text)
             for k, c in enumerate(gl):
                 soft = (c == "-" and k == len(gl) - 1 and wi == len(words) - 1
-                        and len(gl) > 1 and _next_starts_lower(lines, li))
+                        and len(gl) > 1 and _next_starts_lower(lines, li)
+                        and _halves(text, lines, li) not in known)  # guard: compound
                 out.append((c, li, (li, wi), soft))
     return out
 
@@ -601,6 +623,13 @@ def _next_starts_lower(lines, li):
             for text, _ in seg["words"]:
                 return text[:1].islower()
     return False
+
+
+def _halves(text, lines, li):
+    """The last word of text, which ends line li with a hyphen, and the first of the next line."""
+    first = next(w for seg in lines[li + 1] for w, _box in seg["words"])
+    return (re.search(r"[^\W_]*(?=\W*$)", text.lower())[0],
+            re.match(r"[^\W_]*", first.lower())[0])
 
 
 # ----------------------------------------------------------------------------
@@ -662,13 +691,13 @@ def soft_equal(a, b_lines):
 # ----------------------------------------------------------------------------
 # Comparing one page
 # ----------------------------------------------------------------------------
-def compare_page(page_text, offset, reading):
+def compare_page(page_text, offset, reading, known):
     """Every disagreement window on one page, before the ledger.
 
     Returns (windows, counts). Each window is a dict with type, master and reading glyph
     strings, master context, master source range, and the reading words it covers.
     """
-    mg, rg, ops, display_line = page_alignment(page_text, offset, reading)
+    mg, rg, ops, display_line = page_alignment(page_text, offset, reading, known=known)
 
     def kind(k, op, i, j):
         if i is not None:
@@ -766,16 +795,16 @@ def compare_page(page_text, offset, reading):
     return windows, (prose_master, prose_reading)
 
 
-def page_alignment(page_text, offset, reading, names=None):
+def page_alignment(page_text, offset, reading, names=None, known=frozenset()):
     """(master glyphs, reading glyphs, ops, display lines) for one page.
 
     A reading line is a display line when most of its glyphs align with displayed maths, or
     when absorb_scripts() takes it as one of an equation's scripts. tools/validate_equations.py
     uses the same alignment to find where each formula is on the page, with names, its
-    Greek letters (master_glyphs).
+    Greek letters (master_glyphs). known is for reading_glyphs().
     """
     mg = [(c, k, a + offset, b + offset) for c, k, a, b in master_glyphs(page_text, names)]
-    rg = reading_glyphs(reading)
+    rg = reading_glyphs(reading, known)
     ops = align(mg, rg)
     on_display = {}
     for op, i, j in ops:
@@ -788,15 +817,22 @@ def page_alignment(page_text, offset, reading, names=None):
     return mg, rg, ops, display_line
 
 
+def is_list_mark(line):
+    """True when a reading line prints only a list marker, "(1)" or "( a )"."""
+    return bool(LIST_MARK.fullmatch("".join(sg["text"] for sg in line).replace(" ", "")))
+
+
 def absorb_scripts(reading, rg, display_line):
     """Add to display_line each reading line that is a script of a displayed equation.
 
     RapidOCR sometimes sets a superscript or subscript (the 1 of a raised -1) on a line of its
     own. Such a line belongs to the equation, not the prose, but only when all of these hold,
     so a dropped prose line or connecting word next to an equation is still checked:
-    at most SCRIPT_MAX characters, not a connecting word, within the horizontal span of an
-    equation line, and within half a line height of it. Only lines that align with displayed
-    maths count as equation lines here, so an absorbed line never pulls in another.
+    at most SCRIPT_MAX characters, not a connecting word, not a list marker, within the
+    horizontal span of an equation line, and within half a line height of it. Only lines that
+    align with displayed maths count as equation lines here, so an absorbed line never pulls
+    in another. A list marker is also taken out of display_line: the end of a tag, "(2.1)",
+    can align with a "(1)" the master dropped.
     """
     boxes = [(min(sg["box"][0] for sg in line), min(sg["box"][1] for sg in line),
               max(sg["box"][2] for sg in line), max(sg["box"][3] for sg in line))
@@ -807,9 +843,11 @@ def absorb_scripts(reading, rg, display_line):
     size = {}
     for c, li, w, soft in rg:
         size[li] = size.get(li, 0) + 1
+    marker = {li for li, line in enumerate(reading["lines"]) if is_list_mark(line)}
+    display_line -= marker  # guard: script-tag
     core = set(display_line)
     for li, (x0, y0, x1, y1) in enumerate(boxes):
-        if li in core:
+        if li in core or li in marker:  # guard: script-marker
             continue
         if size.get(li, 0) > SCRIPT_MAX:  # guard: script-short
             continue
@@ -949,6 +987,7 @@ def check_text(text, expected, readings, ledger, regions=None, judge=None):
         pins.setdefault((e["page"], e["master"], e["reading"], e["before"], e["after"]), e)
     used = set()
     windows = []
+    known = frozenset(compounds(readings))
     for label, (a, b) in pages.items():
         reading = readings.get(label)
         if reading is None:  # guard: no-reading
@@ -959,9 +998,9 @@ def check_text(text, expected, readings, ledger, regions=None, judge=None):
         page_text, reading, problems = mask_page(text[a:b], reading, regions, lists)
         for what, detail in problems:
             fails.append(Fail(page=label, type="region", line=_line(text, a), detail=detail))
-        key = (page_text, json.dumps(reading, sort_keys=True))
+        key = (page_text, json.dumps(reading, sort_keys=True), known)
         if key not in _PAGE_CACHE:
-            ws, counts = compare_page(page_text, 0, reading)
+            ws, counts = compare_page(page_text, 0, reading, known)
             _PAGE_CACHE[key] = (ws, counts)
         ws, counts = _PAGE_CACHE[key]
         shift = 0
@@ -1561,6 +1600,9 @@ def verdict(window, judge):
     if r is None:
         return None, None
     lines = r["lines"]
+    # The judge copies a line-end hyphen, so an exact match comes before one that may drop it.
+    if "".join(c for x in lines for c in ocr_glyphs(x)) == window["reading"]:  # guard: judge-exact
+        return "reading", lines
     if soft_equal(window["master"], lines):  # guard: judge-master
         return "master", lines
     if soft_equal(window["reading"], lines):
@@ -2347,6 +2389,48 @@ def self_check():
         got, _ = verdict(w2, {"readings": {cid: {"lines": lines}}})
         if got != want:
             sys.exit(f"self-check: case 'judge-master' read {lines} as {got}, not {want}")
+    # judge-exact: the judge copies the hyphen of a joined compound, so it sides with the reading.
+    w3 = {**w2, "master": "largepanel", "reading": "large-panel"}
+    got, _ = verdict(w3, {"readings": {crop_id(w3): {"lines": ["large-", "panel"]}}})
+    if got != "reading":
+        sys.exit(f"self-check: case 'judge-exact' settled as {got}, not reading")
+    # compound: "large-panel" is printed inside a line, so at a line end it keeps its hyphen;
+    # "develop-" / "ment" is only a broken word, joined for free.
+    lines4 = ["Walls of the large-panel type are common, and the large-",
+              "panel system is studied here for its further develop-", "ment in later years."]
+    master4 = ("Walls of the large-panel type are common, and the large-panel system is studied "
+               "here for its further development in later years.")
+    for old, new, want in (("", "", 0), ("the large-panel system", "the largepanel system", 1)):
+        got = check_text(f"<!-- page 4 -->\n\n{master4.replace(old, new)}\n", ["4"],
+                         {"4": synthetic_reading(lines4)}, empty)["fails"]
+        if len(got) != want or (want and got[0]["master"] != "largepanel"):
+            sys.exit(f"self-check: case 'compound' ({new or 'unchanged'}) gave {got}")
+    # A compound may hold a number in either word: "4-node", "type-a2".
+    for word in ("4-node", "type-a2"):
+        first, last = word.split("-")
+        page = synthetic_reading([f"The {word} element is used here, and the {first}-",
+                                  f"{last} element is used there."])
+        for joined, want in ((word, []), (first + last, [first + last])):
+            text = (f"<!-- page 4 -->\n\nThe {word} element is used here, and the {joined} "
+                    "element is used there.\n")
+            got = [f["master"] for f in check_text(text, ["4"], {"4": page}, empty)["fails"]]
+            if got != want:
+                sys.exit(f"self-check: case 'compound' ({joined}) gave {got}, not {want}")
+    if compounds({"1": synthetic_reading(["a large-panel wall", "and x-y-z here"]),
+                  "2": synthetic_reading(["one-way slabs"])}) != {
+            ("large", "panel"), ("x", "y"), ("y", "z"), ("one", "way")}:
+        sys.exit("self-check: compounds() is wrong")
+    # A hyphen may be dropped after one letter ("x-") but not when it is a dash on its own line.
+    for lines, want in ((["along the x-", "axis"], [True]), (["-", "axis"], [False])):
+        got = [soft for ch, _li, _w, soft in reading_glyphs(synthetic_reading(lines)) if ch == "-"]
+        if got != want:
+            sys.exit(f"self-check: the line-end hyphen of {lines[0]!r} is free: {got}")
+    if page_alignment("the x-axis", 0, synthetic_reading(["the x-", "axis"]))[1][4][3] is not True:
+        sys.exit("self-check: page_alignment frees no hyphen without known compounds")
+    for texts, want in ((["(1)"], True), (["( a )"], True), (["(", "1)"], True), (["(12)"], False),
+                        (["1"], False)):
+        if is_list_mark([{"text": t} for t in texts]) != want:
+            sys.exit(f"self-check: is_list_mark is wrong on {texts}")
     if not soft_equal("development", ["develop-", "ment"]) or soft_equal("develop", ["devel"]):
         sys.exit("self-check: soft_equal is wrong")
     # Scripts of a displayed equation: a page with two equations, read with one extra line
@@ -2372,6 +2456,11 @@ def self_check():
     script_cases = [  # (case, extra reading lines, must it fail?)
         ("script-absorbed", [sub_line], False),
         ("script-word", [("and", [330, 252, 420, 272])], True),
+        # "1)" here aligns with the end of the tag (2.1), "(3)" with no tag.
+        *[("script-word", [(word, [330, 252, 420, 272])], True)
+          for word in "or for in of to is as by if on at so but nor ie eg".split()],
+        ("script-tag", [("(1)", [330, 252, 420, 272])], True),
+        ("script-marker", [("( 3 )", [330, 252, 420, 272])], True),
         ("script-inside", [("xy;", [30, 252, 120, 272])], True),
         ("script-short", [("the following results hold", [330, 252, 1110, 272])], True),
         ("script-no-cascade", [sub_line, ("zz", [700, 262, 760, 276])], True),
