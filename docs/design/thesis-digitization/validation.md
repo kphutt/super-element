@@ -1206,18 +1206,27 @@ in a shape close to the right one, can still pass.
 **The whole listing.** Appendix D has 36 half pages, 2,049 cards and 45,852 characters. Two
 agents read each half page blind. One reading became the text, corrected against the scan where
 they differed; the other is the committed second reading. The ledger
-`thesis/ledger/12-appendix-d.listing.json` settles 1,501 items: 895 by a blind judge and 606 by
+`thesis/ledger/12-appendix-d.listing.json` settles 1,504 items: 893 by a blind judge and 611 by
 an agent. Of the agent's, 222 are smudges, specks and pen strokes. Most of the rest are worn
 letters, settled by the same name printed clearly on other cards.
 
 **What the thesis prints, it keeps.** The listing has slips of its own, such as `IF(I)` on cards
 PANE 71 and PANE 81 where the array is `IE`, `IC=0` on card LVL3 69 where the cards after it count
-with `IQ`, and a `DO 48` whose last card is labelled 46. The text keeps them.
+with `IQ`, and a `DO 48` whose last card is labelled 46. PANE 28 prints `NUMAT`, but the number read
+in is `NJMAT` on PANE 23 and PANE 64, with a clear J on both. CALP 26 writes `NS`, which that
+subroutine never sets. The text keeps them all.
 
 **I or 1, where the ink cannot say.** This printer draws the two alike, so the text has the one the
 FORTRAN needs. On eight cards both readers typed `1` and only `I` works, such as the start of a loop
 over the upper triangle, `DO 30 J=I,MAX` on card STAR 21. Each has a ledger entry with its reason.
 The review found them; every card with an I or a 1 standing alone was then read again for sense.
+
+**E or L, and T or 1, where the ink cannot say.** A worn E can print as an L and a worn T as a bare
+upright, as they do in plain words such as ELEMENT and CONTINUE elsewhere in the listing. Six cards
+turn on such a letter, and there too the text has the name the program needs: `NEND` on ALLO 37, and
+`NEX1` on LVL3 68, 70, 71, 76 and 80. The review found them. A script then listed, for each
+subroutine, every name that is set and never used, or used and never set. Its other finds are loop
+counters, sizes nobody reads, and the slips above.
 
 **Settling the prose pages.** `validate_prose.py` run by itself does not know the listing. To cut
 crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 265, with
@@ -1311,7 +1320,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — a listing page holds two code blocks named by their half pages, and every other check sees them blank — data: `python tools/validate.py --self-test` → its listing cases; cost accepted: `validate_prose.py` run alone on Appendix D needs a copy without the listing; revisit when another file holds a listing
 
-2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 606 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
+2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
 ## Limits and open findings
 
@@ -1336,7 +1345,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   and it stops on that word. On one, 281L, it puts a card number on a speck. The columns are then
   set by hand, and the five rules check them either way.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
-  person has no page for its 606 agent-settled entries.
+  person has no page for its 611 agent-settled entries.
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
