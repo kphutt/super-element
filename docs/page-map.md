@@ -199,5 +199,5 @@ readable as the cited section, and the page number matches.
 - **The offset is not one fixed number.** It grows from 20 to 30, rising by one at each divider
   page. Chapter V starts with offset 24, so `index = printed + 20` is wrong from page 11 on.
 - **The front matter lists i to xv.** The thesis table of contents does not cite xvi.
-- **Appendices A, B and C each have their own divider**; the roadmap's single "Appendices A
-  to C" row spans indices 265 to 291.
+- **Appendices A to D each have their own divider**; the roadmap's single row for all four
+  spans indices 265 to 312.
