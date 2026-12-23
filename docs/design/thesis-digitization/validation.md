@@ -1206,8 +1206,8 @@ in a shape close to the right one, can still pass.
 **The whole listing.** Appendix D has 36 half pages, 2,139 cards and 45,852 characters. Two
 agents read each half page blind. One reading became the text, corrected against the scan where
 they differed; the other is the committed second reading. The ledger
-`thesis/ledger/12-appendix-d.listing.json` settles 1,474 items: 895 by a blind judge and 579 by
-an agent. Of the agent's, 218 are smudges, specks and pen strokes. Most of the rest are worn
+`thesis/ledger/12-appendix-d.listing.json` settles 1,493 items: 895 by a blind judge and 598 by
+an agent. Of the agent's, 222 are smudges, specks and pen strokes. Most of the rest are worn
 letters, settled by the same name printed clearly on other cards.
 
 **What the thesis prints, it keeps.** The listing has slips of its own, such as `IF(I)` on cards
@@ -1302,9 +1302,11 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 
 2026-12-23 — the shape rule's margin is fixed at 0.05 — data: all 36 half pages, 45,852 characters → 0.03 gives 1,638 reports and would report 1,142 of 1,421 zeros if typed as O, 0.05 gives 981 and 662, 0.1 gives 382 and 46; cost accepted: a shared O for 0 passes about half the time; revisit if a mistake of that kind is found in the listing
 
+2026-12-23 — a shape between 0.049 and 0.05 (`NEAR`) may have a ledger entry and needs none — data: the E of card ENEL 92 scores 0.04997 on one computer and over 0.05 on GitHub's, so the full check failed on one and not the other; the 15 characters from 0.0495 to 0.05 now have entries; cost accepted: an entry in that band is not reported when it stops being needed; revisit if two computers disagree again
+
 2026-12-23 — a listing page holds two code blocks named by their half pages, and every other check sees them blank — data: `python tools/validate.py --self-test` → its listing cases; cost accepted: `validate_prose.py` run alone on Appendix D needs a copy without the listing; revisit when another file holds a listing
 
-2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 579 such entries, 218 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
+2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 598 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
 ## Limits and open findings
 
@@ -1314,8 +1316,14 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the second reading tells them apart, and where the readers differed, the sense of
   the FORTRAN decided.
+- **The listing: a character of a kind typed fewer than three times is not checked by shape**,
+  since there is no average to hold it against. In the whole listing that is `"` and `:`, two of
+  each. A character both readings mistake for such a rare kind passes if its cell has ink.
 - **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
-  person has no page for its 579 agent-settled entries.
+  person has no page for its 598 agent-settled entries.
+||||||| 9f57fd8
+  same. Only the second reading tells them apart.
+
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one
