@@ -564,16 +564,15 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
                         # `kept` entry for this page and tag pins exactly that piece as printed.
                         # Each pin excuses one window on its page and tag, so two identical
                         # differences need two pins, in one restatement or across several.
-                        # A piece cut inside a fraction, `}n^{2}`, is no LaTeX of its own, so a
-                        # pin also matches as written.
+                        # A piece cut inside a fraction, `}n^{2}`, is no LaTeX of its own, so
+                        # its pin matches as written.
                         kept_here = pins_left.setdefault((label, tags[0]), [  # guard: restated-kept-twice
-                            (e["master"], render(eq_tokens(e["master"])[0]))
-                            for e in ledger["kept"]
+                            render(eq_tokens(e["master"])[0]) if braces_balance(e["master"])
+                            else e["master"] for e in ledger["kept"]  # guard: kept-whole
                             if e["page"] == label and e["tag"] == tags[0]])
                         for here, there in diff_windows(toks, t0):
-                            pin = next((k for k in kept_here if here in k), None)  # guard: restated-kept
-                            if pin:
-                                kept_here.remove(pin)  # guard: restated-kept-once
+                            if here in kept_here:  # guard: restated-kept
+                                kept_here.remove(here)  # guard: restated-kept-once
                                 continue
                             fails.append(Fail(  # guard: restated
                                 page=label, type="restated", where=name, master=here,
@@ -634,7 +633,9 @@ def check_text(text, expected, ocr, second, judge, ledger, sections, tag_index=N
             want = eq_tokens(e["master"])[0]
             hit = [toks for kind, tex, s, _ in forms for toks, tags in [eq_tokens(tex)]
                    if not e["tag"] or e["tag"] in tags]
-            if not any(_contains(h, want) or _prints(h, e["master"]) for h in hit):  # guard: kept
+            whole = braces_balance(e["master"])  # a cut piece must print as written
+            if not any(_contains(h, want) if whole else _prints(h, e["master"])
+                       for h in hit):  # guard: kept
                 fails.append(Fail(page=label, type="kept", where=e["tag"] or "-",
                                   detail=f"the master no longer prints {e['master']!r} "
                                          f"({e['reason']})"))
@@ -1270,6 +1271,17 @@ def self_check():
             got = cut(form % was, form % was, master)
             must(got == [("kept", None)],
                  f"case 'restated-kept-cut': {master!r} gone from the page gave {got}")
+    # A cut pin parses to `abcn-r`, which the first printing holds too: once the restatement
+    # is changed to it, the pin must fail. A brace the page prints needs its backslash.
+    for was, now, piece, pin in (
+            ("A \\frac{E}{a b c n - r}", "A \\frac{E}{a b c} n - r", "abc}n-r", "abc}n-r"),
+            ("A = x = a b c", "A = x = \\{ a b c \\}", "=x={abc}",
+             "=x=\\{abc\\}")):
+        got = [cut(was, now, None), cut(was, now, pin), cut(was, was, pin)]
+        must(got == [[("restated", piece)], [], [("kept", None)]],
+             f"case 'restated-kept-cut': the pin {pin!r} gave {got}")
+    got = cut("A = x = a b c", "A = x = \\{ a b c \\}", "=x={abc}")
+    must(("restated", "=x={abc}") in got, f"case 'kept-whole': an unescaped brace pin gave {got}")
     half = eq_tokens("a\\frac{1}{2}")[0]
     must([_prints(half, x) for x in ("\\frac{", "1}{2", "2}", "a}", "")]
          == [True, True, True, False, False], "case 'restated-kept-cut': _prints is wrong")
