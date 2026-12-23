@@ -732,7 +732,8 @@ Then, for every chapter file that exists:
 | Prose | `validate_prose.py`'s check against `thesis/readings/rapidocr/pNNN.json`, with tables and figures left out ([SE-30](#proof-for-se-30-tables-and-figures-in-the-prose-check)) | no page markers, a page missing or extra, a page with no reading, no ledger `thesis/ledger/<file>.json`, a table or figure with no crop on its page |
 | Equations | `validate_equations.py`'s check, every time, so a cross-reference is checked even in a file with no formula; the index of equations is built from every other checked chapter file | a file with a formula but no `thesis/readings/equations.json` or no ledger `thesis/ledger/<file>.equations.json` |
 | Tables | `validate_tables.py`'s check for each "TABLE n.n" caption, against `thesis/readings/tables/table-n-n.json` | no crop `figures/table-n-n.png`, no reading, no ledger `thesis/ledger/<file>.tables.json`, a caption used twice, a pipe table no caption claims |
-| Content | nothing reads it yet | a code block, raw HTML, an image link to a file not under `figures/` or `elements/` |
+| Program listing | `validate_listing.py`'s check on the two code blocks of each page of kind `rotated_listing`, named by their half pages (```` ```fortran 265L ````, then ```` ```fortran 265R ````), against `thesis/readings/listing/265L.txt` and the like; every other check sees those blocks blank | a half page missing or out of order, no reading, no ledger `thesis/ledger/<file>.listing.json`, anything else on the page |
+| Content | nothing reads it yet | any other code block, raw HTML, an image link to a file not under `figures/` or `elements/` |
 | Lists of tables and figures | each entry's number and page against the page map, the crops in `tools/measure.py` `CROPS` and every checked file's captions ([SE-32](#proof-for-se-32-the-lists-of-tables-and-figures)) | a page that is not printed, a page outside the section the number names, a page other than the crop's or caption's, no caption in a checked chapter, a list outside the front matter; an entry whose chapter is not written yet is a NOTE, and a FAIL under `--complete` |
 
 Raw HTML has the shapes of [CommonMark 0.31 §6.6](https://spec.commonmark.org/0.31.2/#raw-html):
@@ -826,7 +827,9 @@ a formula with no equations ledger or no second readings file, and one the check
 in its page's reading (which shows the reading reaches the equation check);
 a restatement that the other chapter file defines (must pass) and one nothing defines; a table
 with no ledger, no crop, no reading, a second caption, or no caption; a clean table (must pass)
-and one changed digit; a code block and a missing image; 14 raw-HTML texts that must fail
+and one changed digit; a code block and a missing image; a listing
+page with a half page missing, repeated, unnamed, on the wrong page or in the wrong order, or
+with words beside its blocks; 14 raw-HTML texts that must fail
 (`<b>`, `<div>`, `<word>`, `<sub-total>`, `<canvas>`, a lone `</span>`, `<br/>`, a comment, a
 processing instruction, a declaration, CDATA, a `<div>` between a stray tick and another tick
 a blank line away on each side, the same between two dollars, and one after a single tick that
@@ -1160,9 +1163,9 @@ self-test case. The one cube root in the converted chapters (p. 165) is right.
 ## Proof for the program listing
 
 Appendix D prints the program on 18 sideways pages, 265 to 282, two sheets of line-printer
-output on each. `tools/validate_listing.py` checks a half page against the scan. It is proved on
-one half page, 273R, the right half of p. 273: 57 cards, 1,153 characters. Appendix D is not
-converted yet, and `tools/validate.py` still refuses a code block; the conversion joins the two.
+output on each. `tools/validate_listing.py` checks a half page against the scan, and
+`tools/validate.py` runs it on every half page of `thesis/12-appendix-d.md`. It was proved first
+on one half page, 273R, the right half of p. 273: 57 cards, 1,153 characters.
 
 **The grid.** A line printer puts every character in a cell of one fixed grid. The tool turns
 the page upright, finds the marks the size of a character, fits the grid to them, bends
@@ -1209,6 +1212,35 @@ in the text and the reading: the rule reported 25 of 36. The other way it report
 of 51 for S to 5, and 4 of 35 for O to U. So it finds many shared misreadings and misses many.
 The blind second reading is what mainly holds the characters. A mistake both readers make,
 in a shape close to the right one, can still pass.
+
+**The whole listing.** Appendix D has 36 half pages, 2,049 cards and 45,852 characters. Two
+agents read each half page blind. One reading became the text, corrected against the scan where
+they differed; the other is the committed second reading. The ledger
+`thesis/ledger/12-appendix-d.listing.json` settles 1,504 items: 893 by a blind judge and 611 by
+an agent. Of the agent's, 222 are smudges, specks and pen strokes. Most of the rest are worn
+letters, settled by the same name printed clearly on other cards.
+
+**What the thesis prints, it keeps.** The listing has slips of its own, such as `IF(I)` on cards
+PANE 71 and PANE 81 where the array is `IE`, `IC=0` on card LVL3 69 where the cards after it count
+with `IQ`, and a `DO 48` whose last card is labelled 46. PANE 28 prints `NUMAT`, but the number read
+in is `NJMAT` on PANE 23 and PANE 64, with a clear J on both. CALP 26 writes `NS`, which that
+subroutine never sets. The text keeps them all.
+
+**I or 1, where the ink cannot say.** This printer draws the two alike, so the text has the one the
+FORTRAN needs. On eight cards both readers typed `1` and only `I` works, such as the start of a loop
+over the upper triangle, `DO 30 J=I,MAX` on card STAR 21. Each has a ledger entry with its reason.
+The review found them; every card with an I or a 1 standing alone was then read again for sense.
+
+**E or L, and T or 1, where the ink cannot say.** A worn E can print as an L and a worn T as a bare
+upright, as they do in plain words such as ELEMENT and CONTINUE elsewhere in the listing. Six cards
+turn on such a letter, and there too the text has the name the program needs: `NEND` on ALLO 37, and
+`NEX1` on LVL3 68, 70, 71, 76 and 80. The review found them. A script then listed, for each
+subroutine, every name that is set and never used, or used and never set. Its other finds are loop
+counters, sizes nobody reads, and the slips above.
+
+**Settling the prose pages.** `validate_prose.py` run by itself does not know the listing. To cut
+crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 265, with
+`--pages "idx 292,263,264"` and `--ledger thesis/ledger/12-appendix-d.json`.
 
 ## Decisions
 
@@ -1288,9 +1320,17 @@ in a shape close to the right one, can still pass.
 
 2026-12-22 — a stale ledger entry stays a NOTE — data: removing each of 37 accents in turn → one passed, on p. 11, where two formulas share a crop and the stale entry was the only sign; cost accepted: in a crop two formulas share, one can be turned into the other unseen; revisit when another shared crop is settled
 
-2026-12-22 — the listing's second reading is a blind vision reading, not RapidOCR, and columns are held by the print grid, not by a reader — data: `python tools/validate_listing.py fixtures` → two blind readers agree on 56 of 57 cards, the grid puts all 1,153 characters on ink, and all 4 plants are flagged; cost accepted: 36 half pages to read twice; revisit when the first pages of Appendix D are converted
+2026-12-22 — the listing's second reading is a blind vision reading, not RapidOCR, and columns are held by the print grid, not by a reader — data: `python tools/validate_listing.py fixtures` → two blind readers agree on 56 of 57 cards, the grid puts all 1,153 characters on ink, and all 4 plants are flagged; cost accepted: 36 half pages to read twice; revisited 2026-12-23: all 36 half pages are read and the readers' differences settled, so it stays
 
-2026-12-22 — Dial (calibrate, then fix): the shape rule reports a character when another kind fits better by more than 0.05 — lives: `MARGIN` in `tools/validate_listing.py` — data: half page 273R → 0.03 gives 55 reports and finds 32 of 36 planted O for 0, 0.05 gives 24 and 25, 0.1 gives 16 and 2 — moves on: the reports per half page and the share of planted swaps caught; adjusted by: the agent converting Appendix D; fixes when: its first four half pages are settled
+2026-12-22 — Dial (calibrate, then fix): the shape rule reports a character when another kind fits better by more than 0.05 — lives: `MARGIN` in `tools/validate_listing.py` — data: half page 273R → 0.03 gives 55 reports and finds 32 of 36 planted O for 0, 0.05 gives 24 and 25, 0.1 gives 16 and 2 — moves on: the reports per half page and the share of planted swaps caught; adjusted by: the agent converting Appendix D; fixes when: its first four half pages are settled (fixed 2026-12-23, next entry)
+
+2026-12-23 — the shape rule's margin is fixed at 0.05 — data: all 36 half pages, 45,852 characters → 0.03 gives 1,638 reports and would report 1,142 of 1,421 zeros if typed as O, 0.05 gives 981 and 662, 0.1 gives 382 and 46; cost accepted: a shared O for 0 passes about half the time; revisit if a mistake of that kind is found in the listing
+
+2026-12-23 — a shape between 0.049 and 0.05 (`NEAR`) may have a ledger entry and needs none — data: the E of card ENEL 92 scores 0.04997 on one computer and over 0.05 on GitHub's, so the full check failed on one and not the other; the 15 characters from 0.0495 to 0.05 now have entries; cost accepted: an entry in that band is not reported when it stops being needed; revisit if two computers disagree again
+
+2026-12-23 — a listing page holds two code blocks named by their half pages, and every other check sees them blank — data: `python tools/validate.py --self-test` → its listing cases; cost accepted: `validate_prose.py` run alone on Appendix D needs a copy without the listing; revisit when another file holds a listing
+
+2026-12-23 — `review_sheet.py --all` leaves the listing's ledger out and prints how many agent-settled entries that is — data: 611 such entries, 222 of them smudges, would fill most of a 30-entry sample; cost accepted: that sample says nothing about the listing; revisit when a person is to check the listing
 
 2026-12-23 — a line-end hyphen stays when the chapter's own readings print the same two words hyphenated inside a line — data: over the 12 chapter files the rule flags nothing that is right, and it protects 8 of the 13 compounds kept at a line end; a word list from outside would need a new dependency and would still not know "panel-element" words; cost accepted: 5 compounds stay unprotected; revisit when a wrong join is found by a reader
 
@@ -1308,16 +1348,18 @@ in a shape close to the right one, can still pass.
   On the 18 listing pages it holds only the number; the nearest character, on p. 266, ends
   just outside it.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
-  same. Only the second reading tells them apart.
+  same. Only the sense of the FORTRAN tells them apart. An agent has read every card with a lone
+  I or 1 for that, but nobody has run the program, so one that still makes sense could be wrong.
 - **The listing: a character of a kind typed fewer than three times is not checked by shape**,
-  since there is no average to hold it against. On half page 273R that is `+` and `/`, two of
+  since there is no average to hold it against. In the whole listing that is `"` and `:`, two of
   each. A character both readings mistake for such a rare kind passes if its cell has ink.
 - **The listing: `place` is a help, not a check, and it often stops.** Given every word of the 36
   half pages, it puts them all back on 5 of them. On 9 it counts ink at the page's bottom edge as
   a card and stops; on 21 a speck or a worn letter leaves a word with no run of ink its length,
   and it stops on that word. On one, 281L, it puts a card number on a speck. The columns are then
   set by hand, and the five rules check them either way.
-
+- **The listing: no review page.** `tools/review_sheet.py` cannot show a listing entry yet, so a
+  person has no page for its 611 agent-settled entries.
 - **Agent-settled ledger entries.** An entry `by: agent` was settled by an agent, not a person.
   A person should confirm each one before the chapter it belongs to is called verified.
   `python tools/review_sheet.py thesis/ledger/<file>.json` writes a local page with each one

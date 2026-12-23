@@ -1,0 +1,137 @@
+{
+ "settled": [
+  {
+   "page": "idx 292",
+   "master": "",
+   "reading": "8",
+   "before": "",
+   "after": "APPENDIX",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 030130ede4862373 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "",
+   "reading": "0",
+   "before": "ionofthe",
+   "after": "elementl",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2d5ff5c2d0a3e3d6 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "",
+   "reading": "中",
+   "before": ".A\"panel",
+   "after": "element\"",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 4b9b67e5c8dea797 read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "Formatrices",
+   "reading": "For·matrices",
+   "before": "pendixC.",
+   "after": "andarray",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 7cdf4ef9c0f95113 read 'For matrices'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "areemployed:S()",
+   "reading": "are,employed;s()",
+   "before": "gsymbols",
+   "after": "stiffnes",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 311725e08d156bdb read 'are employed: / S( )'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "Subroutines",
+   "reading": "TSubroutines,",
+   "before": "tyarrays",
+   "after": "tocreate",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop fedc7318364254ec read ' / Subroutines'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "PANELas",
+   "reading": "PANEL.as",
+   "before": "BROUTINE",
+   "after": "wellasSU",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e728baedf76be869 read 'PANEL as'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "",
+   "reading": "2",
+   "before": "aswellas",
+   "after": "SUBROUTI",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e13e80bfe5e89abc read ''",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "to",
+   "reading": "to.",
+   "before": "e265)are",
+   "after": "beinsert",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 5b6ddbd45ca43f32 read 'to'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "263",
+   "master": "addition,",
+   "reading": "additior,",
+   "before": "nSAP4.In",
+   "after": "thefollo",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2ac0b12c580e4b5c read 'addition,'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "264",
+   "master": "andTape",
+   "reading": "and.Tape",
+   "before": "ofTape12",
+   "after": "13(2)Ext",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 12c2682171919c78 read 'and Tape'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "264",
+   "master": "4045.",
+   "reading": "4045.F.3",
+   "before": ",MTOTEM=",
+   "after": "",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 2990f32375284a0d read '4045. /  / '",
+   "reason": "the judge read the crop exactly as the master has it"
+  }
+ ],
+ "kept": []
+}
