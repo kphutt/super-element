@@ -6,13 +6,13 @@ APPENDIX B
 
 # APPENDIX B
 
-FLOWCHART FOR REDUCTION ALGORITHM USING STEP ELIMINATION
+## FLOWCHART FOR REDUCTION ALGORITHM USING STEP ELIMINATION
 
 ![Flowchart of the reduction algorithm using step elimination](../figures/appendix-b-flowchart.png)
 
 <!-- page 244 -->
 
-## B1.1 SYMBOLS FOR VARIABLES AND MATRICES
+### B1.1 SYMBOLS FOR VARIABLES AND MATRICES
 
 NO Order of original matrices
 
@@ -34,6 +34,6 @@ S( ) Stress-displacement matrix
 
 W( ) Sub-vector in stress-displacement matrix
 
-## B1.2 STORAGE SCHEME FOR MATRICES
+### B1.2 STORAGE SCHEME FOR MATRICES
 
 The algorithm requires that degrees of freedom to be eliminated are labelled with the highest numbers in the numbering sequence.
