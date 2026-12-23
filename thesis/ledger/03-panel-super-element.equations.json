@@ -58,35 +58,13 @@
   {
    "page": "37",
    "kind": "display",
-   "tag": "(3.1a)",
-   "master": "[K]=[[K_{11}][K_{12}][K_{21}][K_{22}]](3.1a)",
-   "reading": "[K]=[[K_{11}][K_{12}][K_{22}]](3.1a)",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "Crop 3aa93b1c7ff18e34 prints the lower row as [K21] then [K22], and both the second reading and the judge's write [K_{21}]. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. ",
-   "reason": "the reading's row break swallows [K_{21}]; the crop prints it"
-  },
-  {
-   "page": "37",
-   "kind": "display",
    "tag": "(3.1b)",
    "master": "[M]=[[M_{11}][M_{12}][M_{21}][M_{22}]](3.1b)",
-   "reading": "[M]?[[M_{11}][M_{12}][M_{22}]](3.1b)",
+   "reading": "[M]?[[M_{11}][M_{12}][M_{21}][M_{22}]](3.1b)",
    "scan": "master",
    "by": "agent",
-   "evidence": "Crop 34c1cd34d021b11c prints the lower row as [M21] then [M22], and both readings write [M_{21}]. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. A hand-drawn pen loop covers the sign between [M] and the bracket, where (3.1a) prints '='; both readers wrote '?'. The master writes '=' as (3.1a) does; a person should confirm the sign under the loop.",
-   "reason": "the reading's row break swallows [M_{21}]; a pen loop covers the equals sign"
-  },
-  {
-   "page": "54",
-   "kind": "display",
-   "tag": "(3.15)",
-   "master": "[S̄_{1}]=[S_{0}][T_{0}]⋮[S̄_{m}]=[S̄_{m-1}][T̄_{m-1}](3.15)",
-   "reading": "[S̄_{1}]=[S_{0}][T_{0}]⋮=[S̄_{m-1}][T̄_{m-1}](3.15)",
-   "scan": "master",
-   "by": "agent",
-   "evidence": "Crop 708813bd2e213690 prints a third line [S-bar m] = [S-bar m-1][T-bar m-1] after a column of dots, and both readings write [\bar{S}_{m}] there. The reading writes the row break as '\\\\ [' and LaTeX, like this check, takes a bracket right after \\\\ for the break's optional length, so its tokens lose that entry; the master braces the entry so it renders. ",
-   "reason": "the reading's row break swallows [\bar{S}_{m}]; the crop prints it"
+   "evidence": "Crop 34c1cd34d021b11c shows a hand-drawn pen loop over the sign between [M] and the bracket, where (3.1a) prints '='; both readers wrote '?'. The master writes '=' as (3.1a) does; a person should confirm the sign under the loop.",
+   "reason": "a pen loop covers the equals sign"
   }
  ],
  "kept": []
