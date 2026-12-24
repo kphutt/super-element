@@ -41,7 +41,8 @@ jobs:
           python-version: "3.13"
 
       - name: Install the pinned packages
-        run: python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
 
       - name: Compile the listing
         run: python tools/compile_listing.py
