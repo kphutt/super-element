@@ -16,7 +16,7 @@ thesis/      the digitized thesis — one Markdown file per chapter (the master)
 figures/     ground-truth PNG crops of figures and tables (verification)
 elements/    structured finite-element models — JSON + SVG + preview, all generated from the models in tools/digitize.py
 tools/       digitize.py and friends — the digitization tooling; fetch_scan.py downloads the scan (pip install --require-hashes -r tools/requirements.txt)
-docs/        conversion-sample.md (method proof-of-concept) + decisions/ + design/
+docs/        conversion-sample.md (method proof-of-concept) + fortran-listing.md (compiling Appendix D) + decisions/ + design/
 tests/       fixtures for the validation checks (tests/prose/, tests/equations/, tests/tables/, tests/listing/: each check's readings, ledger and planted errors; tests/diagrams/: planted errors for the models and crops; tests/self/: runs each tool's self-test under pytest, for the mutation check)
 examples/    demo artifacts: fig-4-3-redrawn.svg, generated from Table 4.2 by tools/redraw.py, and Panel-Super-Element-1978.html
 ```
@@ -99,6 +99,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **push** | `gitleaks` over the **full git history** | Catches anything the commit stage never saw — a `--no-verify` bypass, or a clone whose hooks were never installed. CI checks out the full history for the same scan. |
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
 | **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py`, `validate_listing.py`, `validate.py` and `review_sheet.py` | Each tool's fail-closed guards, on synthetic inputs, with no scan; about a second each, and about ten for `validate_listing.py`. |
+| **commit** and **push** | `tools/compile_listing.py --self-test` | The guards of the tool that compiles the FORTRAN listing, with the compiler stubbed, and that its list of changes still fits `thesis/12-appendix-d.md`. |
 | **commit** and **push** | `tools/redraw.py --self-test`, then `--check` | The drawing in `examples/` is what Table 4.2's numbers in the master give, so a changed number without a new drawing fails. |
 | **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 
@@ -129,6 +130,14 @@ quote. `ref` takes a branch or a full commit hash:
 ```sh
 gh workflow run full-check.yml -f ref=<branch or commit>
 ```
+
+### The compile check: GitHub runs it on the listing
+
+`.github/workflows/compile-listing.yml` runs `python tools/compile_listing.py` on each pull request
+that changes the FORTRAN listing, that tool or its recorded result. It compiles the listing with GNU
+Fortran, as printed and with the changes in the tool, and fails if either result differs from
+`tests/listing/compile.json`. A PR that changes the result on purpose updates that file and
+`docs/fortran-listing.md`.
 
 ### The mutation check: every PR that changes a tool with a self-test runs it
 

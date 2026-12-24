@@ -1,0 +1,7 @@
+{
+ "routines": 35,
+ "refused as printed": {"PANEL": ["PANE 71", "PANE 120", "PANE 255", "PANE 317", "PANE 324"], "ALLOC": ["ALLO 11", "ALLO 53", "ALLO 62"], "STEL": ["STEL 22"], "LVL2": ["LVL2 10"], "LVL22": ["LV22 7"], "LVL3": ["LVL3 8"], "LVL4": ["LVL4 7"], "END4": ["END4 18", "END4 26", "END4 33", "END4 40"], "SINO2": ["SIN2 21"], "STORE12": ["STOR 17"]},
+ "chained": ["ALLO 11", "ALLO 12", "ALLO 13", "ALLO 14", "ALLO 15", "ALLO 16", "ALLO 17", "ALLO 18", "ALLO 53", "ALLO 62", "ALLO 161", "ALLO 162", "LVL2 10", "LV22 7", "LVL3 8", "LVL4 7", "SIN2 21", "SIN2 22", "SIN2 51", "SIN2 52", "STOR 17"],
+ "refused with the changes": {},
+ "called from outside": ["OVERLAY"]
+}
