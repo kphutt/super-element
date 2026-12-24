@@ -77,7 +77,9 @@ about the matrices the original program used.
 - **The smallest element's stiffness and mass**, `ESTIF` and `ELMA`. The listing prints them as
   comments and a `RETURN`. Ours follow reference [6], which p. 76 names, and are tested alone before
   each run: against that book's printed coefficients, for symmetry, for no force when the plate moves
-  as a rigid body, and for total mass. `ESTRES`, for stresses, stays empty: this example asks for none.
+  as a rigid body, and for total mass. The copy of the book we read shows Table 5.1 and the mass
+  matrix (11.72) in full, but Tables 5.2 and 5.3 only in part. We worked out the rest of those two
+  from the same deflection function. `ESTRES`, for stresses, stays empty: this example asks for none.
 - **A small main program**, in place of SAP4, the larger program this was a part of. It sets up the
   memory and files, calls `PANEL`, and copies out the two matrices. `ELT9` and `ELMT9`, the routines
   that talk to SAP4, are left out.

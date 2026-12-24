@@ -141,9 +141,10 @@ def matrices(folder, n):
 
 
 def reference(a, b, t, e, p, ro):
-    """(stiffness, mass) of one element from the coefficients printed in reference [6]:
-    Tables 5.1 to 5.3 and Eq. (11.72). Written out for the lower left node; the other three are
-    its mirror images."""
+    """(stiffness, mass) of one element from the coefficients printed in reference [6]: Table 5.1
+    and Eq. (11.72). Written out for the lower left node; the other three are its mirror images.
+    Our copy shows Tables 5.2 and 5.3 only in part. What they add was worked out from the same
+    deflection function, (5.263), and agrees with the parts that can be read."""
     u, v = (b / a) ** 2, (a / b) ** 2
     c, f, g = (14 - 4 * p) / 5, (1 + 4 * p) / 5, (1 - p) / 5
     # The rows of W, DW/DY and -DW/DX at that node, against the node itself, the one across the
