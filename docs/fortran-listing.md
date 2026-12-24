@@ -57,6 +57,7 @@ These compile, so they are left as printed. Anyone who runs the program must dec
 - `ESTIF`, `ELMA` and `ESTRES`, which make the matrices of the smallest elements, are printed as
   comments and a `RETURN`. Someone has to write them.
 - Every other routine the program calls is in the listing, except `OVERLAY`, which belonged to the
-  original computer. `ELMT9` calls it to load the program.
+  original computer. `ELMT9` calls it to load the program (part 8, which the first card
+  writes as 10, in base eight).
 - It was a part of a larger program, SAP4, which set up its memory, its files and its input.
   A small main program would have to do that instead.
