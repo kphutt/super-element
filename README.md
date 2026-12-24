@@ -112,6 +112,7 @@ The tools in `tools/`:
 - `montage_pagenums.py` — tiles page corners into contact sheets for reading those page numbers
 - `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
+- `compile_listing.py` — compiles the FORTRAN listing with a modern compiler and compares the result with the recorded one
 - `redraw.py` — draws Figure 4.3 again from the numbers in the converted Table 4.2
 - `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 

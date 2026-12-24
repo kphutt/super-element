@@ -78,6 +78,8 @@ repos:
   #                          its chapters, page map, ledgers, cards and answers are synthetic.
   #   validate_listing.py    itself, tools/measure.py and source/page-map.json (synthetic sheets
   #                          only; `fixtures` reads tests/listing/ and the scan).
+  #   compile_listing.py     itself, thesis/12-appendix-d.md and tests/listing/compile.json (stdlib;
+  #                          the compiler is stubbed, and the real run is compile-listing.yml).
   #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
   #                          makes no network call and reads no other file).
   #
@@ -144,6 +146,14 @@ repos:
       - id: review-sheet-self-test
         name: review_sheet.py self-test
         entry: python tools/review_sheet.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: compile-listing-self-test
+        name: compile_listing.py self-test
+        entry: python tools/compile_listing.py --self-test
         language: python
         always_run: true
         pass_filenames: false

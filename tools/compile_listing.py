@@ -31,7 +31,7 @@ COMPILER = "gfortran-13"
 FLAGS = ["-std=legacy", "-ffixed-form", "-c"]
 CARD = 9  # the characters of the card name and number
 
-# (card, printed statement, statement compiled): the reason is in docs/fortran-listing.md.
+# {card: (statement printed, statement compiled)}. The reasons are in docs/fortran-listing.md.
 FIXES = {
     "PANE 71": ("      READ(5,1002) M,NNOD,(IF(I),I=1,NNOD),IGEN",
                 "      READ(5,1002) M,NNOD,(IE(I),I=1,NNOD),IGEN"),
@@ -138,10 +138,10 @@ def compile_unit(compiler, folder, name, unit):
 
 
 def outside(symbols, held):
-    """The routines called but not held, from `nm -u` lines, without the compiler's own."""
-    names = {s.split()[-1] for s in symbols.splitlines() if s.strip() and not s.endswith(":")}
-    names = {n.removesuffix("_").upper() for n in names if not n.startswith("_")}
-    return sorted(names - {h.upper() for h in held})
+    """The routines called but not held, from the output of `nm -u`."""
+    names = re.findall(r"^ +U ([a-z]\w*)_$", symbols, re.M)  # the compiler's own have no such name
+    names = {n.upper() for n in names}
+    return sorted(names - set(held))
 
 
 def run(compiler, folder):
@@ -170,7 +170,119 @@ def compare(got, want):
 
 
 def self_test():
-    return 0
+    failed = []
+
+    def check(name, got, want):
+        if got != want:
+            failed.append(f"{name}: got {got!r}, want {want!r}")
+
+    def stops(name, call, words):
+        try:
+            call()
+        except Stop as e:
+            check(name, words in str(e), True)
+        else:
+            failed.append(f"{name}: did not stop")
+
+    # Two half pages, with the card name and number in the first nine characters.
+    text = ("prose A=B=1\n\n```fortran 1L\nOVL8   1        OVERLAY (SSAP,10,0)\n\n"
+            "ABCD   1       SUBROUTINE ONE(A)\nABCD   2 C  A=B=1\n```\n\n"
+            "```text 258\nnot a card\n```\n\n"
+            "```fortran 1R\nABCD   3       END\nWXYZ   1       PROGRAM TWO\nWXYZ  12       END\n```\n")
+    deck = cards(text)
+    check("cards", deck, [("OVL8 1", "       OVERLAY (SSAP,10,0)"), ("ABCD 1", "      SUBROUTINE ONE(A)"),
+                          ("ABCD 2", "C  A=B=1"), ("ABCD 3", "      END"),
+                          ("WXYZ 1", "      PROGRAM TWO"), ("WXYZ 12", "      END")])
+    units = routines(deck)
+    check("routines", {n: [c for c, _ in u] for n, u in units.items()},
+          {"ONE": ["ABCD 1", "ABCD 2", "ABCD 3"], "TWO": ["WXYZ 1", "WXYZ 12"]})
+    stops("no card", lambda: cards("prose"), "holds no card")
+    stops("bad card", lambda: cards("```fortran 1L\nAB   1       END\n```\n"), "no card name")
+    stops("no END", lambda: routines(deck[:-1]), "no END after WXYZ 1")
+    stops("no name", lambda: routines([("X 1", "      A=1"), ("X 2", "      END")]), "X 1 does not start")
+    stops("twice", lambda: routines(deck + deck), "ABCD 1 does not start")
+
+    for line, want in [
+            ("      L1=L2=4", ["      L2=4", "      L1=L2"]),
+            ("   10 A=B=C=0", ["   10 C=0", "      B=C", "      A=B"]),
+            ("      IF(N.EQ.0) A=B=2*M", ["      IF(N.EQ.0) B=2*M", "      IF(N.EQ.0) A=B"]),
+            ("      IF(I.GT.(M/2)) A(I)=B(I)=1", ["      IF(I.GT.(M/2)) B(I)=1", "      IF(I.GT.(M/2)) A(I)=B(I)"]),
+            ("      LM1(I)=LM2(N-ND+I)=N2 +I", ["      LM2(N-ND+I)=N2 +I", "      LM1(I)=LM2(N-ND+I)"]),
+            ("      A=B", None), ("C     A=B=1", None), ("*     A=B=1", None), ("     1A=B=1", None),
+            ("      DO 10 I=1,N", None), ("      IF(I)=J", None),
+            ("      WRITE(6,1) (A(I),I=1,2),(B(J),J=1,2)", None),
+            ("  900 FORMAT(5H A=B=)", None)]:
+        check(f"split_chain {line!r}", split_chain(line), want)
+
+    printed = [("PANE 80", "      A=B=1"), ("PANE 81", FIXES["PANE 81"][0] + "  "),
+               ("STEL 40", FIXES["STEL 40"][0]), ("PANE 82", "      GO TO 70")]
+    check("change", change(printed),
+          ([("PANE 80", "      B=1"), ("PANE 80", "      A=B"), ("PANE 81", "   31 IE1(I)=IE(I)"),
+            ("STEL 40", "  952 FORMAT( 12H END STARTEL)"), ("STEL 40", "  900 FORMAT(12I5)"),
+            ("PANE 82", "      GO TO 70")], ["PANE 80"]))
+    stops("a changed card", lambda: change([("PANE 81", "   31 IE1(I)=IE(I)")]), "PANE 81 prints")
+
+    # What the compiler prints, shortened: a warning, two errors on one line, one on another.
+    unit = [("A 1", ""), ("A 2", ""), ("A 3", ""), ("A 3", ""), ("A 4", "")]
+    said = ("ONE.f:5:9:\n\n    5 |  X\n      |  1\nError: P descriptor\n"
+            "ONE.f:1:7:\n\n    1 |  X\n      |  1\nWarning: not an Error: only a warning\n"
+            "ONE.f:3:7:\n\n    3 |  X\n      |  1\nError: Unclassifiable\n"
+            "ONE.f:4:9:\n\n    4 |  X\n      |  1\nFatal Error: stop\n")
+    check("errors", errors("ONE", unit, said), ["A 3", "A 4"])
+    check("no errors", errors("ONE", unit, ""), [])
+
+    check("outside", outside("\nONE.o:\n                 U _gfortran_st_write\n                 U sqrtf\n"
+                             "                 U two_\n                 U overlay_\n\nTWO.o:\n"
+                             "                 U overlay_\n                 U abs_\n", ["ONE", "TWO"]),
+          ["ABS", "OVERLAY"])
+    check("compare, equal", compare({"a": 1}, {"a": 1}), [])
+    check("compare", compare({"a": [1], "b": 2}, {"a": [], "b": 2, "c": 3}),
+          ["a: got [1], recorded []", "c: got null, recorded 3"])
+
+    # A stand-in for the compiler and nm, so the whole run is tested with neither installed.
+    def fake(refused, code=1):
+        def call(command, cwd, **_):
+            if command[0] == "nm":
+                out = "".join(f"                 U {n[:-2].lower()}_\n" for n in command[2:])
+                return subprocess.CompletedProcess(command, 0, out + "                 U overlay_\n", "")
+            name, folder = command[-1], Path(cwd).name
+            bad = (folder, name) in refused
+            words = f"{name}:2:1:\n\nError: no\n" if bad and code else ""
+            return subprocess.CompletedProcess(command, int(bad), "", words)
+        return call
+
+    keep = subprocess.run, globals()["MASTER"]
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            globals()["MASTER"] = Path(tmp) / "listing.md"
+            MASTER.write_text(text.replace("ABCD   2 C  A=B=1", "ABCD   2       A=B=1"), encoding="utf-8")
+            want = {"routines": 2, "refused as printed": {"ONE": ["ABCD 2"]}, "chained": ["ABCD 2"],
+                    "refused with the changes": {}, "called from outside": ["OVERLAY"]}
+            subprocess.run = fake({("printed", "ONE.f")})
+            out = Path(tmp) / "new" / "out"
+            check("run", run("f", out), want)
+            check("the file compiled", (out / "changed" / "ONE.f").read_text(encoding="ascii"),
+                  "      SUBROUTINE ONE(A)\n      B=1\n      A=B\n      END\n")
+            subprocess.run = fake({("printed", "ONE.f"), ("changed", "TWO.f")})
+            got = run("f", out)
+            check("still refused", got["refused with the changes"], {"TWO": ["WXYZ 12"]})
+            subprocess.run = fake({("printed", "ONE.f")}, code=0)
+            stops("a failure with no card named", lambda: run("f", out), "ONE: exit 1, but 0 cards")
+    finally:
+        subprocess.run, globals()["MASTER"] = keep
+
+    # The changes still fit the master, and the record is the one a clean compile gives.
+    chained, fixed = [], []
+    for unit in routines(cards(MASTER.read_text(encoding="utf-8"))).values():
+        chained += change(unit)[1]
+        fixed += [c for c, _ in unit if c in FIXES]
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    check("chained cards of the master", chained, record["chained"])
+    check("cards of FIXES in the master", sorted(fixed), sorted(FIXES))
+    check("record", record["refused with the changes"], {})
+
+    print("\n".join(failed) if failed else "self-test: clean")
+    return 1 if failed else 0
 
 
 def main(argv=None):
@@ -183,10 +295,14 @@ def main(argv=None):
         return self_test()
     version = subprocess.run([a.compiler, "--version"], capture_output=True, text=True, check=True)
     print(version.stdout.split("\n")[0])
-    with tempfile.TemporaryDirectory() as tmp:
-        got = run(a.compiler, a.out or Path(tmp))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            got = run(a.compiler, a.out or Path(tmp))
+    except Stop as e:
+        print(f"FAIL {e}")
+        return 1
     print(json.dumps(got, indent=1))
-    bad = compare(got, json.loads(RECORD.read_text(encoding="utf-8")) if RECORD.exists() else {})
+    bad = compare(got, json.loads(RECORD.read_text(encoding="utf-8")))
     print("\n".join(bad) if bad else "the result is the recorded one")
     return 1 if bad else 0
 
