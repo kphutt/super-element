@@ -1,0 +1,18 @@
+name: compile-listing
+on:
+  push:
+    branches: [build-listing]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/compile_listing.py --out build || true
+      - run: cd build/changed; for f in *.f; do gfortran-13 -std=legacy -ffixed-form -c $f 2>&1 | grep -A8 '^[A-Z0-9]*.f' ; done; true
+      - run: cd build/changed; for f in *.f; do echo "== $f"; gfortran-13 -std=legacy -Wall -O2 -ffixed-form -c $f 2>&1 | grep -B3 -i 'uninit\|bounds' ; done; true
+      - run: cd build/changed; cat *.f > all.f; gfortran-13 -std=legacy -ffixed-form -c all.f; true
