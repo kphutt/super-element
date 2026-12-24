@@ -85,8 +85,9 @@ def held(cards):
         node, *codes = map(int, card.split())
         step = sum(codes[12:])  # the last number, when there is one: fill in the nodes since the last card
         for n in range(max(fixed) + step, node + 1, step) if step else [node]:
-            fixed[n] = codes[2:5]  # the deflection and the two slopes
-    return [3 * (n - 1) + i for n in sorted(fixed) for i in range(3) if fixed[n][i]]
+            fixed[n] = codes
+    # Of a node's six codes, the third to the fifth are for the deflection and the two slopes.
+    return [3 * (n - 1) + i for n in sorted(fixed) for i in range(3) if fixed[n][2 + i]]
 
 
 def watch(card, line):
@@ -296,13 +297,15 @@ def self_test():
            "    1   16" + "".join(f"{i:5}" for i in range(1, 17)),
            "    1    5    2    2    1.0000    2.0000     .2500", "  110  110", "    2", "    1    0    1", ""])
     check("held", held(cards), list(range(15)))
-    # Nodes 2, 4, 6 are filled in by the step of 2, and the last card stands alone. The first card is
-    # the control card, and the one after the four node cards is not read.
-    check("held, by hand", held(["    9    1    1    1    1    1    1", "    1    0    0    1    0    0    1",
-                                 "    2    0    0    0    1    0    0    0    0    0    0    0    7",
-                                 "    6    1    1    0    0    1    1    0    0    0    0    0    7    2",
-                                 "    8    1    1    1    1    1    1", "    9    1    1    1    1    1    1"]),
-          [0, 4, 11, 17, 21, 22, 23])
+    # A step of 3 after node 2 fills in node 5, and a step of 1 after node 8 fills in node 9. The first
+    # card is the control card, and the one after the four node cards is not read.
+    check("held, by hand", held(["    9    1    1    1    1    1    1", "    2    0    0    1    0    0    1",
+                                 "    8    0    0    0    1    0    0    0    0    0    0    0    7    3",
+                                 "   10    1    1    0    0    1    1    0    0    0    0    0    7    1",
+                                 "   12    1    1    1    1    1    1", "   13    1    1    1    1    1    1"]),
+          [3, 13, 22, 26, 29, 33, 34, 35])
+    stops("a card with no blank", lambda: example(page.replace("\n     9    1", "\n9    1", 1)),
+          "a card of example 1 does not start with a blank")
     stops("no example", lambda: example(page.replace("EXAMPLE 1", "EXAMPLE 9")), "no input example 1 on page 258")
     stops("another control card", lambda: deck(cards[1:]), f"not the element control card: {cards[6]!r}")
 
@@ -321,9 +324,13 @@ def self_test():
     stops("a changed card", lambda: program({"LVL3": [("LVL3 69", "      IQ=0")]}, one),
           "LVL3 69 prints '      IQ=0', not '      IC=0'")
     stops("a missing card", lambda: program(units, {**one, **NO_SKIP}), "no card STAR 17")
+    stops("two missing cards", lambda: program({}, {**one, **NO_SKIP}), "no card LVL3 69, STAR 17")
     real = listing.routines(listing.cards(listing.MASTER.read_text(encoding="utf-8")))
     text = program(real, {**FIXES, **NO_SKIP})
     check("the listing's DO cards", text.count("CALL TRIPS("), len(re.findall(r"^[ \d]{5} +DO *\d", text, re.M)))
+    check("the changed cards", [x in text for x in (
+        "\n      IQ=0\n", "\n      LV=200\n      CALL STORE12(NTAP,N,LV,LM,A(LN))\n",
+        "\n      LV=200\n      CALL STORE12(NTAP,N,LV,LM,A(KN))\n", "\n      CONTINUE\n")], [True] * 4)
     check("LV is free in PANEL", [c for c, x in real["PANEL"] if re.search(r"\bLV\b", x)], [])
 
     check("symmetric", symmetric([1, 2, 3, 4, 5, 6], 3).tolist(), [[1, 2, 3], [2, 4, 5], [3, 5, 6]])
@@ -384,8 +391,8 @@ def self_test():
           [math.sqrt(1 / 3) / (2 * math.pi), 1 / (2 * math.pi)])
     stops("a loose plate", lambda: frequencies([[1, -1], [-1, 1]], [[1, 0], [0, 1]], []),
           "the stiffness matrix is not positive")
-    check("judge", judge([837.2, 3617.7, 5350.004, 11918.0]),
-          {"cps": [837.2, 3617.7, 5350.0, 11918.0], "within 0.1%": [True, False, True, False]})
+    check("judge", judge([837.24, 3617.7, 5350.004, 11918.0]),
+          {"cps": [837.24, 3617.7, 5350.0, 11918.0], "within 0.1%": [True, False, True, False]})
 
     close("only four", frequencies(np.eye(6), np.diag([1, 4, 9, 16, 25, 36]), []),
           [1 / (2 * math.pi * x) for x in (6, 5, 4, 3)])
@@ -422,7 +429,7 @@ def self_test():
                 k = [[(2 * math.pi * f[i]) ** 2 * (i == j) for j in range(48)] for i in range(48)]
                 m = [[float(i == j) for j in range(48)] for i in range(48)]
             (Path(cwd) / "matrices.txt").write_text(upper(k) + upper(m), encoding="ascii")
-            return subprocess.CompletedProcess(command, 3 * (broken == "run"), "PRINTOUT",
+            return subprocess.CompletedProcess(command, 3 * (broken == "run"), "PRINTOUT" + "." * 1999,
                                                " EMPTY LOOP STAR 32\n EMPTY LOOP LVL3 9\n EMPTY LOOP STAR 32\n")
         return call
 
@@ -450,17 +457,21 @@ def self_test():
                   [("as-printed", ["0", "0.25", "0.25", "0.1", "30000.0", "0.3", "7.33028e-07"], True),
                    ("as-printed", ["0", "0.7", "1.9", "0.2", "5.0", "0.17", "3.0"], True)]
                   + [(n, ["9", "1", "1", "1", "3", "1", "30000.00"], True) for n in folders])
+            check("how each runs", [{**c[2], "input": ""} for c in asked if c[0][0] != "f"], [{**quiet, "input": ""}] * 5)
             check("the skip", [NO_SKIP["STAR 17"][0] in (out / n / "listing.f").read_text(encoding="ascii")
                                for n in folders], [True, False, True])
-            check("the printout", (out / "as-printed" / "printout.txt").read_text(encoding="utf-8"), "PRINTOUT")
+            check("the printout", (out / "as-printed" / "printout.txt").read_text(encoding="utf-8"), "PRINTOUT" + "." * 1999)
 
             RECORD.write_text(json.dumps(want), encoding="utf-8")
             code, said = shell("--compiler", "f")
             check("main, as recorded", (code, said[0], said[-2]), (0, "GNU Fortran 13", "the result is the recorded one"))
             check("main prints the result", json.loads("\n".join(said[1:-2])), want)
             RECORD.write_text("{}", encoding="utf-8")
-            code, said = shell("--compiler", "f", "--out", str(Path(tmp) / "kept"))
-            check("main, not as recorded", (code, said[-2] != "the result is the recorded one"), (1, True))
+            asked.clear()
+            for time in ("first", "second"):  # the second time, the folders are there already
+                code, said = shell("--compiler", "f", "--out", str(Path(tmp) / "kept"))
+                check(f"main, not as recorded, {time}", (code, said[-2]), (1, "FAIL the result is not the one in run.json"))
+            check("the version", asked[0], (["f", "--version"], None, {**quiet, "check": True}))
             check("main keeps the program", (Path(tmp) / "kept" / "other-memory" / "listing.f").exists(), True)
             for broken, words in (("build", "FAIL as-printed: the compiler stopped"),
                                   ("run", "FAIL as-printed: the program stopped with 3"),
@@ -468,6 +479,8 @@ def self_test():
                 subprocess.run = fake(broken)
                 code, said = shell("--compiler", "f")
                 check(f"main, {broken}", (code, said[1]), (1, words))
+                if broken == "run":
+                    check("the end of the printout", said[2:4], ["T" + "." * 1999, " EMPTY LOOP STAR 32"])
     finally:
         subprocess.run = keep[0]
         globals().update(RECORD=keep[1])
