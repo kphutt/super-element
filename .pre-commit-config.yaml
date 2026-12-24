@@ -80,6 +80,9 @@ repos:
   #                          only; `fixtures` reads tests/listing/ and the scan).
   #   compile_listing.py     itself, thesis/12-appendix-d.md and tests/listing/compile.json (stdlib;
   #                          the compiler is stubbed, and the real run is compile-listing.yml).
+  #   run_listing.py         itself, tools/compile_listing.py and thesis/11 and 12 (stdlib; the
+  #                          compiler and the program are stubbed, and the real run is
+  #                          compile-listing.yml).
   #   apply_repo_settings.py scripts/apply_repo_settings.py only (stdlib, with `gh` stubbed; it
   #                          makes no network call and reads no other file).
   #
@@ -154,6 +157,14 @@ repos:
       - id: compile-listing-self-test
         name: compile_listing.py self-test
         entry: python tools/compile_listing.py --self-test
+        language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      - id: run-listing-self-test
+        name: run_listing.py self-test
+        entry: python tools/run_listing.py --self-test
         language: python
         always_run: true
         pass_filenames: false

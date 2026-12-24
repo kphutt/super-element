@@ -1,15 +1,20 @@
-# Compiles the FORTRAN listing of Appendix D, as printed and with the listed changes, and fails if
-# either result differs from tests/listing/compile.json (docs/fortran-listing.md). Not a hook,
-# because it needs GNU Fortran, which this runner image already has. Needs no scan.
+# Compiles the FORTRAN listing of Appendix D, as printed and with the listed changes, then runs it on
+# the thesis's first input example. Fails if a result differs from tests/listing/compile.json or
+# tests/listing/run.json (docs/fortran-listing.md). Not a hook, because it needs GNU Fortran, which
+# this runner image already has. Needs no scan.
 name: compile-listing
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
+      - thesis/11-appendix-c.md
       - thesis/12-appendix-d.md
       - tools/compile_listing.py
+      - tools/run_listing.f
+      - tools/run_listing.py
       - tests/listing/compile.json
+      - tests/listing/run.json
       - .github/workflows/compile-listing.yml
 
 permissions:
@@ -32,3 +37,6 @@ jobs:
 
       - name: Compile the listing
         run: python3 tools/compile_listing.py
+
+      - name: Run the listing
+        run: python3 tools/run_listing.py
