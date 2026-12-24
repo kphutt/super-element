@@ -10,7 +10,7 @@ compiled twice on its own: as printed, and with the changes listed here. There a
 
 - `split_chain`: the 1978 compiler took `A=B=1`, which no FORTRAN standard allows. Each becomes
   one assignment a line, the last one first.
-- `FIXES`: a slip in the listing that stops a compiler, one entry a card, with its reason.
+- `FIXES`: the six cards that need one small change each.
 
 The result must equal tests/listing/compile.json: the cards the compiler refuses as printed, the
 chained cards, no error left with the changes, and the routines the program calls but does not
