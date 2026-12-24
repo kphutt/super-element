@@ -1391,7 +1391,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   just outside it.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the sense of the FORTRAN tells them apart. An agent has read every card with a lone
-  I or 1 for that, but nobody has run the program, so one that still makes sense could be wrong.
+  I or 1 for that, but the program has been run on one plate only, so one that still
+  makes sense could be wrong.
 - **The listing: a character of a kind typed fewer than three times is not checked by shape**,
   since there is no average to hold it against. In the whole listing that is `"` and `:`, two of
   each. A character both readings mistake for such a rare kind passes if its cell has ink.

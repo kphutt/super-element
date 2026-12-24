@@ -21,6 +21,7 @@ on:
           - measure
           - redraw
           - review_sheet
+          - run_listing
           - validate
           - validate_equations
           - validate_listing
