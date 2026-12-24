@@ -7,7 +7,8 @@ modern compiler makes of that text. It is about compiling only: nobody here has 
 **Result.** GNU Fortran 13.3.0 accepts 25 of the 35 routines exactly as printed. It accepts all 35
 after two kinds of change: 21 cards that use an old way to set several names at once, and six cards
 that each need one small change. The thesis file is not changed; the changes live in
-[`tools/compile_listing.py`](../tools/compile_listing.py).
+[`tools/compile_listing.py`](../tools/compile_listing.py). The result comes from
+[this run](https://github.com/kphutt/super-element/actions/runs/51674148999).
 
 `python tools/compile_listing.py` compiles both versions and fails if the result differs from the
 one in [`tests/listing/compile.json`](../tests/listing/compile.json). It needs GNU Fortran, so it
