@@ -23,8 +23,9 @@ p. 258, the cantilever plate of Fig. 4.1(a). TABLE 4.1 prints its first four fre
    (from p. 305; mass matrix (11.72)). The third routine, `ESTRES`, is for stresses, which this
    example does not ask for.
 4. **Our own main program**, standing in for SAP4. It sets up the memory and files, calls the panel
-   routine, reads the stiffness and mass matrices it makes, holds nodes 1 to 5 fixed as the cards
-   say, and solves for the frequencies.
+   routine and copies the stiffness and mass matrices it makes from memory, in full. (The ones the
+   program prints have four digits, too few for the marks below.) A short script then holds nodes 1
+   to 5 fixed, as the cards say, and solves for the frequencies. All numbers are 64-bit.
 
 All of it runs on GitHub, through one committed command.
 
@@ -59,6 +60,10 @@ elements, reproduces it.
 - **Three cards we already expect to look at.** `LVL3` 69 sets `IC` to zero where the loop after it
   counts with `IQ`. `ALLO` 151 sets `KT5` a second time where `KT6` fits. `PANE` 243 and 249 pass the
   number 200 to `STORE12`, which then writes to it.
+- **One card stays as printed, and is also run changed.** `STAR` 17 skips a row whose stiffness term
+  is exactly zero, even when its mass term is not. That drops a term of Eq. (3.10) on p. 41, and
+  rounding in our own `ESTIF` can decide when it happens. The marks apply to the run with the card
+  as printed. A second run without the skip is published beside it, whatever it gives.
 - **Old habits of the first computer** may need help too: memory that starts at zero, and loops that
   always run once. If a run depends on either, the page says so.
 
