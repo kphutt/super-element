@@ -1,0 +1,19 @@
+name: build-listing
+on:
+  push:
+    branches: [build-listing]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gfortran --version
+      - run: python3 tools/build_listing.py
+      - run: python3 tools/build_listing.py -Wall -Wno-tabs -O2
+      - run: cat build/*.f > all.f; gfortran -std=legacy -ffixed-form -c all.f; true
+      - run: for f in build/*.o; do nm $f; done | grep ' U ' | sort | uniq -c
