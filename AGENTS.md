@@ -100,6 +100,7 @@ on the machine making the change, and again on every pull request and push to `m
 | **commit** and **push** | `scripts/check_backlog.py` over the three backlog files | A malformed backlog table fails before it is committed or pushed. |
 | **commit** and **push** | the `--self-test` of `tools/measure.py`, `validate_prose.py`, `validate_equations.py`, `validate_tables.py`, `validate_listing.py`, `validate.py` and `review_sheet.py` | Each tool's fail-closed guards, on synthetic inputs, with no scan; about a second each, and about ten for `validate_listing.py`. |
 | **commit** and **push** | `tools/compile_listing.py --self-test` | The guards of the tool that compiles the FORTRAN listing, with the compiler stubbed, and that its list of changes still fits `thesis/12-appendix-d.md`. |
+| **commit** and **push** | `tools/run_listing.py --self-test` | The guards of the tool that runs the listing, with the compiler and the program stubbed, and that its changes and input cards still fit the thesis files. |
 | **commit** and **push** | `tools/redraw.py --self-test`, then `--check` | The drawing in `examples/` is what Table 4.2's numbers in the master give, so a changed number without a new drawing fails. |
 | **commit** and **push** | the `--self-test` of `scripts/apply_repo_settings.py` | The settings script's guards, with `gh` stubbed, so a broken script fails here, not on the new repository. |
 
@@ -131,13 +132,14 @@ quote. `ref` takes a branch or a full commit hash:
 gh workflow run full-check.yml -f ref=<branch or commit>
 ```
 
-### The compile check: GitHub runs it on the listing
+### The compile and run check: GitHub runs it on the listing
 
 `.github/workflows/compile-listing.yml` runs `python tools/compile_listing.py` on each pull request
 that changes the FORTRAN listing, that tool or its recorded result. It compiles the listing with GNU
 Fortran, as printed and with the changes in the tool, and fails if either result differs from
-`tests/listing/compile.json`. A PR that changes the result on purpose updates that file and
-`docs/fortran-listing.md`.
+`tests/listing/compile.json`. Then `python tools/run_listing.py` runs the program on input example 1
+and fails if the frequencies differ from `tests/listing/run.json`. It also runs when a file it reads
+changes. A PR that changes a result on purpose updates its file and `docs/fortran-listing.md`.
 
 ### The mutation check: every PR that changes a tool with a self-test runs it
 

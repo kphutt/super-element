@@ -1,1 +1,47 @@
-{}
+{
+ "as printed": {
+  "cps": [
+   838.18,
+   3612.35,
+   5350.07,
+   11928.91
+  ],
+  "within 0.1%": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "loops with nothing to do": []
+ },
+ "without the skip": {
+  "cps": [
+   838.18,
+   3612.35,
+   5350.07,
+   11928.91
+  ],
+  "within 0.1%": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "loops with nothing to do": []
+ },
+ "other memory": {
+  "cps": [
+   838.18,
+   3612.35,
+   5350.07,
+   11928.91
+  ],
+  "within 0.1%": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "loops with nothing to do": []
+ }
+}

@@ -113,6 +113,7 @@ The tools in `tools/`:
 - `check_toc.py` — finds each contents entry's page, to compare the headings by eye
 - `ocr_ab.py` — compares prose OCR engines against hand-checked reference pages
 - `compile_listing.py` — compiles the FORTRAN listing with a modern compiler and compares the result with the recorded one
+- `run_listing.py`, `run_listing.f` — run the FORTRAN listing on the plate of Table 4.1, with our own versions of the parts it leaves out
 - `redraw.py` — draws Figure 4.3 again from the numbers in the converted Table 4.2
 - `review_sheet.py` — writes one local page for a person to check the readings an agent settled, each beside its place on the scan
 
