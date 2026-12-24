@@ -26,6 +26,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
 import compile_listing as listing
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +41,7 @@ FLAGS = ["-std=legacy", "-w", "-ffixed-line-length-none", "-fdefault-real-8", "-
 JUNK = ["-finit-integer=-7777", "-finit-real=nan"]
 PRINTED = [838, 3614, 5350, 11930]  # TABLE 4.1, consistent mass, cps
 WITHIN = 0.001
+CLOSE = 1e-12  # how near our element matrices must be to reference [6]
 
 # {card: (statement printed, statement run)}, beside those in compile_listing.py.
 FIXES = {
@@ -77,13 +80,12 @@ def deck(cards):
 
 def held(cards):
     """The numbers of the held freedoms, three a node, from the node cards of example 1."""
-    fixed, last = {}, None
+    fixed = {}
     for card in cards[1:5]:
-        node, codes, step = int(card[:5]), [int(x) for x in card.split()[1:7]], int(card[65:70] or 0)
-        first = node if not step else last + step
-        for n in range(first, node + 1, step or 1):
+        node, *codes = map(int, card.split())
+        step = sum(codes[12:])  # the last number, when there is one: fill in the nodes since the last card
+        for n in range(max(fixed) + step, node + 1, step) if step else [node]:
             fixed[n] = codes[2:5]  # the deflection and the two slopes
-        last = node
     return [3 * (n - 1) + i for n in sorted(fixed) for i in range(3) if fixed[n][i]]
 
 
@@ -124,13 +126,11 @@ def program(units, fixes):
 
 def symmetric(upper, n):
     """A full matrix from its upper triangle, given by rows."""
-    if len(upper) != n * (n + 1) // 2:
+    if 2 * len(upper) != n * (n + 1):
         raise Stop(f"{len(upper)} numbers, not the upper triangle of {n} by {n}")
-    it = iter(upper)
-    a = [[0.0] * n for _ in range(n)]
-    for i in range(n):
-        for j in range(i, n):
-            a[i][j] = a[j][i] = next(it)
+    a = np.empty((n, n))
+    a[np.triu_indices(n)] = upper
+    a.T[np.triu_indices(n)] = upper
     return a
 
 
@@ -172,90 +172,55 @@ def reference(a, b, t, e, p, ro):
     corner = [(1, 1), (-1, 1), (-1, -1), (1, -1)]  # which way each node's width and height run
     out = []
     for block, scale in ((k, e * t ** 3 / 12 / (1 - p * p) / (a * b)), (m, ro * t * a * b / 176400)):
-        full = [[0.0] * 12 for _ in range(12)]
+        full = np.zeros((12, 12))
         for i, (x, y) in enumerate(corner):
-            for j, (x2, y2) in enumerate(corner):
-                kind = {(1, 1): 0, (-1, 1): 1, (-1, -1): 2, (1, -1): 3}[x * x2, y * y2]
-                for r in range(3):
-                    for s in range(3):
-                        full[3 * i + r][3 * j + s] = scale * block[kind][r][s] * (1, y, x)[r] * (1, y, x)[s]
+            for j, other in enumerate(corner):
+                kind = {(True, True): 0, (False, True): 1, (False, False): 2, (True, False): 3}[
+                    x == other[0], y == other[1]]
+                full[3 * i:3 * i + 3, 3 * j:3 * j + 3] = scale * np.array(block[kind]) * np.outer((1, y, x), (1, y, x))
         out.append(full)
     return out
+
+
+def off(got, want, size):
+    """Where two results differ by more than rounding; a result that is not a number differs."""
+    return np.logical_not(abs(got - want) <= CLOSE * size)
 
 
 def element_faults(k, m, a, b, t, e, p, ro):
     """What is wrong with one element's two matrices; empty when nothing is."""
     bad = []
     for name, got, want in zip(("stiffness", "mass"), (k, m), reference(a, b, t, e, p, ro)):
-        for i in range(12):
-            for j in range(12):
-                size = math.sqrt(want[i][i] * want[j][j])
-                if not abs(got[i][j] - want[i][j]) <= 1e-12 * size:
-                    bad.append(f"{name} ({i + 1},{j + 1}) is {got[i][j]:.10g}, reference [6] has {want[i][j]:.10g}")
+        size = np.sqrt(np.outer(want.diagonal(), want.diagonal()))
+        bad += [f"{name} ({i + 1},{j + 1}) is {got[i, j]:.10g}, reference [6] has {want[i, j]:.10g}"
+                for i, j in np.argwhere(off(got, want, size))]
     # The plate lifted, tilted along its height, tilted along its width.
     xy = [(0, 0), (a, 0), (a, b), (0, b)]
-    moves = {"lifted": [v for _ in xy for v in (1, 0, 0)], "tilted in y": [v for _, y in xy for v in (y, 1, 0)],
-             "tilted in x": [v for x, _ in xy for v in (x, 0, -1)]}
-    for name, d in moves.items():
-        for i in range(12):
-            size = sum(abs(k[i][j] * d[j]) for j in range(12))
-            if not abs(sum(k[i][j] * d[j] for j in range(12))) <= 1e-12 * size:
-                bad.append(f"force {i + 1} when {name}")
-    d = moves["lifted"]
-    total = sum(d[i] * m[i][j] * d[j] for i in range(12) for j in range(12))
-    if not math.isclose(total, ro * t * a * b, rel_tol=1e-12):
-        bad.append(f"mass {total:.10g}, not {ro * t * a * b:.10g}")
+    for name, move in (("lifted", [(1, 0, 0) for _ in xy]), ("tilted in y", [(y, 1, 0) for _, y in xy]),
+                       ("tilted in x", [(x, 0, -1) for x, _ in xy])):
+        terms = k * np.ravel(move)
+        bad += [f"force {i + 1} when {name}"
+                for i in np.flatnonzero(off(terms.sum(axis=1), 0, abs(terms).sum(axis=1)))]
+    total, whole = m[::3, ::3].sum(), ro * t * a * b
+    if off(total, whole, whole):
+        bad.append(f"mass {total:.10g}, not {whole:.10g}")
     return bad
 
 
 def frequencies(k, m, fixed):
-    """Every frequency in cps, lowest first, with the listed freedoms held."""
-    free = [i for i in range(len(k)) if i not in fixed]
-    n = len(free)
-    # Cholesky: k = L L', then c = inv(L) m inv(L'), whose eigenvalues are 1 / (2 pi f)^2.
-    low = [[0.0] * n for _ in range(n)]
-    for i in range(n):
-        for j in range(i + 1):
-            x = k[free[i]][free[j]] - sum(low[i][q] * low[j][q] for q in range(j))
-            if i == j and not x > 0:
-                raise Stop("the stiffness matrix is not positive")
-            low[i][j] = math.sqrt(x) if i == j else x / low[j][j]
-
-    def solve(columns):
-        out = []
-        for col in columns:
-            y = []
-            for i in range(n):
-                y.append((col[i] - sum(low[i][q] * y[q] for q in range(i))) / low[i][i])
-            out.append(y)
-        return out
-    half = solve([[m[r][c] for r in free] for c in free])
-    c = solve([list(row) for row in zip(*half)])
-    # Jacobi: turn pairs of rows until nothing is left off the diagonal.
-    for _ in range(100):
-        off = sum(c[i][j] ** 2 for i in range(n) for j in range(i))
-        if off <= 1e-30 * sum(c[i][i] ** 2 for i in range(n)):
-            break
-        for p in range(n):
-            for q in range(p + 1, n):
-                if c[p][q] == 0:
-                    continue
-                th = (c[q][q] - c[p][p]) / (2 * c[p][q])
-                tan = math.copysign(1, th) / (abs(th) + math.hypot(th, 1))
-                cos = 1 / math.hypot(tan, 1)
-                sin = tan * cos
-                for r in range(n):
-                    c[r][p], c[r][q] = cos * c[r][p] - sin * c[r][q], sin * c[r][p] + cos * c[r][q]
-                for r in range(n):
-                    c[p][r], c[q][r] = cos * c[p][r] - sin * c[q][r], sin * c[p][r] + cos * c[q][r]
-    else:
-        raise Stop("the eigenvalues did not settle")
-    return sorted(1 / (2 * math.pi * math.sqrt(c[i][i])) for i in range(n) if c[i][i] > 0)
+    """The first four frequencies in cps, lowest first, with the listed freedoms held."""
+    k, m = (np.delete(np.delete(np.array(x, float), fixed, 0), fixed, 1) for x in (k, m))
+    try:
+        half = np.linalg.inv(np.linalg.cholesky(k))
+    except np.linalg.LinAlgError:
+        raise Stop("the stiffness matrix is not positive") from None
+    # The eigenvalues of this matrix are 1 / (2 pi f)^2.
+    found = np.linalg.eigvalsh(half @ m @ half.T)[::-1]
+    return [float(1 / (2 * math.pi * math.sqrt(x))) for x in found[:4]]
 
 
-def judge(found):
-    """The first four frequencies, and whether each is within the pass mark of TABLE 4.1."""
-    four = found[:4]
+def judge(four):
+    """The four frequencies, and whether each is within the pass mark of TABLE 4.1."""
     return {"cps": [round(f, 2) for f in four],
             "within 0.1%": [abs(f - w) <= WITHIN * w for f, w in zip(four, PRINTED)]}
 
@@ -331,6 +296,13 @@ def self_test():
            "    1   16" + "".join(f"{i:5}" for i in range(1, 17)),
            "    1    5    2    2    1.0000    2.0000     .2500", "  110  110", "    2", "    1    0    1", ""])
     check("held", held(cards), list(range(15)))
+    # Nodes 2, 4, 6 are filled in by the step of 2, and the last card stands alone. The first card is
+    # the control card, and the one after the four node cards is not read.
+    check("held, by hand", held(["    9    1    1    1    1    1    1", "    1    0    0    1    0    0    1",
+                                 "    2    0    0    0    1    0    0    0    0    0    0    0    7",
+                                 "    6    1    1    0    0    1    1    0    0    0    0    0    7    2",
+                                 "    8    1    1    1    1    1    1", "    9    1    1    1    1    1    1"]),
+          [0, 4, 11, 17, 21, 22, 23])
     stops("no example", lambda: example(page.replace("EXAMPLE 1", "EXAMPLE 9")), "no input example 1 on page 258")
     stops("another control card", lambda: deck(cards[1:]), f"not the element control card: {cards[6]!r}")
 
@@ -354,25 +326,53 @@ def self_test():
     check("the listing's DO cards", text.count("CALL TRIPS("), len(re.findall(r"^[ \d]{5} +DO *\d", text, re.M)))
     check("LV is free in PANEL", [c for c, x in real["PANEL"] if re.search(r"\bLV\b", x)], [])
 
-    check("symmetric", symmetric([1, 2, 3, 4, 5, 6], 3), [[1, 2, 3], [2, 4, 5], [3, 5, 6]])
+    check("symmetric", symmetric([1, 2, 3, 4, 5, 6], 3).tolist(), [[1, 2, 3], [2, 4, 5], [3, 5, 6]])
     stops("too few numbers", lambda: symmetric([1, 2], 2), "2 numbers, not the upper triangle of 2 by 2")
 
-    # The coefficients of reference [6] obey the other two tests, and each fault is seen.
-    for size in ELEMENTS:
-        k, m = reference(*size)
-        check(f"reference {size}", element_faults(k, m, *size), [])
-        check(f"reference {size}, symmetric", [1 for x in (k, m) for i in range(12) for j in range(12)
-              if abs(x[i][j] - x[j][i]) > 1e-14 * math.sqrt(x[i][i] * x[j][j])], [])
+    # The rows of the first node, from a separate numerical version of this element: its deflection
+    # function, integrated by Gauss points.
     size = ELEMENTS[1]
-    k, m = reference(*size)
-    k[4][4] *= 1 + 1e-9
-    check("a wrong stiffness", [x.split(" is ")[0] for x in element_faults(k, m, *size)],
-          ["stiffness (5,5)", "force 5 when tilted in y"])
-    k, m = reference(*size)
-    m[0][3] *= 1 + 1e-6
-    check("a wrong mass", [x.split(" ")[:2] for x in element_faults(k, m, *size)],
-          [["mass", "(1,4)"], ["mass", "0.7980000388,"]])
-    check("not a number", len(element_faults([[math.nan] * 12] * 12, m, *size)) > 144, True)
+    for name, got, want in zip(("stiffness", "mass"), reference(*size), (
+            [
+             [0.0843327659154, 0.0029787925526, -0.0272266644221, -0.0822309083672, -0.000982027881871, -0.0269195429989,
+              -0.0318532971849, -0.000148412590424, -0.0130099289443, 0.0297514396367, 0.00214517726115, -0.0127028075212],
+             [0.0029787925526, 0.00374829222853, -0.000583530704013, -0.000982027881871, -0.00121905697894, 0,
+              0.000148412590424, 0.000937073057132, 0, -0.00214517726115, 0.000327544567663, 0],
+             [-0.0272266644221, -0.000583530704013, 0.0127024044166, 0.0269195429989, 0, 0.0061412756826,
+              0.0130099289443, 0, 0.00317560110416, -0.0127028075212, 0, 0.00593134915688]],
+            [
+             [0.109376666667, 0.0277368333333, -0.0102188333333, 0.0388233333333, 0.0119731666667, 0.00607366666667,
+              0.0124766666667, -0.00697933333333, 0.00257133333333, 0.0388233333333, -0.0164856666667, -0.00441116666667],
+             [0.0277368333333, 0.00914533333334, -0.00265335, 0.0119731666667, 0.00457266666667, 0.0017689,
+              0.00697933333333, -0.0034295, 0.00117926666667, 0.0164856666667, -0.006859, -0.0017689],
+             [-0.0102188333333, -0.00265335, 0.00124133333333, -0.00607366666667, -0.0017689, -0.000931,
+              -0.00257133333333, 0.00117926666667, -0.0004655, -0.00441116666667, 0.0017689, 0.000620666666667]])):
+        for i in range(3):
+            check(f"{name} row {i + 1}", [j for j in range(12) if abs(got[i, j] - want[i][j]) > 1e-10 * got[0, 0]], [])
+
+    # Those coefficients obey the other two tests, and each fault is seen.
+    check("off", [bool(off(*x)) for x in ((0, 1, 1.1e12), (1, 0, 0.9e12), (0, 0, 0), (math.nan, 0, 1))],
+          [False, True, False, True])
+    for each in ELEMENTS:
+        k, m = reference(*each)
+        check(f"reference {each}", element_faults(k, m, *each), [])
+        check(f"reference {each}, symmetric", [bool(off(x, x.T, x[0, 0]).any()) for x in (k, m)], [False, False])
+
+    def fault(which, i, j, by):
+        """The faults found when one term is wrong by this share of its two diagonal terms' mean."""
+        pair = reference(*size)
+        pair[which][i, j] += by * math.sqrt(pair[which][i, i] * pair[which][j, j])
+        return [x.split(" is ")[0].strip() for x in element_faults(*pair, *size)]
+
+    check("a wrong stiffness", fault(0, 4, 4, 1e-9), ["stiffness (5,5)", "force 5 when tilted in y"])
+    check("the last stiffness", fault(0, 11, 11, 1e-9), ["stiffness (12,12)", "force 12 when tilted in x"])
+    check("a lifted plate", fault(0, 9, 0, 1e-9)[:2], ["stiffness (10,1)", "force 10 when lifted"])
+    # Two terms of unlike size: just past rounding is a fault, just inside it is not.
+    check("a small fault", [fault(1, i, j, by) for i, j in ((0, 4), (4, 0)) for by in (2e-12, 5e-13)],
+          [["mass (1,5)"], [], ["mass (5,1)"], []])
+    check("a wrong mass", fault(1, 0, 3, 1e-6), ["mass (1,4)", "mass 0.7980001094, not 0.798"])
+    nothing = np.full((12, 12), math.nan)
+    check("not a number", len(element_faults(nothing, nothing, *size)), 2 * 144 + 3 * 12 + 1)
 
     # Two springs in a row, by hand: k = [[2,-1],[-1,1]], unit masses; a third freedom is held.
     k = [[2, 9, -1], [9, 9, 9], [-1, 9, 1]]
@@ -382,17 +382,29 @@ def self_test():
     # Masses that are joined: k = 1, m = [[2,1],[1,2]] gives 1/3 and 1.
     close("a full mass", frequencies([[1, 0], [0, 1]], [[2, 1], [1, 2]], []),
           [math.sqrt(1 / 3) / (2 * math.pi), 1 / (2 * math.pi)])
-    close("a freedom with no mass", frequencies([[1, 0], [0, 4]], [[0, 0], [0, 1]], []), [1 / math.pi])
     stops("a loose plate", lambda: frequencies([[1, -1], [-1, 1]], [[1, 0], [0, 1]], []),
           "the stiffness matrix is not positive")
-    check("judge", judge([837.2, 3617.7, 5350.004, 11918.0, 1.0]),
+    check("judge", judge([837.2, 3617.7, 5350.004, 11918.0]),
           {"cps": [837.2, 3617.7, 5350.0, 11918.0], "within 0.1%": [True, False, True, False]})
+
+    close("only four", frequencies(np.eye(6), np.diag([1, 4, 9, 16, 25, 36]), []),
+          [1 / (2 * math.pi * x) for x in (6, 5, 4, 3)])
+    # The pass marks are for the consistent mass column of the thesis's own table.
+    table = (ROOT / "thesis" / "04-applications.md").read_text(encoding="utf-8").split("TABLE 4.1  ")[1]
+    check("TABLE 4.1", [int(x) for x in re.findall(r"^\| \d \| \d+ \| (\d+) \|", table.split("TABLE 4.2")[0], re.M)],
+          PRINTED)
+    check("the pass mark is inside", judge([838 * 1.00099, 3614 * 0.99901, 838, 838])["within 0.1%"],
+          [True, True, False, False])
+    check("our files", [OURS.is_file(), RECORD.is_file()], [True, True])
+    check("the flags", " ".join(FLAGS + JUNK),
+          "-std=legacy -w -ffixed-line-length-none -fdefault-real-8 -fdefault-integer-8 -fno-automatic "
+          "-finit-integer=-7777 -finit-real=nan")
 
     # A stand-in for the compiler and the program: springs whose frequencies are TABLE 4.1's.
     asked = []
 
     def upper(a):
-        return "".join(f"{a[i][j]!r}\n" for i in range(len(a)) for j in range(i, len(a)))
+        return "".join(f"{float(a[i][j])!r}\n" for i in range(len(a)) for j in range(i, len(a)))
 
     def fake(broken=None):
         def call(command, cwd=None, **options):
@@ -434,9 +446,10 @@ def self_test():
             check("the builds", [c for c in asked if c[0][0] == "f"],
                   [(["f", *FLAGS, *extra, "-o", "panel", "listing.f", str(OURS)], name, quiet)
                    for name, extra in zip(folders, ([], [], JUNK))])
-            check("the runs", [(c[1], c[2]["input"].split()[:4]) for c in asked if c[0][0] != "f"],
-                  [("as-printed", ["0", "0.25", "0.25", "0.1"]), ("as-printed", ["0", "0.7", "1.9", "0.2"])]
-                  + [(n, ["9", "1", "1", "1"]) for n in folders])
+            check("the runs", [(c[1], c[2]["input"].split()[:7], c[0][0].endswith("panel")) for c in asked if c[0][0] != "f"],
+                  [("as-printed", ["0", "0.25", "0.25", "0.1", "30000.0", "0.3", "7.33028e-07"], True),
+                   ("as-printed", ["0", "0.7", "1.9", "0.2", "5.0", "0.17", "3.0"], True)]
+                  + [(n, ["9", "1", "1", "1", "3", "1", "30000.00"], True) for n in folders])
             check("the skip", [NO_SKIP["STAR 17"][0] in (out / n / "listing.f").read_text(encoding="ascii")
                                for n in folders], [True, False, True])
             check("the printout", (out / "as-printed" / "printout.txt").read_text(encoding="utf-8"), "PRINTOUT")

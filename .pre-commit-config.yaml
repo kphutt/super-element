@@ -166,6 +166,7 @@ repos:
         name: run_listing.py self-test
         entry: python tools/run_listing.py --self-test
         language: python
+        additional_dependencies: ["numpy==2.5.5"]
         always_run: true
         pass_filenames: false
         stages: [pre-commit, pre-push]

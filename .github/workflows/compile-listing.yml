@@ -11,6 +11,7 @@ on:
       - thesis/11-appendix-c.md
       - thesis/12-appendix-d.md
       - tools/compile_listing.py
+      - tools/requirements.txt
       - tools/run_listing.f
       - tools/run_listing.py
       - tests/listing/compile.json
@@ -35,8 +36,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the pinned packages
+        run: python -m pip install --require-hashes --only-binary=:all: -r tools/requirements.txt
+
       - name: Compile the listing
-        run: python3 tools/compile_listing.py
+        run: python tools/compile_listing.py
 
       - name: Run the listing
-        run: python3 tools/run_listing.py
+        run: python tools/run_listing.py
