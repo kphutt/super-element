@@ -137,7 +137,10 @@ def symmetric(upper, n):
 
 def matrices(folder, n):
     """(stiffness, mass) as our main program wrote them."""
-    x = [float(v) for v in (folder / "matrices.txt").read_text(encoding="ascii").split()]
+    file = folder / "matrices.txt"
+    if not file.exists():
+        raise Stop(f"{folder.name}: the program wrote no matrices")
+    x = [float(v) for v in file.read_text(encoding="ascii").split()]
     return symmetric(x[:len(x) // 2], n), symmetric(x[len(x) // 2:], n)
 
 
@@ -238,6 +241,7 @@ def build(compiler, folder, text, flags=()):
 
 def execute(folder, cards):
     """(the loops with nothing to do) of one run of the program in the folder."""
+    (folder / "matrices.txt").unlink(missing_ok=True)  # never read an earlier run's
     r = subprocess.run([str(folder / "panel")], cwd=folder, input=cards, capture_output=True, text=True)
     (folder / "printout.txt").write_text(r.stdout, encoding="utf-8")
     if r.returncode:
@@ -428,7 +432,8 @@ def self_test():
                 f = [1.0] * 15 + PRINTED + [2e4] * 29
                 k = [[(2 * math.pi * f[i]) ** 2 * (i == j) for j in range(48)] for i in range(48)]
                 m = [[float(i == j) for j in range(48)] for i in range(48)]
-            (Path(cwd) / "matrices.txt").write_text(upper(k) + upper(m), encoding="ascii")
+            if broken != "silent":
+                (Path(cwd) / "matrices.txt").write_text(upper(k) + upper(m), encoding="ascii")
             return subprocess.CompletedProcess(command, 3 * (broken == "run"), "PRINTOUT" + "." * 1999,
                                                " EMPTY LOOP STAR 32\n EMPTY LOOP LVL3 9\n EMPTY LOOP STAR 32\n")
         return call
@@ -472,6 +477,9 @@ def self_test():
                 code, said = shell("--compiler", "f", "--out", str(Path(tmp) / "kept"))
                 check(f"main, not as recorded, {time}", (code, said[-2]), (1, "FAIL the result is not the one in run.json"))
             check("the version", asked[0], (["f", "--version"], None, {**quiet, "check": True}))
+            subprocess.run = fake("silent")  # those folders hold the matrices of the run before
+            check("main, an earlier run's matrices", shell("--compiler", "f", "--out", str(Path(tmp) / "kept"))[1][1],
+                  "FAIL as-printed: the program wrote no matrices")
             check("main keeps the program", (Path(tmp) / "kept" / "other-memory" / "listing.f").exists(), True)
             for broken, words in (("build", "FAIL as-printed: the compiler stopped"),
                                   ("run", "FAIL as-printed: the program stopped with 3"),
