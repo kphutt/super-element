@@ -39,8 +39,11 @@ the last level it ran. We add one card of our own after the thesis's cards, whic
 program which level that was. `PANEL` never reads it.
 
 **3. The last step has no held nodes.** A free plate can also move as a rigid body, in three ways, each
-at 0 cps. Section 4.2.2 deals with this by shifting the eigenvalues (Eq. (4.3)), and so do we. The
-script must find exactly three frequencies below 1 cps, or it stops. The next four are the result.
+at 0 cps. Section 4.2.2 deals with this by shifting the eigenvalues, and so do we: we solve
+([K] + s[M]){φ} = λ[M]{φ}, and then ω² = λ - s. The shift s is (2π × 3302)², from the lowest printed
+frequency, and it does not change the frequencies found. Rounding can leave a rigid body's ω² just
+below zero, so the script counts by size: it must find exactly three values whose size is below that
+of 1 cps, and none further below zero, or it stops. The next four are the result.
 
 ## The marks
 
