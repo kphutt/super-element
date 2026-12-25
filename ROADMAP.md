@@ -6,8 +6,8 @@ then builds on it. What is open, in what order, is in
 
 ## The thesis as Markdown
 
-Every chapter becomes a file in `thesis/`, with its text, equations, tables and figures as printed.
-`python tools/validate.py` compares each file with the scan and lists any file still to come.
+Every chapter is a file in `thesis/`, with its text, equations, tables and figures as printed.
+`python tools/validate.py` compares each file with the scan.
 
 | File | Content | Printed pp. |
 |---|---|---|
@@ -23,8 +23,6 @@ Every chapter becomes a file in `thesis/`, with its text, equations, tables and 
 
 ## Later
 
-- **The FORTRAN:** keep `SUBROUTINE PANEL` (Appendix D) exactly as printed, then find out whether it
-  builds and runs under a modern Fortran compiler.
 - **Modern port:** write the program again in a modern language, not chosen yet.
 - **Demo apps:** interactive demos of the technique (seed: `examples/Panel-Super-Element-1978.html`).
 - **Website:** publish the digitized thesis as web pages.
