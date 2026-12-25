@@ -772,19 +772,18 @@ turned into it: `FAIL <path> <page or nothing> [<type> <where>] <what differs>`,
 against `elements/`, never dropped. The command exits 1 on any FAIL, and 2 when the scan is
 missing, never 0.
 
-**A chapter not written yet** is listed as `PENDING` and does not fail, so `main` passes while
-SE-4 converts the chapters one by one. `--complete` turns each into a FAIL; the "Faithful
-digitization" feature is done when `python tools/validate.py --complete` exits 0.
+**A chapter not written yet** is listed as `PENDING` and does not fail, which let `main` pass
+while the chapters were converted one by one. `--complete` turns each into a FAIL; the
+"Faithful digitization" feature needs `python tools/validate.py --complete` to exit 0. Every
+chapter is written now, so nothing is `PENDING`.
 
-**`thesis/00-front-matter.md`** predates the page markers: it has the title page, abstract and
-acknowledgements, and not the table of contents or the two lists. It is in `LEGACY`, pinned to
-the SHA-256 of its bytes, and listed as `LEGACY`, not checked. Any edit breaks the pin and
-fails the run, and so does the self-test, so it cannot drift while exempt; `--complete` fails
-it too. SE-4's front-matter row converts it and removes the entry in the same PR.
+**`LEGACY`** in `tools/validate.py` held `thesis/00-front-matter.md` until it was converted: a
+file listed there is pinned to the SHA-256 of its bytes and not checked, so it cannot drift while
+exempt, and `--complete` fails it too. The list is empty now.
 
-On `main` today: 13 chapter files, 0 checked, 1 legacy, 12 not written yet; 6 models (all
-marked verified) and 2 crops checked against the scan; `clean`, exit 0. With `--complete`: 13
-FAIL, exit 1.
+On `main` today: 13 chapter files, 13 checked, 0 legacy, 0 not written yet; 6 models (all
+marked verified) and 91 crops checked against the scan; `clean`, exit 0, in
+[this run](https://github.com/kphutt/super-element/actions/runs/51800272274).
 
 ### SE-5's Done when
 
