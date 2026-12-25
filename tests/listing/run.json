@@ -1,47 +1,98 @@
 {
  "as printed": {
-  "cps": [
-   838.18,
-   3612.35,
-   5350.07,
-   11928.91
-  ],
-  "within 0.1%": [
-   true,
-   true,
-   true,
-   true
-  ],
-  "loops with nothing to do": []
+  "TABLE 4.1": {
+   "cps": [
+    838.18,
+    3612.35,
+    5350.07,
+    11928.91
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  },
+  "TABLE 4.5": {
+   "cps": [
+    3301.11,
+    4805.64,
+    6643.5,
+    8589.28
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  }
  },
  "without the skip": {
-  "cps": [
-   838.18,
-   3612.35,
-   5350.07,
-   11928.91
-  ],
-  "within 0.1%": [
-   true,
-   true,
-   true,
-   true
-  ],
-  "loops with nothing to do": []
+  "TABLE 4.1": {
+   "cps": [
+    838.18,
+    3612.35,
+    5350.07,
+    11928.91
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  },
+  "TABLE 4.5": {
+   "cps": [
+    3301.11,
+    4805.64,
+    6643.5,
+    8589.28
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  }
  },
  "other memory": {
-  "cps": [
-   838.18,
-   3612.35,
-   5350.07,
-   11928.91
-  ],
-  "within 0.1%": [
-   true,
-   true,
-   true,
-   true
-  ],
-  "loops with nothing to do": []
+  "TABLE 4.1": {
+   "cps": [
+    838.18,
+    3612.35,
+    5350.07,
+    11928.91
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  },
+  "TABLE 4.5": {
+   "cps": [
+    3301.11,
+    4805.64,
+    6643.5,
+    8589.28
+   ],
+   "within 0.1%": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "loops with nothing to do": []
+  }
  }
 }
