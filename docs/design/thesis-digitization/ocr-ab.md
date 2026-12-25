@@ -59,7 +59,10 @@ uploaded to PyPI before 2026-12-18T00:00:00Z. That was checked against PyPI's up
 releases of packages RapidOCR needs, and every pinned digest is one PyPI publishes. (A first pin, made on 2026-11-29
 with a bare date as the cutoff, let in charset-normalizer 3.5.3 from 2026-11-23; a second
 pin, with a cutoff of 2026-11-22T00:00:00Z, went back to 3.5.2, from 2026-09-30, and the
-current pin is 3.5.3 again. RapidOCR's output from a fresh hash-checked install is identical.) Its output is
+current pin is 3.5.3 again. RapidOCR's output from a fresh hash-checked install is identical.)
+The lock has installed RapidOCR 3.10.1 since 2026-12-25. It gives the same words, boxes and
+scores as 3.10.0 on the five reference pages and on TABLE 4.4, so the committed readings stay
+as 3.10.0 made them. Its output is
 in [`ocr-ab/rapidocr/`](ocr-ab/rapidocr/).
 
 `tools/ocr_ab.py` adds the minimum any local pipeline would need: group boxes into lines,
