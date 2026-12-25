@@ -54,7 +54,7 @@ first two cannot decide, and its answer is recorded.
 | Prose | Every page in the page map has a page marker in its chapter file; character counts per page within a band of RapidOCR's | RapidOCR outside equations, aligned per page by edit distance with the `tools/ocr_ab.py` glyph rules. Every RapidOCR line of 20 or more characters must align, which catches a skipped line | A blind vision judge first (see below); a person sees only what the judge cannot settle |
 | Equations | LaTeX braces balance; `\tag{}` numbers rise through a chapter with no gap; an equation restated later (Eqs. (2.16) and (2.17) on p. 20 and p. 38) has the same glyph string each time; every "Eq. (n)" in the text has a tag; RapidOCR finds the same tag numbers at the right margin of the page | A second vision reading of each display equation's band crop alone, with no surrounding prose, compared glyph by glyph with `latex_glyphs` | Each disagreement, plus the equation rendered beside its crop |
 | Tables | Every row has the header's cell count; numeric cells parse | RapidOCR on the crop, boxes grouped into rows by height, numbers compared exactly per row | Each disagreement |
-| Crops | Exact pixels of the page region at the pinned coordinates (`measure.py` does this today for two crops); no ink component crosses the crop edge; one crop per entry in the list of figures and tables | RapidOCR reads the caption in the crop; it must match the master's caption | None needed |
+| Crops | Exact pixels of the page region at the pinned coordinates (`measure.py` does this for every crop in `figures/`); no ink component crosses the crop edge; one crop per entry in the list of figures and tables | RapidOCR reads the caption in the crop; it must match the master's caption | None needed |
 | FE models | `tools/measure.py --check`: every line, node, mark, axis sign and band dimension against the pixels | RapidOCR on the crop for node numbers, type codes and NCOPL values, compared with the model's labels | The model overlaid on its crop, kept as a review image |
 | FORTRAN | Each card's printed name and number follow the card before; only digits in the label columns | Each character on its own cell of the straightened print grid, by ink and by shape; a blind vision reading compared character by character, spaces left out | Each disagreement |
 | Headings | Each table-of-contents entry is a heading in its chapter file, on the page the page map gives; numbers rise | None that is independent enough (all engines agree on "2.6.1") | Differences from the table of contents need a ledger entry with the scan evidence |
@@ -772,19 +772,18 @@ turned into it: `FAIL <path> <page or nothing> [<type> <where>] <what differs>`,
 against `elements/`, never dropped. The command exits 1 on any FAIL, and 2 when the scan is
 missing, never 0.
 
-**A chapter not written yet** is listed as `PENDING` and does not fail, so `main` passes while
-SE-4 converts the chapters one by one. `--complete` turns each into a FAIL; the "Faithful
-digitization" feature is done when `python tools/validate.py --complete` exits 0.
+**A chapter not written yet** is listed as `PENDING` and does not fail, which let `main` pass
+while the chapters were converted one by one. `--complete` turns each into a FAIL; the
+"Faithful digitization" feature needs `python tools/validate.py --complete` to exit 0. Every
+chapter is written now, so nothing is `PENDING`.
 
-**`thesis/00-front-matter.md`** predates the page markers: it has the title page, abstract and
-acknowledgements, and not the table of contents or the two lists. It is in `LEGACY`, pinned to
-the SHA-256 of its bytes, and listed as `LEGACY`, not checked. Any edit breaks the pin and
-fails the run, and so does the self-test, so it cannot drift while exempt; `--complete` fails
-it too. SE-4's front-matter row converts it and removes the entry in the same PR.
+**`LEGACY`** in `tools/validate.py` held `thesis/00-front-matter.md` until it was converted: a
+file listed there is pinned to the SHA-256 of its bytes and not checked, so it cannot drift while
+exempt, and `--complete` fails it too. The list is empty now.
 
-On `main` today: 13 chapter files, 0 checked, 1 legacy, 12 not written yet; 6 models (all
-marked verified) and 2 crops checked against the scan; `clean`, exit 0. With `--complete`: 13
-FAIL, exit 1.
+On `main` today: 13 chapter files, 13 checked, 0 legacy, 0 not written yet; 6 models (all
+marked verified) and 91 crops checked against the scan; `clean`, exit 0, in
+[this run](https://github.com/kphutt/super-element/actions/runs/51800272274).
 
 ### SE-5's Done when
 
@@ -794,7 +793,7 @@ exit code. It exits 1 unless every verified case exits 0 and every planted error
 
 | Content | Verified fixture | Exit | Planted errors | Each exits |
 |---|---|---|---|---|
-| Diagrams and crops | the six models in `elements/` and the two crops, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
+| Diagrams and crops | the six models in `elements/` and every crop in `figures/`, against the scan | 0 | 11, in [`tests/diagrams/plants.json`](../../../tests/diagrams/plants.json): phase 1's broken copies (the (210) height, the B2 dimension, the axis sign, a dashed line drawn solid, an extra node, a dropped open circle, an unmeasured field, an unmeasured verified model, a crop 60 rows short, a PNG with no `CROPS` entry), plus plant R1 (added by SE-50): a hand-edited generated SVG, which `tools/validate.py` now catches through `measure.load_regen`, as `measure.py --check` does | 1 |
 | Tables | TABLE 4.4 in `docs/conversion-sample.md` | 0 | 9, phase 3's (`tests/tables/plants.json`) | 1 |
 | Equations | the reference pages and p. 20, as two chapter files | 0 | 16: phase 3's 14, SE-57's and I3 (`tests/equations/plants.json`) | 1 |
 | Prose | the five reference pages | 0 | 16: phase 2's 15 and X2 (`tests/prose/plants.json`) | 1 |
