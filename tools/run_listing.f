@@ -11,7 +11,9 @@ C
 C  The first input card says what to do. If it is 0, the next card
 C  gives A, B, T, E, P and the density of one element, and the two
 C  matrices of that element are written. If not, it is the element
-C  control card of SAP4, and PANEL reads the cards after it.
+C  control card of SAP4, and PANEL reads the cards after it. The last
+C  card is for this program: the horizontal nodes, the level one and
+C  two elements and the type of level four coupling, as on Card 1.
 C  FORT.8 gets the stiffness, then the mass: upper triangle, by rows.
       PROGRAM STANDIN
       COMMON A(20000)
@@ -43,12 +45,16 @@ C  16 nodes each, then E, POI, WT and THI for one material.
       CALL PANEL(AA(1),AA(97),AA(113),AA(129),AA(145),AA(161),AA(162),
      1           AA(163),AA(164),NUMNP)
 C  With the consistent mass PANEL returns without saying where its two
-C  matrices are. ALLOC, asked again with the same numbers, says it.
-      CALL ALLOC(0,0,3,5,2,LEV1,NLEV1,1,NCOPL,2,
+C  matrices are. ALLOC, asked again with the same numbers, says it:
+C  at L100 and K100 after level four, at L5 and K5 after level two.
+      READ(5,'(3I5)') NHN,NLV1,NCOP4
+      CALL ALLOC(0,0,3,NHN,NLV1,LEV1,NLEV1,NLV1-1,NCOPL,NCOP4,
      1           L0,L1,L2,L3,L4,L5,L10,L20,L100,L200,
      2           K0,K1,K2,K3,K4,K5,K10,K20,K100,K200,
      3           M0,M1,M2,M3,M4,M5,M10,M20,M100,M200,
      4           0,NEND,NHALF,NHALFS,MMM)
+      IF(NCOP4.EQ.0) L100=L5
+      IF(NCOP4.EQ.0) K100=K5
       WRITE(8,900) (A(L100+I),I=0,1175)
       WRITE(8,900) (A(K100+I),I=0,1175)
   900 FORMAT(1P,E26.17E3)

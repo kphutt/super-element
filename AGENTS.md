@@ -137,7 +137,7 @@ gh workflow run full-check.yml -f ref=<branch or commit>
 `.github/workflows/compile-listing.yml` runs `python tools/compile_listing.py` on each pull request
 that changes the FORTRAN listing, that tool or its recorded result. It compiles the listing with GNU
 Fortran, as printed and with the changes in the tool, and fails if either result differs from
-`tests/listing/compile.json`. Then `python tools/run_listing.py` runs the program on input example 1
+`tests/listing/compile.json`. Then `python tools/run_listing.py` runs the program on two plates
 and fails if the frequencies differ from `tests/listing/run.json`. It also runs when a file it reads
 changes. A PR that changes a result on purpose updates its file and `docs/fortran-listing.md`.
 
