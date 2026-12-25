@@ -457,6 +457,8 @@ def self_test():
         check(name, [int(x) for x in re.findall(r"^\| \d \| \d+ \| (\d+) \|", table, re.M)], PRINTED[name])
     check("the pass mark is inside", judge([838 * 1.00099, 3614 * 0.99901, 838, 838], first)["within 0.1%"],
           [True, True, False, False])
+    check("the pass mark itself passes", judge([1001.0, 999.0, 1001.01, 998.99], [1000] * 4)["within 0.1%"],
+          [True, True, False, False])
     check("our files", [OURS.is_file(), RECORD.is_file()], [True, True])
     check("the flags", " ".join(FLAGS + JUNK),
           "-std=legacy -w -ffixed-line-length-none -fdefault-real-8 -fdefault-integer-8 -fno-automatic "
