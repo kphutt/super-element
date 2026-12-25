@@ -117,9 +117,7 @@ python tools/validate.py        # must print `clean` and exit 0
 
 It checks every chapter file `ROADMAP.md` lists against the page map, with every page present,
 and its prose, equations, tables and program listing against the committed second readings and ledgers, plus
-every crop and model against the scan. A chapter not written yet is listed as `PENDING`;
-`thesis/00-front-matter.md` is `LEGACY`, pinned to its bytes, until the PR that converts it
-removes its entry from `LEGACY` in `tools/validate.py`. A chapter file needs its readings under
+every crop and model against the scan. A chapter file needs its readings under
 `thesis/readings/` and its ledgers under `thesis/ledger/` (the layout is in
 `docs/design/thesis-digitization/validation.md`, Proof for phase 4). `python tools/validate.py
 fixtures` shows the check failing on broken copies and passing on the verified ones.
