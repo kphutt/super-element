@@ -1,5 +1,5 @@
 # Compiles the FORTRAN listing of Appendix D, as printed and with the listed changes, then runs it on
-# the thesis's first input example. Fails if a result differs from tests/listing/compile.json or
+# two plates of the thesis. Fails if a result differs from tests/listing/compile.json or
 # tests/listing/run.json (docs/fortran-listing.md). Not a hook, because it needs GNU Fortran, which
 # this runner image already has. Needs no scan.
 name: compile-listing

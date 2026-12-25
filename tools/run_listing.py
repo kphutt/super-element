@@ -1,13 +1,15 @@
-"""Run the FORTRAN listing of Appendix D on input example 1, the cantilever plate of TABLE 4.1.
+"""Run the FORTRAN listing of Appendix D on two plates, those of TABLE 4.1 and TABLE 4.5.
 
     python tools/run_listing.py               run it, and compare with the recorded result
     python tools/run_listing.py --out DIR     the same, and keep the programs and printouts in DIR
     python tools/run_listing.py --self-test   the guards, with no compiler
 
-The plan and its pass marks are in docs/design/run-the-listing/plan.md. The listing comes from
+The plate of TABLE 4.1 is input example 1, held along one edge. The one of TABLE 4.5 is square and
+free, and its cards are ours. The plans and their pass marks are plan.md and plan-free-plate.md in
+docs/design/run-the-listing/. The listing comes from
 tools/compile_listing.py, with its changes and the three in `FIXES` here. tools/run_listing.f holds
 the parts that are ours. First our element matrices are tested alone, against reference [6]. Then
-the program runs three times:
+the program runs both plates three times:
 
 - `as printed`: the run the pass marks are for;
 - `without the skip`: STAR 17 no longer skips a row whose stiffness term is exactly zero;
@@ -39,7 +41,8 @@ RECORD = ROOT / "tests" / "listing" / "run.json"
 FLAGS = ["-std=legacy", "-w", "-ffixed-line-length-none", "-fdefault-real-8", "-fdefault-integer-8",
          "-fno-automatic"]
 JUNK = ["-finit-integer=-7777", "-finit-real=nan"]
-PRINTED = [838, 3614, 5350, 11930]  # TABLE 4.1, consistent mass, cps
+# The consistent mass column of each table, cps.
+PRINTED = {"TABLE 4.1": [838, 3614, 5350, 11930], "TABLE 4.5": [3302, 4807, 6642, 8585]}
 WITHIN = 0.001
 CLOSE = 1e-12  # how near our element matrices must be to reference [6]
 
@@ -71,11 +74,20 @@ def example(text):
     return [x[1:] for x in lines]
 
 
-def deck(cards):
-    """The cards PANEL and our main program read, with the consistent mass (IMAS 1) asked for."""
+# The cards of the free plate after the first three, by the instructions on pp. 253 and 254: Card 1
+# (material 1, 5 nodes across, 1 element, no level four, 2 in. by 2 in., first width .5), Card 2
+# (type 102 of Fig. 4.1(b)) and the printing card of example 1. One element needs no Card 3.
+FREE = ["    1    5    1    0    2.0000    2.0000     .5000", "  102", "    1    0    1"]
+
+
+def decks(cards):
+    """{table: the cards PANEL and our main program read}, with the consistent mass (IMAS 1) asked for."""
     if cards[5].split() != ["9", "1", "1", "2", "3"]:
         raise Stop(f"not the element control card: {cards[5]!r}")
-    return "\n".join([cards[5][:15] + "    1" + cards[5][20:], *cards[6:12]]) + "\n"
+    both = [cards[5][:15] + "    1" + cards[5][20:], *cards[6:8]]  # control, material and nodes
+    # The last card is for our main program: columns 6 to 20 of Card 1.
+    return {table: "\n".join([*both, *own, own[0][5:20]]) + "\n"
+            for table, own in (("TABLE 4.1", cards[8:12]), ("TABLE 4.5", FREE))}
 
 
 def held(cards):
@@ -211,22 +223,31 @@ def element_faults(k, m, a, b, t, e, p, ro):
     return bad
 
 
-def frequencies(k, m, fixed):
-    """The first four frequencies in cps, lowest first, with the listed freedoms held."""
+def frequencies(k, m, fixed, near=0):
+    """The first four frequencies in cps, lowest first, with the listed freedoms held. When none are,
+    the plate can move as a rigid body in three ways, at 0 cps, which are found and left out. The
+    eigenvalues are then shifted, as in Section 4.2.2, by a frequency near the lowest one wanted."""
     k, m = (np.delete(np.delete(np.array(x, float), fixed, 0), fixed, 1) for x in (k, m))
+    shift = (2 * math.pi * near) ** 2
     try:
-        half = np.linalg.inv(np.linalg.cholesky(k))
+        half = np.linalg.inv(np.linalg.cholesky(k + shift * m))
     except np.linalg.LinAlgError:
         raise Stop("the stiffness matrix is not positive") from None
-    # The eigenvalues of this matrix are 1 / (2 pi f)^2.
-    found = np.linalg.eigvalsh(half @ m @ half.T)[::-1]
-    return [float(1 / (2 * math.pi * math.sqrt(x))) for x in found[:4]]
+    # The eigenvalues of this matrix are 1 / ((2 pi f)^2 + shift).
+    squares = (1 / np.linalg.eigvalsh(half @ m @ half.T)[::-1] - shift) / (2 * math.pi) ** 2
+    if near:
+        if squares[0] <= -1:
+            raise Stop(f"a frequency whose square is {squares[0]:.3g}")
+        if (rigid := int((squares < 1).sum())) != 3:
+            raise Stop(f"{rigid} frequencies below 1 cps, not 3")
+        squares = squares[3:]
+    return [math.sqrt(x) for x in squares[:4]]
 
 
-def judge(four):
-    """The four frequencies, and whether each is within the pass mark of TABLE 4.1."""
+def judge(four, printed):
+    """The four frequencies, and whether each is within the pass mark of the printed one."""
     return {"cps": [round(f, 2) for f in four],
-            "within 0.1%": [abs(f - w) <= WITHIN * w for f, w in zip(four, PRINTED)]}
+            "within 0.1%": [abs(f - w) <= WITHIN * w for f, w in zip(four, printed)]}
 
 
 def build(compiler, folder, text, flags=()):
@@ -239,13 +260,14 @@ def build(compiler, folder, text, flags=()):
         raise Stop(f"{folder.name}: the compiler stopped\n{r.stderr}")
 
 
-def execute(folder, cards):
-    """(the loops with nothing to do) of one run of the program in the folder."""
+def execute(folder, cards, name):
+    """(the loops with nothing to do) of one run of the program in the folder. What it prints goes in
+    a file of this name."""
     (folder / "matrices.txt").unlink(missing_ok=True)  # never read an earlier run's
     r = subprocess.run([str(folder / "panel")], cwd=folder, input=cards, capture_output=True, text=True)
-    (folder / "printout.txt").write_text(r.stdout, encoding="utf-8")
+    (folder / f"{name}.txt").write_text(r.stdout, encoding="utf-8")
     if r.returncode:
-        raise Stop(f"{folder.name}: the program stopped with {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr}")
+        raise Stop(f"{folder.name}, {name}: the program stopped with {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr}")
     return sorted(set(re.findall(r"EMPTY LOOP (\w{4} \d+)", r.stderr)))
 
 
@@ -257,6 +279,9 @@ ELEMENTS = [(0.25, 0.25, 0.1, 30000.0, 0.3, 7.33028e-7), (0.7, 1.9, 0.2, 5.0, 0.
 def run(compiler, folder):
     units = listing.routines(listing.cards(listing.MASTER.read_text(encoding="utf-8")))
     cards = example(CARDS.read_text(encoding="utf-8"))
+    asked = decks(cards)
+    # {table: (held freedoms, shift)}: the free plate has none held, and needs the shift.
+    plates = {"TABLE 4.1": (held(cards), 0), "TABLE 4.5": ([], PRINTED["TABLE 4.5"][0])}
     runs = {"as printed": (FIXES, []), "without the skip": ({**FIXES, **NO_SKIP}, []),
             "other memory": (FIXES, JUNK)}
     got = {}
@@ -265,12 +290,14 @@ def run(compiler, folder):
         build(compiler, here, program(units, fixes), flags)
         if not got:
             for size in ELEMENTS:
-                execute(here, "    0\n" + " ".join(map(repr, size)) + "\n")
+                execute(here, "    0\n" + " ".join(map(repr, size)) + "\n", "element")
                 if (bad := element_faults(*matrices(here, 12), *size)):
                     raise Stop("our element matrices are wrong:\n" + "\n".join(bad))
-        empty = execute(here, deck(cards))
-        k, m = matrices(here, 48)
-        got[name] = {**judge(frequencies(k, m, held(cards))), "loops with nothing to do": empty}
+        got[name] = {}
+        for table, (fixed, near) in plates.items():
+            empty = execute(here, asked[table], table)
+            four = frequencies(*matrices(here, 48), fixed, near)
+            got[name][table] = {**judge(four, PRINTED[table]), "loops with nothing to do": empty}
     return got
 
 
@@ -296,10 +323,16 @@ def self_test():
     # The real cards of example 1.
     page = CARDS.read_text(encoding="utf-8")
     cards = example(page)
-    check("the deck", deck(cards).split("\n"),
+    check("the tables", [*decks(cards)], ["TABLE 4.1", "TABLE 4.5"])
+    check("the first deck", decks(cards)["TABLE 4.1"].split("\n"),
           ["    9    1    1    1    3", "    1  30000.00       .30       .10 .000000733028",
            "    1   16" + "".join(f"{i:5}" for i in range(1, 17)),
-           "    1    5    2    2    1.0000    2.0000     .2500", "  110  110", "    2", "    1    0    1", ""])
+           "    1    5    2    2    1.0000    2.0000     .2500", "  110  110", "    2", "    1    0    1",
+           "    5    2    2", ""])
+    check("the free deck", decks(cards)["TABLE 4.5"].split("\n"),
+          ["    9    1    1    1    3", "    1  30000.00       .30       .10 .000000733028",
+           "    1   16" + "".join(f"{i:5}" for i in range(1, 17)),
+           "    1    5    1    0    2.0000    2.0000     .5000", "  102", "    1    0    1", "    5    1    0", ""])
     check("held", held(cards), list(range(15)))
     # A step of 3 after node 2 fills in node 5, and a step of 1 after node 8 fills in node 9. The first
     # card is the control card, and the one after the four node cards is not read.
@@ -311,7 +344,7 @@ def self_test():
     stops("a card with no blank", lambda: example(page.replace("\n     9    1", "\n9    1", 1)),
           "a card of example 1 does not start with a blank")
     stops("no example", lambda: example(page.replace("EXAMPLE 1", "EXAMPLE 9")), "no input example 1 on page 258")
-    stops("another control card", lambda: deck(cards[1:]), f"not the element control card: {cards[6]!r}")
+    stops("another control card", lambda: decks(cards[1:]), f"not the element control card: {cards[6]!r}")
 
     for line, want in [
             ("      DO 10 I=1,N", ["      CALL TRIPS('X 1',1,N)", "      DO 10 I=1,N"]),
@@ -395,23 +428,43 @@ def self_test():
           [math.sqrt(1 / 3) / (2 * math.pi), 1 / (2 * math.pi)])
     stops("a loose plate", lambda: frequencies([[1, -1], [-1, 1]], [[1, 0], [0, 1]], []),
           "the stiffness matrix is not positive")
-    check("judge", judge([837.24, 3617.7, 5350.004, 11918.0]),
+    # Free springs: three at 0 cps, and the shift moves none of the others.
+    loose = np.diag([0, 0, 0, 49, 9, 16, 25, 36]) * (2 * math.pi) ** 2
+    for near in (3, 300):
+        close(f"a free plate, near {near}", frequencies(loose, np.eye(8), [], near), [3, 4, 5, 6])
+    close("a free plate with other masses", frequencies(loose, np.diag([1, 2, 3, 4, 1, 1, 1, 1]), [], 3),
+          [3, 3.5, 4, 5])
+    # 0.9 cps is still rigid, 1.1 cps is not, and a negative square is not a frequency.
+    slow = [np.diag([0, 0, x, 4, 9, 16, 25]) * (2 * math.pi) ** 2 for x in (0.81, 1.21, -0.81, -1.21)]
+    close("a slow rigid body", frequencies(slow[0], np.eye(7), [], 2), [2, 3, 4, 5])
+    close("a square just below 0", frequencies(slow[2], np.eye(7), [], 2), [2, 3, 4, 5])
+    stops("two rigid bodies", lambda: frequencies(slow[1], np.eye(7), [], 2),
+          "2 frequencies below 1 cps, not 3")
+    stops("four rigid bodies", lambda: frequencies(np.diag([0, 0, 0, 0, 40, 400]), np.eye(6), [], 2),
+          "4 frequencies below 1 cps, not 3")
+    stops("a square below 0", lambda: frequencies(slow[3], np.eye(7), [], 2),
+          "a frequency whose square is -1.21")
+    first = PRINTED["TABLE 4.1"]
+    check("judge", judge([837.24, 3617.7, 5350.004, 11918.0], first),
           {"cps": [837.24, 3617.7, 5350.0, 11918.0], "within 0.1%": [True, False, True, False]})
 
     close("only four", frequencies(np.eye(6), np.diag([1, 4, 9, 16, 25, 36]), []),
           [1 / (2 * math.pi * x) for x in (6, 5, 4, 3)])
-    # The pass marks are for the consistent mass column of the thesis's own table.
-    table = (ROOT / "thesis" / "04-applications.md").read_text(encoding="utf-8").split("TABLE 4.1  ")[1]
-    check("TABLE 4.1", [int(x) for x in re.findall(r"^\| \d \| \d+ \| (\d+) \|", table.split("TABLE 4.2")[0], re.M)],
-          PRINTED)
-    check("the pass mark is inside", judge([838 * 1.00099, 3614 * 0.99901, 838, 838])["within 0.1%"],
+    # The pass marks are for the consistent mass column of the thesis's own tables.
+    chapter = (ROOT / "thesis" / "04-applications.md").read_text(encoding="utf-8")
+    for name, after in (("TABLE 4.1", "TABLE 4.2"), ("TABLE 4.5", "TABLE 4.6")):
+        table = chapter.split(f"\n{name}  ")[1].split(f"\n{after}  ")[0]
+        check(name, [int(x) for x in re.findall(r"^\| \d \| \d+ \| (\d+) \|", table, re.M)], PRINTED[name])
+    check("the pass mark is inside", judge([838 * 1.00099, 3614 * 0.99901, 838, 838], first)["within 0.1%"],
+          [True, True, False, False])
+    check("the pass mark itself passes", judge([1001.0, 999.0, 1001.01, 998.99], [1000] * 4)["within 0.1%"],
           [True, True, False, False])
     check("our files", [OURS.is_file(), RECORD.is_file()], [True, True])
     check("the flags", " ".join(FLAGS + JUNK),
           "-std=legacy -w -ffixed-line-length-none -fdefault-real-8 -fdefault-integer-8 -fno-automatic "
           "-finit-integer=-7777 -finit-real=nan")
 
-    # A stand-in for the compiler and the program: springs whose frequencies are TABLE 4.1's.
+    # A stand-in for the compiler and the program: springs whose frequencies are the tables' own.
     asked = []
 
     def upper(a):
@@ -429,7 +482,8 @@ def self_test():
                 if broken == "element":
                     m = k
             else:
-                f = [1.0] * 15 + PRINTED + [2e4] * 29
+                free = "\n  102\n" in options["input"]
+                f = [0.0] * 3 + PRINTED["TABLE 4.5"] + [2e4] * 41 if free else [1.0] * 15 + first + [2e4] * 29
                 k = [[(2 * math.pi * f[i]) ** 2 * (i == j) for j in range(48)] for i in range(48)]
                 m = [[float(i == j) for j in range(48)] for i in range(48)]
             if broken != "silent":
@@ -449,8 +503,8 @@ def self_test():
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "new" / "out"
             globals().update(RECORD=Path(tmp) / "run.json")
-            each = {"cps": [float(x) for x in PRINTED], "within 0.1%": [True] * 4,
-                    "loops with nothing to do": ["LVL3 9", "STAR 32"]}
+            each = {table: {"cps": [float(x) for x in four], "within 0.1%": [True] * 4,
+                            "loops with nothing to do": ["LVL3 9", "STAR 32"]} for table, four in PRINTED.items()}
             want = {"as printed": each, "without the skip": each, "other memory": each}
             subprocess.run = fake()
             check("run", run("f", out), want)
@@ -461,11 +515,15 @@ def self_test():
             check("the runs", [(c[1], c[2]["input"].split()[:7], c[0][0].endswith("panel")) for c in asked if c[0][0] != "f"],
                   [("as-printed", ["0", "0.25", "0.25", "0.1", "30000.0", "0.3", "7.33028e-07"], True),
                    ("as-printed", ["0", "0.7", "1.9", "0.2", "5.0", "0.17", "3.0"], True)]
-                  + [(n, ["9", "1", "1", "1", "3", "1", "30000.00"], True) for n in folders])
-            check("how each runs", [{**c[2], "input": ""} for c in asked if c[0][0] != "f"], [{**quiet, "input": ""}] * 5)
+                  + [(n, ["9", "1", "1", "1", "3", "1", "30000.00"], True) for n in folders for _ in PRINTED])
+            check("the plates", [c[2]["input"].split("\n")[4] for c in asked if c[0][0] != "f" and c[2]["input"][4] != "0"],
+                  ["  110  110", "  102"] * 3)
+            check("how each runs", [{**c[2], "input": ""} for c in asked if c[0][0] != "f"], [{**quiet, "input": ""}] * 8)
             check("the skip", [NO_SKIP["STAR 17"][0] in (out / n / "listing.f").read_text(encoding="ascii")
                                for n in folders], [True, False, True])
-            check("the printout", (out / "as-printed" / "printout.txt").read_text(encoding="utf-8"), "PRINTOUT" + "." * 1999)
+            check("the printouts", [(x.name, x.read_text(encoding="utf-8")) for x in sorted((out / "as-printed").glob("*.txt"), key=str)
+                                    if x.name != "matrices.txt"],
+                  [(f"{x}.txt", "PRINTOUT" + "." * 1999) for x in ("TABLE 4.1", "TABLE 4.5", "element")])
 
             RECORD.write_text(json.dumps(want), encoding="utf-8")
             code, said = shell("--compiler", "f")
@@ -482,7 +540,7 @@ def self_test():
                   "FAIL as-printed: the program wrote no matrices")
             check("main keeps the program", (Path(tmp) / "kept" / "other-memory" / "listing.f").exists(), True)
             for broken, words in (("build", "FAIL as-printed: the compiler stopped"),
-                                  ("run", "FAIL as-printed: the program stopped with 3"),
+                                  ("run", "FAIL as-printed, element: the program stopped with 3"),
                                   ("element", "FAIL our element matrices are wrong:")):
                 subprocess.run = fake(broken)
                 code, said = shell("--compiler", "f")
