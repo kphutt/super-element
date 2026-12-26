@@ -3005,17 +3005,6 @@
   },
   {
    "page": "146",
-   "master": "5.13.",
-   "reading": "5.l3.",
-   "before": "wninFig.",
-   "after": "Inthisse",
-   "scan": "master",
-   "by": "blind judge",
-   "evidence": "crop e5c8b57bf5d287bd read '5.13.'",
-   "reason": "the judge read the crop exactly as the master has it"
-  },
-  {
-   "page": "146",
    "master": "inshear",
    "reading": "in-shear",
    "before": "inuities",
@@ -9260,6 +9249,28 @@
    "scan": "master",
    "by": "blind judge",
    "evidence": "crop 281560a52d707061 read '$10^{5}$ kN/m))'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "146",
+   "master": "5.13.",
+   "reading": "5.l3.",
+   "before": "wninFig.",
+   "after": "InthisSe",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop e5c8b57bf5d287bd read '5.13.'",
+   "reason": "the judge read the crop exactly as the master has it"
+  },
+  {
+   "page": "146",
+   "master": "Section,",
+   "reading": "section,",
+   "before": "3.Inthis",
+   "after": "thefollo",
+   "scan": "master",
+   "by": "blind judge",
+   "evidence": "crop 9d57aa7f88f945a4 read 'Section,'",
    "reason": "the judge read the crop exactly as the master has it"
   }
  ],

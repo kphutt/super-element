@@ -288,11 +288,11 @@ Level three is identified by a coupling procedure of level one and level two ele
 
 Coupling may be demonstrated by the following two examples.
 
-Example 1
+**Example 1**
 
 Three elements of level one and two, i.e., types (2), (100) and (210), as shown in Fig.3.4(a) are to be coupled. Two coupling steps are necessary, chosen as NCOPL(1) = 1, and NCOPL(2) = 2, thus leaving one boundary node in each of the vertical sides. The new level three element shown in Fig. 3.4(b) may be written in short form as (2,100,210/1,2).
 
-Example 2
+**Example 2**
 
 For the panel element shown in Fig. 3.5, all boundary nodes on the vertical sides are retained. The type of the coupled element is identified as (3,201/2).
 
