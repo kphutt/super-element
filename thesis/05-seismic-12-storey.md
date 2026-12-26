@@ -406,7 +406,7 @@ The 12-storey building of this study falls into the short period range, which me
 
 The effect on structural response of the magnitude of connector shear stiffness in vertical joints, when uniformly distributed, was examined in Section 5.4.1. Variation in the distribution of shear stiffness along the height of the structure may be contemplated in practical applications. This aspect is now studied as a separate parameter. The effect of monolithic or rigid storeys on structural response is considered to be of particular interest; typical example for structures with monolithic storeys are shown in Fig. 5.13.
 
-In this section, the following variations and discontinuities in shear stiffness distribution are investigated:
+In this Section, the following variations and discontinuities in shear stiffness distribution are investigated:
 
 (1) Non-uniform distribution of shear stiffness over the height of the structure,
 

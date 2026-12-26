@@ -68,19 +68,19 @@ For the lumping of rotary terms four possibilities were considered:
 
 <!-- page 79 -->
 
-Case A:
+**Case A**:
 
 Zero rotary terms are assumed.
 
-Case B:
+**Case B**:
 
 The rotary moment of inertia is taken over the thickness of the plate, for unit length, and is then multiplied by the total panel area. This quantity is distributed along the diagonal according to consistent lumping.
 
-Case C:
+**Case C**:
 
 Rotary inertia terms are used directly from the diagonal of the consistent mass matrix.
 
-Case D:
+**Case D**:
 
 The mass moment of inertia about the center of gravity of the panel is distributed according to consistent lumping.
 

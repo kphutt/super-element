@@ -1276,6 +1276,27 @@ blank, which is why the rule covers the whole page.
 crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 265, with
 `--pages "idx 292,263,264"` and `--ledger thesis/ledger/12-appendix-d.json`.
 
+## Proof for the blind re-reading
+
+The prose check compares each page with one RapidOCR reading, so a slip both make passes. To look
+for such slips, AI agents of two model families each read whole pages again from pictures of the
+scan, without seeing the text. Each family read 274 pages: all 313, less the 18 of the program
+listing, the 4 of printer output, and the cover and 16 dividers. A script listed every difference.
+Those that were more than notation, such as `x` for a times sign, were then looked up on the scan.
+
+| Page | What the text had | What the scan prints |
+|---|---|---|
+| 146 | "In this section" | "In this Section"; RapidOCR had the small s too, so the check passed |
+| 51 | `Example 1`, `Example 2` | the same words, underlined |
+| 79 | `Case A` to `Case D` | the same words, underlined |
+
+No other word and no number in a table or in the prose had to change. A script also looked
+for ruled lines under words on the same pages and found no other underline missing from the running text.
+
+This does not prove there are no slips left. All the readers were AI agents, and an agent decided
+the differences; no person took part. A misreading shared by the text and
+both families would still pass.
+
 ## Decisions
 
 2026-11-29 — ground truth for prose is two independent readings that must agree, the vision master and a committed RapidOCR reading, with the hand-checked pages as the test of the check — data: `docs/design/thesis-digitization/ocr-ab.md` → RapidOCR 89 wrong characters in 4,373, 55 of them in displayed equations, so outside equations it flags a few spots per page
@@ -1390,7 +1411,7 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   just outside it.
 - **The listing: I and 1 are one kind for the shape rule**, because this printer's two look the
   same. Only the sense of the FORTRAN tells them apart. An agent has read every card with a lone
-  I or 1 for that, but the program has been run on one plate only, so one that still
+  I or 1 for that, but the program has been run on two plates only, so one that still
   makes sense could be wrong.
 - **The listing: a character of a kind typed fewer than three times is not checked by shape**,
   since there is no average to hold it against. In the whole listing that is `"` and `:`, two of
@@ -1466,7 +1487,8 @@ crops or settle pp. 263 and 264, give it a copy of the file that ends before p. 
   (p. 31), "non-identical" (p. 174) and "y-direction" (p. 253). The opposite slip, a broken word
   that keeps its hyphen ("develop-ment"), passes too.
 - **Prose: a correction every reader makes.** "2,6.1" written "2.6.1" is caught only if the
-  ledger keeps it. The separator-shape check of phase 5 is what finds such typos to keep.
+  ledger keeps it. The separator-shape check of phase 5 is what finds such typos to keep. The
+  blind re-reading above found one such slip, on p. 146.
 - **Prose next to an equation.** A reading line of at most 3 characters, inside an equation
   line's horizontal span and within half a line height of it, is treated as one of the
   equation's scripts unless it is a connecting word or a list marker. So the master dropping a printed token of
